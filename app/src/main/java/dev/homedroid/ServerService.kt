@@ -132,6 +132,7 @@ class ServerService : Service() {
     // App installs can take many minutes; they run beside the supervisor, one at a time.
     private val installer = Executors.newSingleThreadExecutor()
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
+    private val storeMonitor = Executors.newSingleThreadScheduledExecutor()
     private var dashboard: Dashboard? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
@@ -160,6 +161,10 @@ class ServerService : Service() {
             }
         }
         current = this
+        val storeApps = Apps(this, Paths(this))
+        storeMonitor.scheduleWithFixedDelay({
+            runCatching { StoreHealth.refresh(supervisor, storeApps.installed()) }
+        }, 1, 5, TimeUnit.SECONDS)
         scheduler.scheduleWithFixedDelay(::checkAutoDeploys, AUTO_DEPLOY_MINUTES, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Phones joining or leaving change the balancer's upstreams.
         scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
@@ -210,6 +215,7 @@ class ServerService : Service() {
         worker.shutdown()
         installer.shutdownNow()
         scheduler.shutdownNow()
+        storeMonitor.shutdownNow()
         CameraService.stop(this)
         dashboard?.stop()
         val app = applicationContext
@@ -298,6 +304,7 @@ class ServerService : Service() {
         val app = apps.catalog.firstOrNull { it.id == id } ?: return
         val alpine = Alpine(this, paths)
         val install = action == ACTION_INSTALL
+        if (install && apps.isInstalled(app)) return // duplicate queued install is a no-op
         Jobs.begin(
             when (action) {
                 ACTION_INSTALL -> "Installing "
@@ -331,7 +338,27 @@ class ServerService : Service() {
                     apps.markInstalled(app, true)
                 }
             } else if (install) {
-                installApp(app, apps, alpine, paths)
+                val arch = runCatching { Oci.archFor(paths.libDir) }.getOrNull()
+                val check = StoreCore.check(arch, app.arches, app.size, paths.root.usableSpace / (1024L * 1024L))
+                check.message(false)?.let { throw java.io.IOException(it) }
+                if (StoreHealth.listening(app.port)) throw java.io.IOException("Port " + app.port + " is already in use.")
+                Jobs.line("Compatibility and estimated storage verified")
+                val failure = installApp(app, apps, alpine, paths)
+                if (failure != null) failure else {
+                    Config(this).setDisabled(app.id, false)
+                    Jobs.line("Starting " + app.name + " and checking its local HTTP endpoint")
+                    restartNow()
+                    val deadline = android.os.SystemClock.elapsedRealtime() + 180_000L
+                    var ready = false
+                    while (active && !Thread.currentThread().isInterrupted && android.os.SystemClock.elapsedRealtime() < deadline) {
+                        if (StoreHealth.probe(supervisor, app)) { ready = true; break }
+                        Thread.sleep(1000)
+                    }
+                    if (ready) {
+                        Jobs.line("Service responded. Complete any personal account or pairing setup in the app.")
+                        null
+                    } else "Files installed, but the service did not respond in time. Data was kept; check its logs or restart the service."
+                }
             } else {
                 // Stop it before deleting its files.
                 apps.markInstalled(app, false)
@@ -346,7 +373,7 @@ class ServerService : Service() {
             e.message ?: e.toString()
         }
         Jobs.finish(error)
-        if ((install || action == ACTION_CLEAR || action == ACTION_UPDATE) && apps.isInstalled(app)) worker.execute { shutdown(); launch() }
+        if ((action == ACTION_CLEAR || action == ACTION_UPDATE) && apps.isInstalled(app)) worker.execute { shutdown(); launch() }
         when (action) {
             ACTION_UPDATE -> {
                 AppUpdates.invalidate()
