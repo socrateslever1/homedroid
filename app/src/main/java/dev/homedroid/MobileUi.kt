@@ -818,7 +818,7 @@ class MobileUi(val activity: Activity) {
             setPadding(dp(Space.LG), dp(14), dp(if (secret) 52 else Space.LG), dp(14))
             minHeight = dp(56)
             highlightColor = p.alpha(p.primary, 0.3f)
-            textCursorDrawable = GradientDrawable().apply { setColor(p.primary); setSize(dp(2), dp(20)) }
+            if (Build.VERSION.SDK_INT >= 29) textCursorDrawable = GradientDrawable().apply { setColor(p.primary); setSize(dp(2), dp(20)) }
             inputType = when {
                 secret && numeric -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
                 secret -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
