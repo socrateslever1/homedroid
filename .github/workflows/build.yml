@@ -13,7 +13,7 @@ concurrency:
 
 env:
   NDK_VERSION: 30.0.16248370
-  ABIS: arm64-v8a armeabi-v7a
+  ABIS: arm64-v8a armeabi-v7a x86_64
 
 jobs:
   # Tests and lint need no native binaries, so they run beside the APK build.
