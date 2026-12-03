@@ -52,6 +52,37 @@ object StoreCore {
         "stalwart" to Entry("Rede", "Servidor de e-mail e administração de domínios.", "Configure seu domínio, DNS e contas; o envio depende do provedor.")
     )
     fun entry(id: String): Entry? = entries[id]
+
+    // Stalwart's launcher intentionally waits for a user-provided domain and bootstrap plan.
+    fun requiresMailSetup(id: String, bootstrapExists: Boolean): Boolean =
+        id == "stalwart" && !bootstrapExists
+
+    fun healthPath(id: String): String = when (id) {
+        "immich" -> "/api/server/ping"
+        "jellyfin" -> "/health"
+        "aria2" -> "/jsonrpc"
+        else -> "/"
+    }
+
+    fun healthyHttp(id: String, status: Int): Boolean =
+        if (id == "immich" || id == "jellyfin" || id == "aria2") status in 200..299
+        else status in 200..399 || status == 401 || status == 403
+
+    val sources = mapOf(
+        "jellyfin" to "https://github.com/jellyfin/jellyfin",
+        "immich" to "https://github.com/immich-app/immich",
+        "syncthing" to "https://github.com/syncthing/syncthing",
+        "adguard" to "https://github.com/AdguardTeam/AdGuardHome",
+        "vaultwarden" to "https://github.com/dani-garcia/vaultwarden",
+        "homeassistant" to "https://github.com/home-assistant/core",
+        "qbittorrent" to "https://github.com/qbittorrent/qBittorrent",
+        "aria2" to "https://github.com/aria2/aria2",
+        "prowlarr" to "https://github.com/Prowlarr/Prowlarr",
+        "radarr" to "https://github.com/Radarr/Radarr",
+        "sonarr" to "https://github.com/Sonarr/Sonarr",
+        "seerr" to "https://github.com/seerr-team/seerr",
+        "stalwart" to "https://github.com/stalwartlabs/stalwart"
+    )
     fun matches(query: String, vararg fields: String): Boolean {
         val words = query.trim().lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.isNotEmpty() }
         val haystack = fields.joinToString(" ").lowercase(Locale.ROOT)

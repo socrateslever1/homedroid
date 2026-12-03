@@ -341,13 +341,21 @@ class ServerService : Service() {
                 val arch = runCatching { Oci.archFor(paths.libDir) }.getOrNull()
                 val check = StoreCore.check(arch, app.arches, app.size, paths.root.usableSpace / (1024L * 1024L))
                 check.message(false)?.let { throw java.io.IOException(it) }
-                if (StoreHealth.listening(app.port)) throw java.io.IOException("Port " + app.port + " is already in use.")
+                val ports = if (app.id == "immich") listOf(app.port, 5432, 6379) else listOf(app.port)
+                val occupied = ports.firstOrNull(StoreHealth::listening)
+                if (occupied != null) throw java.io.IOException("Port " + occupied + " is already in use.")
                 Jobs.line("Compatibility and estimated storage verified")
                 val failure = installApp(app, apps, alpine, paths)
                 if (failure != null) failure else {
                     Config(this).setDisabled(app.id, false)
                     Jobs.line("Starting " + app.name + " and checking its local HTTP endpoint")
                     restartNow()
+                    if (StoreHealth.needsSetup(app, alpine)) {
+                        Jobs.line("Installed; domain and mail account setup required in the dashboard.")
+                        Jobs.finish(null)
+                        AppUpdates.invalidate(app.id)
+                        return
+                    }
                     val deadline = android.os.SystemClock.elapsedRealtime() + 180_000L
                     var ready = false
                     while (active && !Thread.currentThread().isInterrupted && android.os.SystemClock.elapsedRealtime() < deadline) {

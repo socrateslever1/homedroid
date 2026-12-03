@@ -1377,9 +1377,10 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <h2 style="margin-top:0">Built-in</h2>
       <div class="grid" id="modCore"></div>
       <div class="section-head">
-        <h2>Apps</h2>
+        <h2>HomeDroid Store</h2>
         <div class="acts" id="modAppsActs"></div>
       </div>
+      <label for="storeQuery">Pesquisar serviços</label><input id="storeQuery" type="search" placeholder="Nome ou categoria" style="margin:8px 0 12px;width:100%" oninput="renderStoreCards()">
       <div class="grid" id="modApps"></div>
     </section>
 
@@ -2357,7 +2358,7 @@ function modCard(x) {
   const isApp = x.kind === 'app';
   const blocked = isApp && !x.installed && x.installAllowed === false;
   const checking = isApp && x.installed && x.enabled && x.state === 'running' && x.responding !== true;
-  const state = blocked ? '<span class="badge plain">Indisponível</span>' : checking ? '<span class="badge plain">Verificando serviço</span>' : !x.installed ? '<span class="badge plain">Not installed</span>' : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts);
+  const state = x.needsSetup && x.enabled ? '<span class="badge plain">Configuração pessoal</span>' : blocked ? '<span class="badge plain">Indisponível</span>' : checking ? `<span class="badge plain">${x.responding === false ? 'Sem resposta' : 'Verificando serviço'}</span>` : !x.installed ? '<span class="badge plain">Not installed</span>' : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts);
   const chips = [];
   if (x.port) chips.push(`<span class="chip">${icon('port')}Port ${x.port}</span>`);
   if (x.size) chips.push(`<span class="chip">${icon('download')}${esc(x.size)}</span>`);
@@ -2372,6 +2373,7 @@ function modCard(x) {
     <div class="desc">${esc(x.descriptionPtBr || x.description)}</div>
     ${blocked ? `<div class="notice">${icon('alert')}<span>${esc(x.installBlock || "Serviço incompatível")}</span></div>` : ''}
     ${isApp && x.installed && x.setupPtBr ? `<div class="desc">${esc(x.setupPtBr)}</div>` : ''}
+    ${isApp && x.freeSoftware ? `<div class="chips"><span class="chip">Gratuito · código aberto</span>${x.categoryPtBr ? `<span class="chip">${esc(x.categoryPtBr)}</span>` : ''}</div>` : ''}
     ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
     ${modResources(x.resources)}
     ${x.notice ? `<div class="notice">${icon('alert')}<span>${esc(x.notice)}</span></div>` : ''}
@@ -2379,6 +2381,7 @@ function modCard(x) {
     ${x.id === 'tailscale' && x.enabled ? tailscaleInfo(x.tailscale) : ''}
     <div class="mod-foot">
       ${!x.installed ? `<button class="btn primary sm" data-act="install" data-id="${esc(x.id)}" ${busy || blocked ? 'disabled' : ''}>${icon('download')}Instalar</button>` : ''}
+      ${x.needsSetup && x.enabled && x.id === 'stalwart' ? `<a class="btn sm" href="#mail">${icon('settings')}Configurar e-mail</a>` : ''}
       ${x.id === 'camera' && x.enabled ? `<a class="btn sm" href="#camera">${icon('camera')}Open IPCam</a>` : ''}
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
       ${x.id === 'wol' && x.enabled ? `<a class="btn sm" href="#wol">${icon('power')}Open</a>` : ''}
@@ -2409,7 +2412,12 @@ async function renderModules() {
   renderJob(modules.job, $('#jobBox'));
   setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
   setHTML($('#modCore'), modules.core.map(modCard).join(''));
-  setHTML($('#modApps'), modules.apps.map(modCard).join(''));
+  renderStoreCards();
+}
+function renderStoreCards() {
+  const words = ($('#storeQuery')?.value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = modules.apps.filter(x => words.every(w => [x.name,x.description,x.descriptionPtBr,x.categoryPtBr].filter(Boolean).join(' ').toLowerCase().includes(w)));
+  setHTML($('#modApps'), list.map(modCard).join(''));
 }
 const findMod = id => [...modules.core, ...modules.apps].find(x => x.id === id);
 function libraryCheck(x) {
@@ -3925,7 +3933,7 @@ const ACT = {
       modules = await api('modules/check-updates', {method: 'POST'});
       setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
       setHTML($('#modCore'), modules.core.map(modCard).join(''));
-      setHTML($('#modApps'), modules.apps.map(modCard).join(''));
+      renderStoreCards();
       if (!modules.updateChecking) toast('Checked for updates');
     } catch (e) { toast(e.message, true); }
     finally { b.disabled = false; refresh(); }

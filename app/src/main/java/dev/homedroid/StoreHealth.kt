@@ -14,6 +14,9 @@ object StoreHealth {
     fun ready(owner: Supervisor?, app: AppDef): Boolean? =
         snapshot?.takeIf { owner != null && it.owner.get() === owner }?.ready?.get(app.id)
 
+    fun needsSetup(app: AppDef, alpine: Alpine): Boolean =
+        StoreCore.requiresMailSetup(app.id, java.io.File(alpine.root, "var/lib/stalwart/setup/bootstrap.json").isFile)
+
     fun listening(port: Int): Boolean = runCatching {
         Socket(Proxy.NO_PROXY).use { it.connect(InetSocketAddress("127.0.0.1", port), 250) }
         true
@@ -24,13 +27,25 @@ object StoreHealth {
         val daemons = owner.daemons.associateBy { it.spec.name }
         if (app.serviceNames.any { daemons[it]?.state != Supervisor.State.RUNNING }) return false
         return runCatching {
-            val conn = URL("http://127.0.0.1:" + app.port + "/").openConnection(Proxy.NO_PROXY) as HttpURLConnection
+            val conn = URL("http://127.0.0.1:" + app.port + StoreCore.healthPath(app.id)).openConnection(Proxy.NO_PROXY) as HttpURLConnection
             try {
                 conn.connectTimeout = 700
                 conn.readTimeout = 700
                 conn.instanceFollowRedirects = false
-                conn.requestMethod = "GET"
-                conn.responseCode in 200..499
+                if (app.id == "aria2") {
+                    conn.requestMethod = "POST"
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", "application/json")
+                    val request = """{"jsonrpc":"2.0","id":"health","method":"aria2.getVersion","params":[]}""".toByteArray(Charsets.UTF_8)
+                    conn.setFixedLengthStreamingMode(request.size)
+                    conn.outputStream.use { it.write(request) }
+                    // An authenticated RPC endpoint may reject this unauthenticated request.
+                    val code = conn.responseCode
+                    code == 401 || code == 403 || StoreCore.healthyHttp(app.id, code)
+                } else {
+                    conn.requestMethod = "GET"
+                    StoreCore.healthyHttp(app.id, conn.responseCode)
+                }
             } finally { conn.disconnect() }
         }.getOrDefault(false)
     }

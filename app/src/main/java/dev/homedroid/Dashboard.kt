@@ -372,6 +372,9 @@ class Dashboard(private val ctx: Context) {
                 .put("installBlock", if (installed) JSONObject.NULL else check.message(false) ?: JSONObject.NULL)
                 .put("suggestedFreeMiB", check.suggestedMiB)
                 .put("responding", StoreHealth.ready(ServerService.supervisor, a) ?: JSONObject.NULL)
+                .put("needsSetup", installed && StoreHealth.needsSetup(a, alpine))
+                .put("freeSoftware", true)
+                .put("sourceUrl", StoreCore.sources[a.id] ?: JSONObject.NULL)
             StoreCore.entry(a.id)?.let { o.put("categoryPtBr", it.category).put("descriptionPtBr", it.pt).put("setupPtBr", it.setup) }
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }

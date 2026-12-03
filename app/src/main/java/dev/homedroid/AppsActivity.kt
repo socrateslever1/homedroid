@@ -178,6 +178,10 @@ class AppsActivity : MobileActivity() {
             design.snackbar("Installing ${app.name}. You can leave this screen.")
         }
         val open = design.button(tr("Abrir", "Open"), ButtonKind.Filled, compact = true) {
+            if (app.id == "stalwart" && StoreHealth.needsSetup(app, alpine)) {
+                DashboardActivity.open(this, "modules")
+                return@button
+            }
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:${app.port}"))) }
                 .onFailure { design.snackbar("Install a browser to open ${app.name}") }
         }
@@ -207,6 +211,7 @@ class AppsActivity : MobileActivity() {
             if (installed) installedCount++
             val off = cfg.isDisabled(app.id)
             val ready = StoreHealth.ready(owner, app)
+            val needsSetup = installed && StoreHealth.needsSetup(app, alpine)
             val check = StoreCore.check(arch, app.arches, app.size, freeMiB)
             val blocked = if (installed) null else check.message(pt)
             // A multi-service app is as healthy as its least healthy process.
@@ -220,8 +225,10 @@ class AppsActivity : MobileActivity() {
                 blocked != null -> c.pill.set(tr("Indisponível", "Unavailable"), Tone.Warning)
                 !installed -> c.pill.set(tr("Disponível", "Available"), Tone.Neutral)
                 off -> c.pill.set(tr("Desativado", "Off"), Tone.Neutral)
+                needsSetup -> c.pill.set(tr("Configurar", "Setup required"), Tone.Warning)
                 d == null -> c.pill.set(tr("Instalado", "Installed"), Tone.Neutral)
                 d.state == Supervisor.State.RUNNING && ready == true -> c.pill.set(tr("Respondendo", "Responding"), Tone.Success)
+                d.state == Supervisor.State.RUNNING && ready == false -> c.pill.set(tr("Sem resposta", "Not responding"), Tone.Warning)
                 d.state == Supervisor.State.RUNNING -> c.pill.set(tr("Verificando", "Checking"), Tone.Primary)
                 d.state == Supervisor.State.STARTING -> c.pill.set(tr("Iniciando", "Starting"), Tone.Primary)
                 d.state == Supervisor.State.STOPPED -> c.pill.set(tr("Parado", "Stopped"), Tone.Neutral)
@@ -254,7 +261,8 @@ class AppsActivity : MobileActivity() {
             c.storage?.setTextIfChanged("${app.storageLabel}: " + (cfg.storageDir(app) ?: "inside the app"))
 
             c.install.setVisibleIfChanged(!installed)
-            c.open.setVisibleIfChanged(installed && !mine && !off && d?.state == Supervisor.State.RUNNING && ready == true && app.openable)
+            c.open.setTextIfChanged(if (needsSetup) tr("Configurar", "Set up") else tr("Abrir", "Open"))
+            c.open.setVisibleIfChanged(installed && !mine && !off && (needsSetup || (d?.state == Supervisor.State.RUNNING && ready == true && app.openable)))
             c.turnOn.setVisibleIfChanged(installed && off)
             c.update.setVisibleIfChanged(installed)
             c.manage.setVisibleIfChanged(installed)
@@ -396,6 +404,11 @@ class AppsActivity : MobileActivity() {
         }
         val busy = Jobs.running
         val g = design.group(s.body)
+        StoreCore.sources[app.id]?.let { url ->
+            g.item(design.listRow(Icon.External, tr("Projeto original gratuito", "Free upstream project"), url) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+            }.view)
+        }
         val run = design.switchRow(Icon.Power, "Run this app", "When it's off, it stays installed but doesn't start", !cfg.isDisabled(app.id)) { on ->
             setDisabled(app, !on)
         }
