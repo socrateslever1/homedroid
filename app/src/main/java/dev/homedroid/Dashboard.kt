@@ -350,6 +350,8 @@ class Dashboard(private val ctx: Context) {
                 m.service,
             )
         })
+        val storeArch = runCatching { Oci.archFor(paths.libDir) }.getOrNull()
+        val storeFree = paths.root.usableSpace / (1024L * 1024L)
         val catalog = jsonArray(apps.catalog.map { a ->
             val installed = apps.isInstalled(a)
             val o = JSONObject()
@@ -365,6 +367,12 @@ class Dashboard(private val ctx: Context) {
                 .put("storageLabel", a.storageLabel ?: JSONObject.NULL)
                 .put("storageDir", cfg.storageDir(a) ?: JSONObject.NULL)
                 .put("sharedWith", jsonArray(apps.sharing(a).map { it.name }))
+            val check = StoreCore.check(storeArch, a.arches, a.size, storeFree)
+            o.put("installAllowed", installed || check.block == null)
+                .put("installBlock", if (installed) JSONObject.NULL else check.message(false) ?: JSONObject.NULL)
+                .put("suggestedFreeMiB", check.suggestedMiB)
+                .put("responding", StoreHealth.ready(ServerService.supervisor, a) ?: JSONObject.NULL)
+            StoreCore.entry(a.id)?.let { o.put("categoryPtBr", it.category).put("descriptionPtBr", it.pt).put("setupPtBr", it.setup) }
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }
             }
@@ -495,7 +503,13 @@ class Dashboard(private val ctx: Context) {
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
         if (Jobs.running && action in setOf("install", "update", "remove", "clear")) return Response.error(409, "another install is running")
         when (action) {
-            "install" -> ServerService.install(ctx, app)
+            "install" -> {
+                if (apps.isInstalled(app)) return Response.ok()
+                val arch = runCatching { Oci.archFor(paths.libDir) }.getOrNull()
+                val check = StoreCore.check(arch, app.arches, app.size, paths.root.usableSpace / (1024L * 1024L))
+                check.message(false)?.let { return Response.error(409, it) }
+                ServerService.install(ctx, app)
+            }
             "update" -> {
                 if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed")
                 ServerService.update(ctx, app)
