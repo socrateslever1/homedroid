@@ -24,6 +24,9 @@ class AppsActivity : MobileActivity() {
     private var pending: Pair<AppDef, File>? = null
     private val cards = mutableListOf<Card>()
     private var filter = 0
+    private var query = ""
+    private val pt get() = resources.configuration.locales[0].language == "pt"
+    private fun tr(br: String, en: String) = if (pt) br else en
     private var subtitle: TextView? = null
     private lateinit var job: MobileUi.Banner
     private lateinit var jobProgress: LinearProgress
@@ -65,7 +68,7 @@ class AppsActivity : MobileActivity() {
         alpine = Alpine(this, paths)
         cfg = Config(this)
 
-        val page = design.page(AppsActivity::class.java, getString(R.string.nav_apps), " ")
+        val page = design.page(AppsActivity::class.java, "HomeDroid Store", " ")
         subtitle = page.findViewWithTag("subtitle")
         design.topAction(Icon.Refresh, "Check for updates") { checkUpdates() }
         design.topAction(Icon.Logs, "Installation activity") { activitySheet() }
@@ -86,8 +89,14 @@ class AppsActivity : MobileActivity() {
             DashboardActivity.open(this, "modules")
         }.view)
 
-        page.addView(design.header("Library"))
-        val seg = design.segmented(listOf("All", "Installed", "Available"), 0) { filter = it; refresh() }
+        page.addView(design.header(tr("Loja de serviços", "Service store")))
+        val search = design.field(page, tr("Pesquisar serviços", "Search services"), "", hint = tr("Nome ou categoria", "Name or category"))
+        search.edit.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s?.toString().orEmpty(); refresh() }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+        val seg = design.segmented(if (pt) listOf("Todos", "Instalados", "Disponíveis") else listOf("All", "Installed", "Available"), 0) { filter = it; refresh() }
         page.addView(seg.view, design.lp(bottom = Space.MD))
         emptyInstalled = design.state(Icon.Apps, "No apps installed yet", "Pick one from the library to get started. Installs run in the background.",
             "Show all apps") { seg.select(0, notify = true) }
@@ -133,7 +142,9 @@ class AppsActivity : MobileActivity() {
         head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
         box.addView(head)
 
-        box.addView(design.text(app.description.substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }, TypeStyle.BodyMedium, p.onSurfaceVariant),
+        val entry = StoreCore.entry(app.id)
+        val description = if (pt) entry?.pt ?: app.description else app.description
+        box.addView(design.text(description.substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }, TypeStyle.BodyMedium, p.onSurfaceVariant),
             design.lp(top = Space.SM))
         ModuleResources.of(this, app.id)?.let { resources ->
             box.addView(design.text(resources.summary, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
@@ -161,18 +172,18 @@ class AppsActivity : MobileActivity() {
         }
 
         val actions = design.row()
-        val install = design.button("Install", ButtonKind.Filled, compact = true) {
+        val install = design.button(tr("Instalar", "Install"), ButtonKind.Filled, compact = true) {
             design.haptic(box, Haptic.Confirm)
             ServerService.install(this, app)
             design.snackbar("Installing ${app.name}. You can leave this screen.")
         }
-        val open = design.button("Open", ButtonKind.Filled, compact = true) {
+        val open = design.button(tr("Abrir", "Open"), ButtonKind.Filled, compact = true) {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:${app.port}"))) }
                 .onFailure { design.snackbar("Install a browser to open ${app.name}") }
         }
-        val turnOn = design.button("Turn on", ButtonKind.Filled, compact = true) { setDisabled(app, false) }
-        val update = design.button("Update", ButtonKind.Tonal, compact = true) { confirmUpdate(app) }
-        val manage = design.button("Manage", ButtonKind.Outlined, compact = true) { manageSheet(app) }
+        val turnOn = design.button(tr("Ativar", "Turn on"), ButtonKind.Filled, compact = true) { setDisabled(app, false) }
+        val update = design.button(tr("Atualizar", "Update"), ButtonKind.Tonal, compact = true) { confirmUpdate(app) }
+        val manage = design.button(tr("Gerenciar", "Manage"), ButtonKind.Outlined, compact = true) { manageSheet(app) }
         for (b in listOf(install, open, turnOn, update, manage)) {
             actions.addView(b, design.lp(0, -2, 1f, start = Space.XXS, end = Space.XXS))
         }
@@ -183,7 +194,11 @@ class AppsActivity : MobileActivity() {
 
     private fun refresh() {
         val busy = Jobs.running
-        val running = ServerService.supervisor?.daemons.orEmpty().associateBy { it.spec.name }
+        val owner = ServerService.supervisor
+        val running = owner?.daemons.orEmpty().associateBy { it.spec.name }
+        val paths = Paths(this)
+        val arch = runCatching { Oci.archFor(paths.libDir) }.getOrNull()
+        val freeMiB = paths.root.usableSpace / (1024L * 1024L)
         var installedCount = 0
         val eligible = mutableListOf<AppDef>()
         for (c in cards) {
@@ -191,6 +206,9 @@ class AppsActivity : MobileActivity() {
             val installed = apps.isInstalled(app)
             if (installed) installedCount++
             val off = cfg.isDisabled(app.id)
+            val ready = StoreHealth.ready(owner, app)
+            val check = StoreCore.check(arch, app.arches, app.size, freeMiB)
+            val blocked = if (installed) null else check.message(pt)
             // A multi-service app is as healthy as its least healthy process.
             val d = app.serviceNames.mapNotNull { running[it] }.maxByOrNull { it.state.severity() }
                 ?.takeIf { app.serviceNames.all { n -> running.containsKey(n) } }
@@ -199,13 +217,15 @@ class AppsActivity : MobileActivity() {
             if (installed && upd?.eligible == true) eligible += app
             when {
                 mine -> c.pill.set(Jobs.title.orEmpty().substringBefore(' '), Tone.Primary)
-                !installed -> c.pill.set("Available", Tone.Neutral)
-                off -> c.pill.set("Off", Tone.Neutral)
-                d == null -> c.pill.set("Installed", Tone.Neutral)
-                d.state == Supervisor.State.RUNNING -> c.pill.set("Running", Tone.Success)
-                d.state == Supervisor.State.STARTING -> c.pill.set("Starting", Tone.Primary)
-                d.state == Supervisor.State.STOPPED -> c.pill.set("Stopped", Tone.Neutral)
-                else -> c.pill.set("Needs attention", Tone.Error)
+                blocked != null -> c.pill.set(tr("Indisponível", "Unavailable"), Tone.Warning)
+                !installed -> c.pill.set(tr("Disponível", "Available"), Tone.Neutral)
+                off -> c.pill.set(tr("Desativado", "Off"), Tone.Neutral)
+                d == null -> c.pill.set(tr("Instalado", "Installed"), Tone.Neutral)
+                d.state == Supervisor.State.RUNNING && ready == true -> c.pill.set(tr("Respondendo", "Responding"), Tone.Success)
+                d.state == Supervisor.State.RUNNING -> c.pill.set(tr("Verificando", "Checking"), Tone.Primary)
+                d.state == Supervisor.State.STARTING -> c.pill.set(tr("Iniciando", "Starting"), Tone.Primary)
+                d.state == Supervisor.State.STOPPED -> c.pill.set(tr("Parado", "Stopped"), Tone.Neutral)
+                else -> c.pill.set(tr("Requer atenção", "Needs attention"), Tone.Error)
             }
             c.progress.setVisibleIfChanged(mine)
             // A crash loop is useless without its reason; some apps print something worth showing (a first password).
@@ -214,13 +234,14 @@ class AppsActivity : MobileActivity() {
                 "Couldn't check for updates: ${upd.error ?: "check failed"}"
             } else ""
             val note = if (installed && d != null) notice(app, d) else ""
-            val message = listOf(problem, updateWarn, note).filter { it.isNotEmpty() }.joinToString("\n")
+            val setup = if (installed && pt) StoreCore.entry(app.id)?.setup.orEmpty() else ""
+            val message = listOf(blocked.orEmpty(), problem, updateWarn, note, setup).filter { it.isNotEmpty() }.joinToString("\n")
             c.notice.setVisibleIfChanged(message.isNotEmpty())
             if (message.isNotEmpty()) {
                 c.notice.setTextIfChanged(message)
                 val tone = when {
                     problem.isNotEmpty() -> Tone.Error
-                    updateWarn.isNotEmpty() -> Tone.Warning
+                    blocked != null || updateWarn.isNotEmpty() -> Tone.Warning
                     else -> Tone.Primary
                 }
                 if (c.notice.tag != tone) {
@@ -233,17 +254,20 @@ class AppsActivity : MobileActivity() {
             c.storage?.setTextIfChanged("${app.storageLabel}: " + (cfg.storageDir(app) ?: "inside the app"))
 
             c.install.setVisibleIfChanged(!installed)
-            c.open.setVisibleIfChanged(installed && !off && d?.state == Supervisor.State.RUNNING && app.openable)
+            c.open.setVisibleIfChanged(installed && !mine && !off && d?.state == Supervisor.State.RUNNING && ready == true && app.openable)
             c.turnOn.setVisibleIfChanged(installed && off)
             c.update.setVisibleIfChanged(installed)
             c.manage.setVisibleIfChanged(installed)
             if (installed) applyUpdateButton(c, app, upd, busy)
-            for (b in listOf(c.install, c.turnOn, c.manage)) if (b.isEnabled == busy) b.isEnabled = !busy
-            c.view.setVisibleIfChanged(when (filter) { 1 -> installed; 2 -> !installed; else -> true })
+            c.install.isEnabled = !busy && blocked == null
+            for (b in listOf(c.turnOn, c.manage)) if (b.isEnabled == busy) b.isEnabled = !busy
+            val entry = StoreCore.entry(app.id)
+            c.view.setVisibleIfChanged((when (filter) { 1 -> installed; 2 -> !installed; else -> true }) &&
+                StoreCore.matches(query, app.name, app.description, entry?.pt.orEmpty(), entry?.category.orEmpty()))
         }
         emptyInstalled.setVisibleIfChanged(filter == 1 && installedCount == 0)
-        val checkingSuffix = if (AppUpdates.checking) " · Checking for updates…" else ""
-        subtitle?.setTextIfChanged("$installedCount installed · ${cards.size} in the library$checkingSuffix")
+        val checkingSuffix = if (AppUpdates.checking) tr(" · Verificando atualizações…", " · Checking for updates…") else ""
+        subtitle?.setTextIfChanged(tr("$installedCount instalados · ${cards.size} na loja$checkingSuffix", "$installedCount installed · ${cards.size} in the library$checkingSuffix"))
 
         if (!busy && eligible.isNotEmpty()) {
             updateAllBanner.set(
