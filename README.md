@@ -7,6 +7,8 @@
 
 # Homedroid: turn an old Android phone into a home server
 
+> **Fork brasileiro:** o idioma padrão do aplicativo é português (Brasil). As atualizações do APK deste fork são consultadas em [Releases do nosso repositório](https://github.com/socrateslever1/homedroid/releases), com assinatura própria. Os links de versões do projeto original abaixo são referências upstream, não atualizações compatíveis com este fork. Consulte [assinatura e publicação](docs/fork-release-pt-br.md).
+
 [![Release](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/sudiptacmd/homedroid/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/sudiptacmd/homedroid/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
@@ -201,7 +203,7 @@ The phone app follows your wallpaper colours on Android 12+, or uses light, dark
 black themes. An idle Overview can become a dim, drifting clock. App lock protects the phone
 interface with a PIN or biometrics.
 
-**Languages.** The phone app starts in English. Its Overview, Settings and app-lock screens are
+**Languages.** The phone app in this fork starts in Brazilian Portuguese; English remains selectable. Its Overview, Settings and app-lock screens are
 also available in Brazilian Portuguese; choose **Settings → Language** to switch language or follow
 the phone. English is the source catalogue and fallback. The dashboard, widget-generated content,
 app library and in-app help remain English; widget labels and descriptions follow the app language.
