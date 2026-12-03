@@ -1,0 +1,61 @@
+[
+  {
+    "version": "0.9.9.2-beta",
+    "pt": {
+      "title": "Histórico de versões no aplicativo",
+      "notes": [
+        "Nova tela em Configurações → Sobre → Histórico de versões, disponível sem internet.",
+        "Identificação da versão instalada e consulta às novidades e correções anteriores.",
+        "Mantida a assinatura original e a compatibilidade Android 9+."
+      ]
+    },
+    "en": {
+      "title": "In-app release history",
+      "notes": [
+        "New release history screen under Settings → About, available offline.",
+        "Installed version and earlier changes can be consulted in the app.",
+        "Original signing identity and Android 9+ compatibility retained."
+      ]
+    }
+  },
+  {
+    "version": "0.9.9.1-beta",
+    "pt": {
+      "title": "Expansão da HomeDroid Store",
+      "notes": [
+        "17 serviços no catálogo, com pesquisa, descrições em português e verificação de compatibilidade.",
+        "Navidrome, Radicale, ntfy e Mosquitto: instalação automatizada e testes de funcionamento em Alpine.",
+        "Verificação de resposta dos serviços e recuperação da troca de imagens OCI.",
+        "Compatibilidade Android 9+ e verificação da continuidade do certificado de assinatura.",
+        "CapitalFlow Server em desenvolvimento; ainda não disponível para instalação."
+      ]
+    },
+    "en": {
+      "title": "HomeDroid Store expansion",
+      "notes": [
+        "17 services with search, Portuguese descriptions and compatibility checks.",
+        "Automated installation and Alpine smoke tests for Navidrome, Radicale, ntfy and Mosquitto.",
+        "Service health checks and OCI image replacement recovery.",
+        "Android 9+ compatibility and verified signing continuity.",
+        "CapitalFlow Server is in development, not yet installable."
+      ]
+    }
+  },
+  {
+    "version": "0.9.7-beta",
+    "pt": {
+      "title": "Primeira versão brasileira assinada",
+      "notes": [
+        "Primeira distribuição brasileira com assinatura própria.",
+        "Português brasileiro como idioma inicial e atualizador direcionado ao repositório da edição brasileira."
+      ]
+    },
+    "en": {
+      "title": "First signed Brazilian release",
+      "notes": [
+        "First independently signed Brazilian distribution.",
+        "Brazilian Portuguese as the initial language and updater linked to this edition's repository."
+      ]
+    }
+  }
+]

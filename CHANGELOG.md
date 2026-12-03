@@ -3,6 +3,14 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 0.9.9.2 beta — edição brasileira
+
+- Histórico de versões nativo, disponível offline em Configurações → Sobre.
+- Identificação da versão instalada e consulta de alterações anteriores.
+- Validação automática das notas de versão incluídas no APK.
+
+[Notas da versão](docs/releases/v0.9.9.2-beta.md).
+
 ## 0.9.9.1 beta — edição brasileira
 
 - Android 9+, HomeDroid Store com 17 serviços e pesquisa.

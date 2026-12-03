@@ -336,4 +336,12 @@
     <string name="settings_keys_private">That\'s a private key. Paste the public key (.pub) instead.</string>
     <string name="settings_keys_error">Couldn\'t save the SSH keys</string>
     <string name="settings_keys_saved">SSH keys saved</string>
+    <string name="release_history_title">Release history</string>
+    <string name="release_history_body">See changes and fixes in every Brazilian release</string>
+    <string name="release_history_subtitle">Brazilian edition · available offline</string>
+    <string name="release_history_installed">Installed version</string>
+    <string name="release_history_current">Current version</string>
+    <string name="release_history_unavailable">The bundled release history could not be loaded.</string>
+    <string name="release_history_online">See releases on GitHub</string>
+    <string name="release_history_no_browser">No browser is available.</string>
 </resources>

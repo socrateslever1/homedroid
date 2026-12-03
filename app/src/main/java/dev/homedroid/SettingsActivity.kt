@@ -189,6 +189,9 @@ class SettingsActivity : MobileActivity() {
         // About
         val about = design.group(page, getString(R.string.settings_about))
         about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body), Trailing.External) { DashboardActivity.open(this, "settings") }.view)
+        about.item(design.listRow(Icon.Logs, getString(R.string.release_history_title), getString(R.string.release_history_body)) {
+            startActivity(Intent(this, ReleaseHistoryActivity::class.java))
+        }.view)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         page.addView(design.text(getString(R.string.settings_version, version), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             gravity = android.view.Gravity.CENTER

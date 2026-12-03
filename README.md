@@ -28,6 +28,7 @@ Este é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`
 
 - Português brasileiro como idioma inicial; inglês e idioma do sistema continuam disponíveis nas configurações.
 - Atualizador interno direcionado ao repositório desta edição, incluindo versões beta.
+- Histórico de versões offline em Configurações → Sobre, a partir da versão 0.9.9.2-beta.
 - Distribuição de produção com certificado de assinatura próprio e permanente.
 - Código aberto, com a licença GPL-3.0 e os créditos do projeto original preservados.
 
