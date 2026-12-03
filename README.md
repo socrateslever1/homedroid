@@ -202,7 +202,9 @@ Para relatar problemas, informe a versão do aplicativo, o modelo do celular, a 
 
 ## Créditos e licença
 
-Projeto original desenvolvido por **Sudipta Goswami** e colaboradores. Esta edição é uma adaptação independente mantida em `socrateslever1/homedroid`.
+Projeto original desenvolvido por **Sudipta Goswami** e colaboradores.
+
+**Subdesenvolvedor: [Sócrates Lever](https://github.com/socrateslever1)** — responsável pela evolução e manutenção da edição brasileira independente, com compatibilidade Android 9+, expansão da HomeDroid Store, localização em português e distribuição assinada própria. A autoria do projeto original e as licenças permanecem preservadas.
 
 HomeDroid e HomeDroid Desktop são software livre sob a [GNU General Public License v3.0](LICENSE). Os componentes de terceiros mantêm suas licenças originais, conforme [THIRD_PARTY.md](THIRD_PARTY.md).
 
