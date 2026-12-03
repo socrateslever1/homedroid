@@ -75,6 +75,7 @@
   },
   {
     "id": "aria2",
+    "openable": false,
     "name": "aria2",
     "description": "Lightweight torrent client, about 10 MB of memory: an alternative to qBittorrent with no web page of its own. Downloads go to the media library's Downloads folder and seed to a ratio of 1. Radarr, Sonarr and Prowlarr use it through its RPC on port 6800; add from SSH: torrent 'magnet:?…'",
     "port": 6800,

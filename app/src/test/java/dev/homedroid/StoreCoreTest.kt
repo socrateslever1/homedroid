@@ -20,6 +20,21 @@ class StoreCoreTest {
         assertNull(StoreCore.check("arm", emptyList(), "5 MB", 261).block)
     }
 
+    @Test fun serviceReadinessPolicy() {
+        assertTrue(StoreCore.requiresMailSetup("stalwart", false))
+        assertFalse(StoreCore.requiresMailSetup("stalwart", true))
+        assertFalse(StoreCore.requiresMailSetup("immich", false))
+        assertEquals("/api/server/ping", StoreCore.healthPath("immich"))
+        assertEquals("/jsonrpc", StoreCore.healthPath("aria2"))
+        assertFalse(StoreCore.healthyHttp("jellyfin", 404))
+        assertFalse(StoreCore.healthyHttp("immich", 500))
+        assertTrue(StoreCore.healthyHttp("immich", 200))
+        assertTrue(StoreCore.healthyHttp("adguard", 401))
+        assertFalse(StoreCore.healthyHttp("adguard", 404))
+        assertEquals(13, StoreCore.sources.size)
+        assertTrue(StoreCore.sources.values.all { it.startsWith("https://github.com/") })
+    }
+
     @Test fun searchAndPersonalSetup() {
         assertTrue(StoreCore.matches("fotos privado", "Immich", StoreCore.entry("immich")!!.pt))
         assertFalse(StoreCore.matches("minecraft", "Immich", "Fotos"))

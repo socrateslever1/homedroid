@@ -175,11 +175,11 @@ class AppsActivity : MobileActivity() {
         val install = design.button(tr("Instalar", "Install"), ButtonKind.Filled, compact = true) {
             design.haptic(box, Haptic.Confirm)
             ServerService.install(this, app)
-            design.snackbar("Installing ${app.name}. You can leave this screen.")
+            design.snackbar(tr("Instalando ${app.name}. Você pode sair desta tela.", "Installing ${app.name}. You can leave this screen."))
         }
         val open = design.button(tr("Abrir", "Open"), ButtonKind.Filled, compact = true) {
             if (app.id == "stalwart" && StoreHealth.needsSetup(app, alpine)) {
-                DashboardActivity.open(this, "modules")
+                DashboardActivity.open(this, "mail")
                 return@button
             }
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:${app.port}"))) }
@@ -405,7 +405,7 @@ class AppsActivity : MobileActivity() {
         val busy = Jobs.running
         val g = design.group(s.body)
         StoreCore.sources[app.id]?.let { url ->
-            g.item(design.listRow(Icon.External, tr("Projeto original gratuito", "Free upstream project"), url) {
+            g.item(design.listRow(Icon.OpenExternal, tr("Projeto original gratuito", "Free upstream project"), url) {
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             }.view)
         }

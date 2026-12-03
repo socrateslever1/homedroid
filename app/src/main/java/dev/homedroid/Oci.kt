@@ -56,7 +56,13 @@ class Oci(private val arch: String) {
         val config = fetchJson(image, "blobs/$configDigest", "*/*")
 
         val partial = File(dest.path + ".partial")
+        val previous = File(dest.path + ".previous")
+        // Recover the last complete image if power was lost between the two renames.
+        if (!dest.exists() && previous.exists() && !previous.renameTo(dest)) {
+            throw IOException("could not recover previous image")
+        }
         partial.deleteRecursivelyNoFollow()
+        try {
         val tar = Tar(partial, oci = true)
         val layers = manifest.getJSONArray("layers")
         for (i in 0 until layers.length()) {
@@ -79,9 +85,21 @@ class Oci(private val arch: String) {
         }
         File(partial, CONFIG_FILE).writeText(config.getJSONObject("config").toString())
         writeMeta(partial, ref, resolvedDigest ?: configDigest)
-        dest.deleteRecursivelyNoFollow()
-        if (!partial.renameTo(dest)) throw IOException("could not move image into place")
+        // Keep the last complete image until the fully verified replacement is in place.
+        previous.deleteRecursivelyNoFollow()
+        if (previous.exists()) throw IOException("could not remove stale image backup")
+        if (dest.exists() && !dest.renameTo(previous)) throw IOException("could not stage previous image")
+        if (!partial.renameTo(dest)) {
+            if (previous.exists() && !previous.renameTo(dest)) {
+                throw IOException("could not install image; previous image preserved at " + previous.name)
+            }
+            throw IOException("could not move image into place")
+        }
+        previous.deleteRecursivelyNoFollow()
         log("  done")
+        } finally {
+            partial.deleteRecursivelyNoFollow()
+        }
     }
 
     private class ImageRef(val registry: String, val repo: String, val reference: String) {
