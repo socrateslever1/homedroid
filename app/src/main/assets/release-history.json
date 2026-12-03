@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.9.9.3-beta",
+    "pt": {
+      "title": "CapitalFlow Cloud na loja",
+      "notes": [
+        "Instalador do frontend original do CapitalFlow, empacotado e validado antes da distribuição.",
+        "Acesso local no próprio celular; banco e contas permanecem na nuvem.",
+        "Integridade do pacote vinculada à assinatura do APK e troca atômica dos arquivos.",
+        "CapitalFlow Server integral ainda depende da validação do backend local."
+      ]
+    },
+    "en": {
+      "title": "CapitalFlow Cloud in the store",
+      "notes": [
+        "Original CapitalFlow frontend installer, packaged and checked before release.",
+        "Local access on the phone; existing cloud database and accounts remain separate.",
+        "Package integrity bound to the signed APK and atomic file replacement.",
+        "Full CapitalFlow Server still requires local backend validation."
+      ]
+    }
+  },
+  {
     "version": "0.9.9.2-beta",
     "pt": {
       "title": "Histórico de versões no aplicativo",

@@ -16,6 +16,8 @@ env:
   ABIS: arm64-v8a armeabi-v7a x86_64
 
 jobs:
+  capitalflow-cloud:
+    uses: ./.github/workflows/capitalflow-cloud.yml
   # Tests and lint need no native binaries, so they run beside the APK build.
   checks:
     runs-on: ubuntu-latest

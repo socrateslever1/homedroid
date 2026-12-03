@@ -15,7 +15,10 @@ permissions:
   actions: write # start the Website workflow once the release is published
 
 jobs:
+  capitalflow-cloud:
+    uses: ./.github/workflows/capitalflow-cloud.yml
   release:
+    needs: capitalflow-cloud
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -81,6 +84,13 @@ jobs:
       - name: Verify store recipes with real Alpine services
         run: python3 tests/store-smoke.py
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: capitalflow-cloud-bundle
+          path: ${{ runner.temp }}/capitalflow-package
+      - name: Embed the verified CapitalFlow package hash in the signed APK catalog
+        run: python3 tools/capitalflow-cloud/prepare.py "$RUNNER_TEMP/capitalflow-package/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz"
+
       - name: Build signed APKs
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
@@ -120,6 +130,7 @@ jobs:
             cp "$apk" "dist/homedroid-$version-$abi.apk"
           done
           cp native/out/llama-runtime-*.tar.gz dist/
+          cp "$RUNNER_TEMP/capitalflow-package/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz" dist/
           (cd dist && sha256sum *.apk *.tar.gz > SHA256SUMS)
           ls -l dist
 

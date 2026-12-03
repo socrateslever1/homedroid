@@ -134,5 +134,10 @@
     "ram": "5–25 MB",
     "cpu": "low",
     "note": "Estimated; grows with retained messages and connections."
+  },
+  "capitalflow-cloud": {
+    "ram": "30–100 MB",
+    "cpu": "low",
+    "note": "Estimated static frontend server; cloud database and integrations need internet."
   }
 }

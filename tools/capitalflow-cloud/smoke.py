@@ -1,0 +1,51 @@
+"""Execute the store recipe and verify static serving; no financial account or cloud writes."""
+import hashlib,json,pathlib,subprocess,sys,tempfile
+archive=pathlib.Path(sys.argv[1]).resolve()
+with archive.open("rb") as f:
+    digest=hashlib.file_digest(f,"sha256").hexdigest()
+app=next(a for a in json.loads(pathlib.Path("app/src/main/assets/apps.json").read_text()) if a["id"]=="capitalflow-cloud")
+script=app["install"].replace("__CAPITALFLOW_SHA256__",digest)
+lines=script.splitlines()
+matches=[i for i,x in enumerate(lines) if x.startswith("curl --fail --location")]
+assert len(matches)==1
+# Only the transport is replaced: the exact installer, digest, extraction, atomic switch,
+# configuration and real Alpine daemon are exercised against the generated bundle.
+lines[matches[0]]='cp /recipe/bundle.tar.gz "$archive"'
+script="\n".join(lines)
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp)
+    (root/"install.sh").write_text(script)
+    (root/"corrupt.sh").write_text(script.replace(digest,"0"*64,1))
+    (root/"run.json").write_text(json.dumps(app["run"]))
+    (root/"guest.py").write_text('''import json, pathlib, subprocess, time, urllib.request, urllib.error
+subprocess.run(["sh","-euc",pathlib.Path("/recipe/install.sh").read_text()],check=True)
+base=pathlib.Path("/opt/capitalflow-cloud")
+old=(base/"current").resolve()
+assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/corrupt.sh").read_text()]).returncode != 0
+assert (base/"current").resolve()==old
+proc=subprocess.Popen(json.loads(pathlib.Path("/recipe/run.json").read_text()))
+try:
+    for _ in range(40):
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:3005/version.json",timeout=2) as r:
+                assert r.status==200 and json.load(r)["buildId"]
+            break
+        except OSError:
+            if proc.poll() is not None: raise RuntimeError("Caddy exited")
+            time.sleep(1)
+    else: raise RuntimeError("Caddy not ready")
+    for route in ("/","/test-spa-route"):
+        with urllib.request.urlopen("http://127.0.0.1:3005"+route,timeout=3) as r:
+            assert r.status==200 and b"<html" in r.read().lower()
+            assert r.headers["Cache-Control"]=="no-store"
+    try:
+        urllib.request.urlopen("http://127.0.0.1:3005/api/infinitepay/checkout",timeout=3)
+        raise AssertionError("Unexpected local financial API")
+    except urllib.error.HTTPError as e:
+        assert e.code==404
+    print("CapitalFlow Cloud: package install, checksum rejection, atomic preservation, Caddy, build marker, SPA and API isolation passed")
+finally:
+    proc.terminate()
+    proc.wait(timeout=15)
+''')
+    subprocess.run(["docker","run","--rm","-v",f"{root}:/recipe:ro","-v",f"{archive}:/recipe/bundle.tar.gz:ro","alpine:3.24","sh","-euc","apk add --no-cache python3; python3 /recipe/guest.py"],check=True,timeout=600)

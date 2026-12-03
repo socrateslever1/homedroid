@@ -49,7 +49,7 @@ A localização ainda é parcial: tela principal, configurações, navegação e
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
-**HomeDroid Store:** 17 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Server](docs/capitalflow-server-pt-br.md) está em desenvolvimento e ainda não é instalável.
+**HomeDroid Store:** 17 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud está em preparação para 0.9.9.3-beta; o backend integral permanece experimental.
 
 O Desktop tem publicação independente; não há arquivos Desktop desta versão publicados até o momento.
 

@@ -1,0 +1,37 @@
+name: CapitalFlow Cloud package
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: socrateslever1/CapitalFlow
+          ref: 2aeef508f966fd8aaac10c66a77b0143653ec863
+          path: capitalflow-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compile the original CapitalFlow frontend without secrets
+        working-directory: capitalflow-source
+        run: |
+          test "$(git rev-parse HEAD)" = "2aeef508f966fd8aaac10c66a77b0143653ec863"
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Package and test the actual installation in Alpine
+        run: |
+          python3 tools/capitalflow-cloud/package.py capitalflow-source/dist "$RUNNER_TEMP/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz"
+          python3 tools/capitalflow-cloud/smoke.py "$RUNNER_TEMP/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capitalflow-cloud-bundle
+          path: ${{ runner.temp }}/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz
+          if-no-files-found: error
