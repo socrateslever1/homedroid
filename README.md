@@ -1,564 +1,170 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo/homedroid-logo-dark.svg">
-    <img src="docs/logo/homedroid-logo-light.svg" alt="Homedroid: turn an old Android phone into a home server" width="520">
+    <img src="docs/logo/homedroid-logo-light.svg" alt="Homedroid — transforme seu Android em um servidor doméstico" width="520">
   </picture>
 </p>
 
-# Homedroid: turn an old Android phone into a home server
+# HomeDroid — edição brasileira
 
-> **Fork brasileiro:** o idioma padrão do aplicativo é português (Brasil). As atualizações do APK deste fork são consultadas em [Releases do nosso repositório](https://github.com/socrateslever1/homedroid/releases), com assinatura própria. Os links de versões do projeto original abaixo são referências upstream, não atualizações compatíveis com este fork. Consulte [assinatura e publicação](docs/fork-release-pt-br.md).
+Transforme um celular Android antigo em um servidor doméstico, sem root e sem Termux. Hospede arquivos, serviços, aplicações web, mídia e inteligência artificial na sua própria rede.
 
-[![Release](https://img.shields.io/github/v/release/sudiptacmd/homedroid?include_prereleases&label=release&color=2ea043)](https://github.com/sudiptacmd/homedroid/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/sudiptacmd/homedroid/build.yml?branch=main)](https://github.com/sudiptacmd/homedroid/actions/workflows/build.yml)
-[![GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-3ddc84)](LICENSE)
+[![Versões](https://img.shields.io/github/v/release/socrateslever1/homedroid?include_prereleases&label=vers%C3%A3o&color=2ea043)](https://github.com/socrateslever1/homedroid/releases)
+[![Compilação](https://img.shields.io/github/actions/workflow/status/socrateslever1/homedroid/build.yml?branch=main&label=compila%C3%A7%C3%A3o)](https://github.com/socrateslever1/homedroid/actions/workflows/build.yml)
+[![GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-3ddc84)](LICENSE)
 ![Android 10+](https://img.shields.io/badge/Android-10%2B-3ddc84)
-![No root](https://img.shields.io/badge/root-not%20needed-00e5ff)
+![Sem root](https://img.shields.io/badge/root-n%C3%A3o%20necess%C3%A1rio-00e5ff)
+![PT-BR](https://img.shields.io/badge/idioma-PT--BR-009739)
 
-**[Website](https://homedroid.seltiv.com/) · [Video guides](https://homedroid.seltiv.com/guides/) · [Download 0.9.6.9 beta](https://github.com/sudiptacmd/homedroid/releases/tag/v0.9.6.9-beta) · [Desktop companion](#homedroid-desktop) · [Send feedback](https://github.com/sudiptacmd/homedroid/issues/new/choose)**
+**[Downloads](https://github.com/socrateslever1/homedroid/releases) · [Histórico de versões](CHANGELOG.md) · [Compilação](#compilação-e-publicação) · [Projeto original](https://github.com/sudiptacmd/homedroid)**
 
-That phone in your drawer still has a CPU, a camera, Wi-Fi and storage. It can do more than
-hold a charge badly. **Homedroid turns an old Android phone into a self-hosted home server**:
-Jellyfin, a NAS for USB drives and microSD cards, photo backup, web apps, local AI and home
-automation. Install one APK, start the server, open the web dashboard. **No root or Termux.**
+<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="Painel web do HomeDroid com indicadores do servidor e recursos disponíveis">
 
-In **0.9.6 beta**, it also earns its place on the desk: a standby clock, a MacroPads button
-deck and a wireless webcam through Homedroid Desktop. Free software, built by Sudipta Goswami.
+*Imagens ilustrativas do projeto original; as capturas do painel utilizam dados simulados e não representam medições de desempenho em aparelhos reais.*
 
-<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="Homedroid 0.9.6 web dashboard: an old Android phone home server, Forest theme, server health and live vitals">
+## Sobre esta edição
 
-*Phone screenshots are from an emulator. Dashboard screenshots use the actual dashboard with
-mock API data, not hardware benchmarks. Last updated: 2 December 2026.*
+Este é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 
-## What’s new
+- Português brasileiro como idioma inicial; inglês e idioma do sistema continuam disponíveis nas configurações.
+- Atualizador interno direcionado ao repositório desta edição, incluindo versões beta.
+- Distribuição de produção prevista com certificado de assinatura próprio e permanente.
+- Código aberto, com a licença GPL-3.0 e os créditos do projeto original preservados.
 
-**0.9.6.9 beta** fixes web hosting on Android devices that cannot resolve `localhost`
-when Caddy starts ([#44](https://github.com/sudiptacmd/homedroid/issues/44)).
-**0.9.6.8 beta** adds four community modules: Vaultwarden (password manager), Syncthing (folder
-sync), aria2 (a light torrent client) and a Cloudflare solver for Prowlarr, with their address
-filter and RPC binding hardened.
-**0.9.6.6 beta** stops servers restarting in a loop on some Android 11 and 12 phones
-([#31](https://github.com/sudiptacmd/homedroid/issues/31)), lets 32-bit phones install apps
-again ([#28](https://github.com/sudiptacmd/homedroid/issues/28)) and shows USB drives in Files
-([#24](https://github.com/sudiptacmd/homedroid/issues/24)).
-**0.9.6.5 beta** fixes local AI crashing on Android 17
-([#27](https://github.com/sudiptacmd/homedroid/issues/27)) and asks you to type "delete" before an
-app's library is deleted. Homedroid Desktop no longer freezes after Unpair, and its Windows 11 virtual camera
-now shows up in Windows apps.
-**0.9.6.4 beta** shows whether an installed app really has an update (Update highlighted, Up to date,
-or Checking...), adds a "Check for updates" button and an "Update all" button that updates only the
-outdated apps, one by one, in both the dashboard and the Android app
-([#22](https://github.com/sudiptacmd/homedroid/pull/22)). It also finishes the Tailscale fix for phones that
-block the network interface list ([#17](https://github.com/sudiptacmd/homedroid/issues/17),
-[#20](https://github.com/sudiptacmd/homedroid/issues/20)): 0.9.6.2 still crashed on some of them. **0.9.6.2 beta** added the first fallback. **0.9.6.1 beta** calms the dashboard
-sidebar scrollbar and uses wide screens better. See the **[changelog](CHANGELOG.md)** for every
-release.
+A localização ainda é parcial: tela principal, configurações, navegação e bloqueio do aplicativo estão disponíveis em português. O painel web, a biblioteca de aplicativos, MacroPads e outras telas ainda podem apresentar conteúdo em inglês.
 
 ## Download
 
-Homedroid is **0.9.6.9 beta**. Android 10+ is required. Use ARM64 for most modern phones;
-Immich and local llama.cpp need 64-bit. Per-ABI APKs are about 50 to 60 MB and the universal
-APK is larger. Apps and AI models download separately.
+**[Acessar as versões do fork no GitHub](https://github.com/socrateslever1/homedroid/releases)**
 
-| Phone | APK |
-|---|---|
-| Most phones, 64-bit ARM | [homedroid-0.9.6.9-beta-arm64-v8a.apk](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-0.9.6.9-beta-arm64-v8a.apk) |
-| Older 32-bit ARM phones | [homedroid-0.9.6.9-beta-armeabi-v7a.apk](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-0.9.6.9-beta-armeabi-v7a.apk) |
-| x86_64 emulators / compatible Chromebooks | [homedroid-0.9.6.9-beta-x86_64.apk](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-0.9.6.9-beta-x86_64.apk) |
-| Not sure; larger download | [homedroid-0.9.6.9-beta-universal.apk](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-0.9.6.9-beta-universal.apk) |
+A página de Releases é o canal de distribuição desta edição. Se ainda não houver um APK publicado, a primeira versão assinada ainda não está disponível. Não instale APKs do projeto original como atualização deste fork.
 
-Open the APK on the phone and allow installation from your browser or file manager, or run:
+O código é baseado na versão upstream **0.9.6.9 beta**. Isso não significa que um APK próprio dessa versão tenha sido publicado.
+
+| Arquitetura | Indicação |
+| --- | --- |
+| ARM64 (`arm64-v8a`) | A maioria dos celulares Android modernos |
+| ARM de 32 bits (`armeabi-v7a`) | Celulares antigos compatíveis |
+| x86_64 | Emuladores e dispositivos compatíveis |
+| Universal | Quando não souber a arquitetura do dispositivo |
+
+Requisito mínimo: Android 10. Alguns serviços, incluindo Immich e a IA local com llama.cpp, exigem arquitetura de 64 bits.
+
+> **Atenção:** a assinatura do fork será diferente da assinatura original. O Android não permite instalar um APK com certificado diferente sobre o mesmo pacote. Antes de migrar, faça backup dos dados por meios compatíveis. Não desinstale a edição anterior sem verificar o backup.
+
+## Principais recursos
+
+| Recurso | Finalidade | Porta padrão |
+| --- | --- | --- |
+| Painel web | Administração, arquivos, terminal e indicadores | 8800 |
+| SSH e SFTP | Acesso remoto e transferência de arquivos | 8022 |
+| Caddy | Hospedagem de sites e aplicações web | 8080 |
+| Jellyfin | Biblioteca e transmissão de mídia | 8096 |
+| Immich | Backup de fotos e vídeos | 2283 |
+| qBittorrent / aria2 | Gerenciamento de downloads | 8081 / 6800 |
+| Radarr / Sonarr | Organização de filmes e séries | 7878 / 8989 |
+| Prowlarr / Jellyseerr | Indexação e solicitações de mídia | 9696 / 5055 |
+| Home Assistant | Automação residencial | 8123 |
+| Inteligência artificial local | Modelos llama.cpp e API compatível com OpenAI | 8090 |
+| AdGuard Home | Filtragem DNS | 3000 / 1053 |
+| Vaultwarden | Gerenciador de senhas auto-hospedado | 8000 |
+| Syncthing | Sincronização de arquivos entre dispositivos | 8384 |
+| Stalwart | Servidor de e-mail | Configurável |
+| IPCam | Câmera IP e monitoramento | 8800 |
+| MCP | Integração com assistentes, desativada por padrão | 8800 |
+| Cluster | Gerenciamento de vários celulares | 8801 |
+| Tailscale / Cloudflare Tunnel | Acesso remoto sem encaminhamento de portas | Conforme serviço |
+
+O aplicativo permite habilitar somente os módulos necessários. O consumo de memória e armazenamento depende dos serviços instalados e da carga de trabalho.
+
+## Interface
+
+<p>
+  <img src="docs/screenshots/phone-main.png" width="210" alt="Tela principal do aplicativo">
+  <img src="docs/screenshots/phone-apps.png" width="210" alt="Biblioteca de aplicativos">
+  <img src="docs/screenshots/phone-settings.png" width="210" alt="Configurações">
+</p>
+
+O HomeDroid oferece temas claro, escuro e preto OLED, bloqueio por PIN ou biometria, painel acessível pelo navegador, modo de relógio de mesa e MacroPads para controlar computadores pareados.
+
+## Como começar
+
+1. Baixe o APK correspondente à arquitetura do aparelho nas Releases deste fork, quando disponível.
+2. Instale o HomeDroid e abra o aplicativo.
+3. Inicie o servidor e copie o endereço do painel, por exemplo, `http://192.168.1.20:8800`.
+4. Consulte a senha de acesso ao painel no aplicativo.
+5. Nas configurações do Android, permita a execução em segundo plano e revise as restrições de bateria. Em aparelhos Samsung, considere incluir o aplicativo na lista de apps que nunca entram em suspensão.
+6. Abra o endereço no navegador de um dispositivo conectado à mesma rede confiável e instale os módulos desejados.
+
+Para acesso SSH, configure primeiro sua chave pública no aplicativo:
 
 ```sh
-adb install homedroid-0.9.6.9-beta-arm64-v8a.apk
+ssh -p 8022 <ip-do-celular>
+sftp -P 8022 <ip-do-celular>
 ```
 
-Check APK downloads against [SHA256SUMS](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/SHA256SUMS).
-Signed releases install over earlier signed releases and keep your apps and data.
-**Updating Homedroid:** dashboard → Settings → App updates. Android may ask for confirmation
-on the phone. **Updating installed server apps:** use their Update button in Apps or Modules.
+Para acesso remoto, utilize Tailscale ou um túnel Cloudflare configurado de forma segura. O HTTP local não é criptografado.
 
-### Homedroid Desktop downloads
+## HomeDroid Desktop
 
-The companion is a small Rust binary, about 1 MB on Linux, with no separate language runtime.
-Unpack it and run `homedroid-desktop` (`homedroid-desktop.exe` on Windows). With no arguments,
-it opens a local control page at `http://127.0.0.1:8891`.
+O aplicativo complementar permite usar o celular como webcam sem fio e controlar o computador por MacroPads. Há suporte a Linux, Windows e macOS, com limitações específicas de cada plataforma.
 
-| Computer | 0.9.6 beta download |
-|---|---|
-| Linux x86_64 | [homedroid-desktop-v0.9.6.9-beta-linux-x86_64.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-desktop-v0.9.6.9-beta-linux-x86_64.tar.gz) |
-| Linux ARM64 | [homedroid-desktop-v0.9.6.9-beta-linux-aarch64.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-desktop-v0.9.6.9-beta-linux-aarch64.tar.gz) |
-| Windows x86_64 | [homedroid-desktop-v0.9.6.9-beta-windows-x86_64.zip](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-desktop-v0.9.6.9-beta-windows-x86_64.zip) |
-| macOS Intel + Apple Silicon | [homedroid-desktop-v0.9.6.9-beta-macos-universal.tar.gz](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.6.9-beta/homedroid-desktop-v0.9.6.9-beta-macos-universal.tar.gz) |
+- [Manual do Desktop](desktop/README.md)
+- [Configuração dos MacroPads](docs/guides/macropads.md)
+- [Protocolo Desktop](docs/desktop-protocol.md)
 
-[All releases](https://github.com/sudiptacmd/homedroid/releases) ·
-[Desktop setup and permissions](desktop/README.md) ·
-[Desktop protocol](docs/desktop-protocol.md)
+Os arquivos Desktop desta edição, quando publicados, estarão na mesma página de Releases do fork.
 
-## Getting started
+## Requisitos e cuidados
 
-1. Install the APK and open Homedroid.
-2. Tap **Start server**. Copy the dashboard address, such as `http://192.168.1.20:8800`.
-   **Dashboard login** shows the password.
-3. Let it run in the background: **Settings → Battery settings → allow**. On Samsung, add
-   Homedroid to *Never sleeping apps*. Follow the app’s Android 12+ process-limit guidance.
-4. Open that address from a browser on the same trusted network, or tap **Open control panel**
-   on the phone. Install the modules you want.
-5. For SSH, add your public key (`~/.ssh/id_ed25519.pub`) under **Settings → SSH public keys**.
-6. Keep the phone ventilated. Use a manufacturer charge limit if available. Do not leave a
-   damaged or swollen battery in service.
+- Android 10 ou superior; arquitetura de 64 bits recomendada.
+- Espaço livre para aplicações e arquivos; módulos mais pesados podem exigir vários gigabytes.
+- Rede confiável e alimentação elétrica estável.
+- Mantenha o aparelho ventilado e não utilize baterias danificadas ou estufadas.
+- Os aplicativos Linux usam Alpine e proot, não um daemon Docker completo.
+- Restrições do Android podem interromper processos em segundo plano. O aplicativo não substitui um servidor Linux irrestrito.
 
-```sh
-ssh -p 8022 <phone-ip>                     # shell; `alpine` enters Alpine Linux
-sftp -P 8022 <phone-ip>                    # files; put a website in www/
-ssh -p 8022 <phone-ip> torrent 'magnet:?…' # download into Media/Downloads
-ssh -p 8022 <phone-ip> torrent list        # progress
-```
+## Segurança e atualizações
 
-For remote access, enable **Tailscale** and follow its login link, or set up a **Cloudflare
-Tunnel** with a hostname pointing to the service’s local port. Both work behind CGNAT without
-router port forwarding. Each module includes a setup guide. The direct LAN address is HTTP;
-use a trusted network or an encrypted tunnel.
+A edição brasileira preserva a validação de identidade do pacote, versão e certificados de assinatura do APK. O atualizador consulta as Releases de `socrateslever1/homedroid`.
 
-## What runs on the phone
+Acesso remoto deve ser protegido por autenticação e, quando apropriado, por túnel criptografado. Preserve a senha do painel e pareie apenas computadores e celulares confiáveis.
 
-| Service | What it does | Default port |
-|---|---|---|
-| Dashboard | Live vitals, modules, files, terminal, settings and updates | 8800 |
-| SSH & SFTP | Public-key login, file transfer and SSH port forwarding | 8022, configurable |
-| Caddy | Serves `~/www` and hosted sites | 8080 |
-| Jellyfin | Media library with phone hardware encoding through MediaCodec | 8096 |
-| Immich | Photo/video backup; machine learning disabled | 2283 |
-| qBittorrent | Downloads into Jellyfin’s shared Media folder | 8081 |
-| aria2 | Lightweight torrent client for the same folder, driven by Radarr/Sonarr over RPC | 6800 |
-| Prowlarr | Torrent indexers in one place, synced to Radarr and Sonarr | 9696 |
-| Cloudflare solver | Passes Cloudflare browser checks for Prowlarr indexers with the phone's WebView (FlareSolverr-compatible); this phone only | 8191 |
-| Radarr / Sonarr | Find, download and file movies / TV shows | 7878 / 8989 |
-| Jellyseerr (Seerr) | Search and request page that feeds Radarr and Sonarr | 5055 |
-| Home Assistant | Network and cloud integrations | 8123 |
-| IPCam | Live camera, photos, motion clips, microphone and spoken announcements | 8800 |
-| Local AI | llama.cpp, chat, routines, OpenAI-compatible API at `/v1` | 8090 |
-| AdGuard Home | DNS filtering, blocklists and query logs | UI 3000, DNS 1053 |
-| Network tools | Discovery, ping, traceroute, DNS, nmap, HTTP checks, whois, speed tests | 8800 |
-| Wake on LAN | Magic packets for saved computers | 8800 |
-| Cluster | Paired phones, service management and file/app moves over mutual TLS | 8801 |
-| MCP server | Assistant tools, separate token, off by default | 8800, `/mcp` |
-| Mail (Stalwart) | SMTP, IMAP and JMAP for your own domain; web admin | 2525, 2587, 4650, 9930, 8825 |
-| Syncthing | Peer-to-peer folder sync with your computers and phones, no cloud account | UI 8384, sync 22000, discovery 21027 |
-| Vaultwarden | Self-hosted Bitwarden password manager ([guide](docs/guides/vaultwarden.md)) | 8000 |
-| Wi-Fi repeater | Wi-Fi Direct network with HTTP, SOCKS5 and PAC proxies | 8282, 8283, 8284 |
-| Tailscale / Cloudflare Tunnel | Private / public remote access | Service-dependent |
+A assinatura de produção deve utilizar a mesma chave em todas as versões futuras. As chaves privadas não são incluídas no repositório.
 
-Nothing you turn off needs to keep running. A foreground service supervises enabled processes,
-restarts failures with backoff, and keeps logs. Start-on-boot is optional.
+- [Política de assinatura e publicação do fork](docs/fork-release-pt-br.md)
+- [Revisão de segurança do projeto original 0.9.0](docs/SECURITY-REVIEW-0.9.0.md)
+- [Arquitetura](docs/architecture.svg)
 
-## How much memory and CPU each module needs
+## Compilação e publicação
 
-Typical figures, so you can tell what fits on your phone. Memory is what a module keeps in RAM
-while running; idle figures were measured on an emulator, the rest come from the projects' own
-guidance. CPU is what to expect while the module is busy; almost everything is close to idle
-the rest of the time. Modules you turn off use nothing. The dashboard shows the same figures on
-each module card, and the phone app on each app.
-
-| Module | Memory | CPU | When it works hardest |
-|---|---|---|---|
-| SSH & SFTP | about 10 MB | low | A little more while copying files over SFTP. |
-| Web hosting (Caddy) | 40–60 MB | low | Grows with traffic to your sites. |
-| Cloudflare Tunnel | 30–60 MB | low | Grows with the traffic it carries. |
-| Tailscale | 40–80 MB | medium | Encrypts traffic in software, so large transfers keep a core busy. |
-| IPCam | 50–120 MB | medium | Only while streaming or recording. Uses more battery and warms the phone. |
-| Local AI (llama.cpp) | model size + 0.3–1 GB | high | Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB. |
-| Wake on LAN | under 1 MB | low | Runs only while sending a wake-up packet. |
-| Wi-Fi repeater | 10–30 MB | medium | Grows with the traffic of the devices on its network. |
-| Network tools | about 5 MB | low | Scans and speed tests run only when you start them. |
-| Jellyfin | 200–450 MB | high | Light when your devices play files as they are. Converting video decodes it in software and can use every core. |
-| qBittorrent | 40–150 MB | medium | Grows with the number of active torrents. Checking a finished download is busy for a moment. |
-| aria2 | 10–30 MB | low | Grows with the number of active torrents; no web page of its own to keep in memory. |
-| Prowlarr | 150–200 MB | low | Busy for a few seconds during each search. |
-| Cloudflare solver | 20–40 MB idle, 100–250 MB while checking | medium | Opens a page in this phone's WebView only while Prowlarr needs a Cloudflare check passed. |
-| Radarr | 180–300 MB | low | Busier while importing downloads or rescanning a large library. |
-| Sonarr | 200–300 MB | low | Busier while importing downloads or rescanning a large library. |
-| Jellyseerr (Seerr) | 190–300 MB | low | Mostly idle; looks up movies and shows when you browse. |
-| Home Assistant | 300–500 MB | medium | Depends on your integrations; low for most homes. |
-| Immich | 0.8–1.5 GB | high | Thumbnails and video conversion after uploads use every core, then it settles. Face and object recognition stay off. |
-| AdGuard Home | 40–100 MB | low | Bigger blocklists use more memory. |
-| Mail (Stalwart) | 80–200 MB | low | Spam checks add a little for each message. |
-| Syncthing | 40–150 MB | medium | Grows with the number of files it keeps in sync. Scanning and hashing new or changed files keeps a core busy for a while. |
-| Vaultwarden | 30–90 MB | low | About 32 MB idle; rises briefly during Argon2 logins or vault sync. |
-
-Homedroid itself takes about 75 MB. As a rule of thumb, a phone with 3 GB of RAM runs the file
-server, Jellyfin, qBittorrent and a few small services comfortably. Add the whole media
-automation set and you want 4 GB; Immich or a local AI model want 6 GB or more. Android closes
-background apps when memory runs low, so leave some headroom.
-
-## The phone app and dashboard
-
-<p>
-  <img src="docs/screenshots/phone-main.png" width="210" alt="Homedroid Material 3 phone overview with server vitals">
-  <img src="docs/screenshots/phone-apps.png" width="210" alt="Homedroid app library with install and update controls">
-  <img src="docs/screenshots/phone-settings.png" width="210" alt="Homedroid settings in the OLED black theme">
-</p>
-
-The phone app follows your wallpaper colours on Android 12+, or uses light, dark and OLED
-black themes. An idle Overview can become a dim, drifting clock. App lock protects the phone
-interface with a PIN or biometrics.
-
-**Languages.** The phone app in this fork starts in Brazilian Portuguese; English remains selectable. Its Overview, Settings and app-lock screens are
-also available in Brazilian Portuguese; choose **Settings → Language** to switch language or follow
-the phone. English is the source catalogue and fallback. The dashboard, widget-generated content,
-app library and in-app help remain English; widget labels and descriptions follow the app language.
-The website homepage and FAQ have English and PT-BR routes with a
-visible language selector.
-Coverage and the translation rules are in [docs/i18n.md](docs/i18n.md).
-
-The dashboard ships inside the APK, so it works on your LAN without internet access. Pick
-sidebar, rail, top bar, split, focus or kiosk mode; choose a theme and arrange overview widgets.
-Use Ctrl/Cmd+K to jump between pages.
-
-<p>
-  <img src="docs/screenshots/dashboard-overview-light.png" width="440" alt="Homedroid web dashboard with top bar layout and light theme">
-  <img src="docs/screenshots/dashboard-customize.png" width="440" alt="Dashboard customization panel for themes, fonts and layouts">
-</p>
-
-The dashboard has pages for Domains, Databases, MCP, Mail and Desktop & MacroPads:
-
-<p>
-  <img src="docs/screenshots/dashboard-domains-dark.png" width="440" alt="Homedroid Domains page for custom domains with verification">
-  <img src="docs/screenshots/dashboard-desktop-dark.png" width="440" alt="Homedroid Desktop and MacroPads page with the deck editor">
-</p>
-
-[Watch the current short phone and dashboard recordings](https://homedroid.seltiv.com/#tour).
-The [older 0.9.4 walkthrough](https://github.com/sudiptacmd/homedroid/releases/download/v0.9.4-beta/homedroid-walkthrough.mp4)
-still demonstrates media, storage, AI and clusters, but its interface predates this release.
-
-## Dock mode
-
-<img src="docs/screenshots/phone-dock.png" width="900" alt="Homedroid Dock mode: Android standby clock with server, battery, CPU and memory tiles">
-
-The server phone can be a clock while it charges. Pick one of five faces and add tiles for
-server status, battery, CPU, memory, storage, network, uptime, Tailscale or the next alarm.
-Use the red night mode at the bedside, open it when charging, or set it as Android’s screen saver.
-
-OLED care includes pixel shifts, clock/tile swaps, dimming and screen-off hours. It reduces
-static exposure; it is not a guarantee against burn-in. The redesigned status widget has four
-sizes, and a separate clock widget opens Dock mode.
-[Dock mode and battery care](https://homedroid.seltiv.com/dock/).
-
-## MacroPads: custom buttons for your computer
-
-<img src="docs/screenshots/phone-macropads.png" width="240" alt="MacroPads Android stream deck alternative with custom media keys and shortcuts">
-
-Open **Tools → MacroPads**. Long-press a button to set a hotkey, media key, text, app, URL,
-mouse action or command. Make profiles and pages, change icons and colours, or chain desktop
-actions into sequences. Grids range from 2×2 to 6×8. Import/export JSON backs up your deck. Restyle the deck with a
-background colour, gradient or photo, your own font, key corners and glow, and 88 icons or your own images.
-
-Tap the computer icon to pair Homedroid Desktop with a six-digit code. Codes last five minutes;
-you can pair up to eight computers. The companion stays connected and acknowledges each action.
-**Commands are refused until Allow commands is enabled on the computer.** Phone-side HTTP
-buttons can call Home Assistant webhooks; the example is disabled until configured.
-
-A toggle button’s colour is local feedback, not the computer’s measured mute/playback state.
-The starter shortcuts may need changing for your OS and apps.
-[MacroPads editing, pairing and action guide](docs/guides/macropads.md).
-
-## Homedroid Desktop
-
-Use the old Android phone as a wireless webcam and run MacroPads actions from the same companion.
-The computer connects to the phone’s port 8800. Pair on a trusted LAN or use Tailscale; plain
-HTTP does not encrypt tokens or video.
-
-```sh
-homedroid-desktop pair 192.168.1.20 123456
-homedroid-desktop webcam --camera back --size 1280x720 --fps 30
-homedroid-desktop run       # MacroPads without webcam
-homedroid-desktop status
-```
-
-- **Linux:** v4l2loopback exposes the webcam to desktop apps. Without the module, preview and
-  the network stream still work. MacroPads uses XTEST on X11 or uinput on Wayland; uinput needs
-  device permissions.
-- **Windows 11:** virtual camera (beta). Keep the DLL beside the executable and run
-  `homedroid-desktop.exe install-camera` once as administrator. "Homedroid Camera" then appears
-  to Windows apps, offering NV12, YUY2 and RGB32 at 1280x720 and 30 fps. Tested on Windows 11
-  through WinRT, Media Foundation and DirectShow; not yet tried in Teams or Zoom themselves.
-- **macOS and Windows 10:** add `http://127.0.0.1:8891/stream` to OBS and start OBS Virtual Camera.
-  No signed macOS camera extension is shipped. macOS input needs Accessibility permission and
-  remains experimental and untested on hardware.
-
-Enable Desktop webcam access on the phone first. There is one stream per phone; stop IPCam
-before starting the webcam because they reserve the camera exclusively. The camera picks a
-nearby supported resolution and frame rate.
-The Camera panel sets zoom, torch, focus (tap the preview to focus), exposure, white balance, rotation
-and mirroring, shows only what your phone supports, and saves presets.
-[Download table](#homedroid-desktop-downloads) · [Full Desktop instructions](desktop/README.md).
-
-## USB drives and SD cards as a NAS
-
-Connect a USB OTG drive or insert a microSD card. **Files** shows it beside the phone’s storage:
-upload folders, stream media, preview pictures/PDFs and download folders as ZIP. SFTP exposes
-accessible volumes under `/storage/<volume-id>` for sshfs, rclone, WinSCP or Cyberduck.
-
-Choose a storage location per app. Media can go on removable storage; settings and databases
-stay internal because removable drives are often FAT32 or exFAT. On Android 11+, granting
-All files access allows a visible `Homedroid/<name>` folder. On Android 10, app-owned folders
-on removable storage are deleted when Homedroid is uninstalled. The picker explains the limit.
-FAT32 cannot hold files over 4 GB. If a drive disappears, apps wait for it instead of writing
-somewhere unexpected.
-
-Install **Syncthing** from Modules to sync folders directly between the phone and your computers
-or other phones over encrypted peer-to-peer connections, with no cloud account. Open its web UI
-on port 8384 with the generated login shown on the Syncthing card and pair devices via
-**Actions → Show ID**. New folders default to **Synced folders** (which can be moved to an SD
-card or USB drive, with permissions ignored for FAT32/exFAT); sync traffic uses port 22000 and
-local discovery uses UDP 21027.
-
-## Jellyfin, Immich and home automation
-
-Jellyfin and qBittorrent share the Media folder. Completed downloads appear in Jellyfin’s
-Downloads library. Add **Prowlarr, Radarr, Sonarr and Jellyseerr** and the phone runs the whole
-*arr stack: request a movie or show, and it is found, downloaded, renamed and filed in a Movies
-or Shows library in Jellyfin. Homedroid connects the apps to each other and to qBittorrent and
-Jellyfin for you. See the [media automation guide](docs/guides/media-automation.md). Indexers
-that sit behind a Cloudflare check are covered [below](#indexers-behind-a-cloudflare-check).
-
-**Hardware transcoding is encode-side:** H.264 and HEVC use the phone’s
-MediaCodec encoder where supported. Decoding, scaling, subtitle burn-in and HDR tone mapping
-still use software. Check your phone with your actual videos before promising it movie night.
-
-Immich backs up photos and videos, with machine learning (faces and smart search) disabled.
-Home Assistant supports network and cloud integrations; the Linux app cannot access USB
-Zigbee/Z-Wave radios or Bluetooth. IPCam offers live view, captures and motion-triggered clips.
-Camera/microphone access must be enabled from the phone, including again after a reboot.
-
-### Indexers behind a Cloudflare check
-
-Some indexers show a Cloudflare "checking your browser" page. Turn on **Cloudflare solver** in Modules:
-it passes the check with the phone's own WebView and is connected to Prowlarr for you as a FlareSolverr
-proxy.
-
-- Homedroid gives every Prowlarr indexer the `flaresolverr` tag, once, because Prowlarr only uses the
-  proxy for tagged indexers, and then only when a site actually shows a check.
-- An indexer you add later is tagged within about 15 seconds. One whose tag you remove stays as it is.
-
-> [!IMPORTANT]
-> **Adding a new indexer that sits behind a Cloudflare check?** Prowlarr tests it before Homedroid can
-> tag it, so the first **Save** is refused with "blocked by CloudFlare Protection". Either:
-> 1. press **Save** a second time without changing anything (it then saves), wait about 15 seconds and
->    press **Test**; or
-> 2. type `flaresolverr` into the form's **Tags** field before the first Save, and the first test passes.
-
-Checks that need a click, and sites that block outright, still fail. More in the
-[media automation guide](docs/guides/media-automation.md#cloudflare-solver-indexers-behind-a-cloudflare-check).
-
-## Hosting and deploying from GitHub
-
-<img src="docs/screenshots/dashboard-deploys-dark.png" width="900" alt="Homedroid deployments dashboard with a build pipeline and its recent runs">
-
-Give Homedroid a repository URL, branch and port. Set build/start commands and environment
-variables as needed; apps receive `$PORT`. A failed build keeps the previous version running.
-Auto-deploy checks the branch every five minutes. The runtime backend supports Node.js,
-Python, Go, PHP, Bun, Deno and static sites.
-
-The dashboard also has pages for verified domains and path routes, DuckDNS/Cloudflare dynamic
-DNS, firewall rules and request logs. Deploy from ZIP/tar archives or CI with per-deployment tokens. Hooks
-work with GitHub Actions, GitLab and CircleCI; GitHub push webhooks use signature verification.
-A `.homedroid/pipeline.json` lists steps after the build and before startup. A failed step
-stops the deploy. Rolling deployment and load balancing target paired cluster phones. Each
-deployment has a Pipelines tab with run history and per-step timings.
-
-[Deploy hooks, archive uploads and pipeline examples](docs/guides/deploy-hooks.md).
-Load balancing has emulator verification, not verification across two physical phones.
-
-## Local AI, MCP and databases
-
-**Local AI:** install llama.cpp and a GGUF model on a 64-bit phone. Benchmark CPU and GPU to
-pick the faster; GPU support depends on drivers. Chat locally or expose the keyed,
-OpenAI-compatible API at `http://<phone-ip>:8090/v1`. Optional cloud providers and scheduled
-routines can summarize feeds, email and server health. Local inference stays on the phone;
-cloud requests go to the provider you choose.
-
-**MCP:** assistants such as Claude, Cursor and VS Code can read status, logs, deployments and
-files. A separate token protects `/mcp`; it is off by default. Write tools require Allow write.
-The dashboard-agent backend uses the same tools and holds changes for approval.
-The dashboard's **MCP** page has the switches, server addresses, token and an audit log. The
-[MCP guide](docs/guides/mcp.md) includes client configurations.
-
-**Databases:** the **Databases** page lists the SQLite files your apps keep, draws the schema
-with its foreign keys, shows rows and has a SQL console. Reads are the default; writes need
-explicit confirmation and are refused while the owning app is running. A JSON document store
-sits next to it under **Documents**.
-
-<p>
-  <img src="docs/screenshots/dashboard-databases-dark.png" width="440" alt="Homedroid Databases page with a SQLite schema diagram of tables and foreign keys">
-  <img src="docs/screenshots/dashboard-mcp-dark.png" width="440" alt="Homedroid MCP page with server addresses, token and write-access switch for AI assistants">
-</p>
-
-## Your own mail server
-
-<img src="docs/screenshots/dashboard-mail-dark.png" width="900" alt="Homedroid Mail page for a Stalwart mail server on an old Android phone, with DNS records to copy">
-
-Install **Mail server (Stalwart)** from Modules, then open **Mail** in the dashboard. A wizard
-asks for your domain, hostname and how mail reaches the phone. After that you get the DNS
-records (MX, SPF, DKIM, DMARC) with copy buttons, health checks, mailboxes and the IMAP/SMTP
-settings for your phone and computer mail apps. Phones with 2 GB of RAM or less may struggle; Stalwart wants
-more memory than most apps here.
-
-Running mail at home often does not work, and the phone cannot change why. Most home
-providers block port 25. Many have no public address at all (CGNAT), and Gmail and Outlook
-want reverse DNS that only your provider can set. The wizard offers three routes: direct,
-send through a relay such as Mailgun or Amazon SES, or receive through a small VPS. A relay is
-the dependable choice for sending. The checks run from the phone, so send a real message from
-another provider to confirm.
-[Mail server guide](docs/guides/mail.md).
-
-## Wi-Fi repeater
-
-The phone can share its connection through its own Wi-Fi network, without root. It creates a
-Wi-Fi Direct group and runs an HTTP/HTTPS proxy on port 8282, a SOCKS5 proxy on 8284 and a PAC
-file on 8283. Join the network by scanning the QR code, then point the device's proxy setting
-at the phone, normally `192.168.49.1`.
-
-This is a proxy, not a hotspot. Browsers and most apps built on the system networking work.
-Games, calls, VPN clients and anything that ignores the proxy setting will not. Speed is a
-fraction of your line speed because one radio serves both connections. Turn it on under
-**Settings → Services & connections → Wi-Fi repeater** or from **Modules** in the dashboard.
-[Wi-Fi repeater guide](docs/guides/wifi-repeater.md).
-
-## Network services and phone clusters
-
-**AdGuard Home** answers on **1053** because unrooted Android apps cannot bind port 53.
-Homedroid’s Tailscale forwards tailnet DNS port 53 to it. Set the phone as a custom nameserver
-and enable Override DNS servers in Tailscale, or use a router that supports an upstream DNS
-port. AdGuard’s UI is on 3000.
-
-**Wake on LAN** sends magic packets to saved computers from wherever you can reach the
-dashboard. **Network tools** run on the phone: discovery, ping, traceroute, DNS, nmap, HTTP
-checks, whois and iperf3/internet speed tests. Packet capture needs root and is not included.
-
-**Cluster → Add a phone** pairs devices with a matching code. Switch phones in one dashboard,
-move apps with their data, copy files directly between phones and view every camera together.
-Cluster traffic uses mutual TLS on 8801. Paired phones can control one another, so protect
-every dashboard. General app failover is not automatic.
-
-<a id="known-limitations"></a>
-
-## Requirements and limitations
-
-- Android 10+; a 64-bit phone is recommended. Allow space for apps as well as media:
-  Jellyfin roughly 420 MB (2 GB free recommended), Immich roughly 1.6 GB and Home Assistant
-  roughly 900 MB. Sizes vary as upstream packages change.
-- Linux apps use proot. System-call-heavy work, such as package installation and databases,
-  has overhead. This is not a replacement for full Linux hardware access.
-- Dashboard CPU is the load of Homedroid’s processes. Temperature is battery temperature and
-  thermal status, plus CPU temperature where the phone exposes it.
-- Battery savers can stop servers. Follow setup guidance, watch heat under load, and use a
-  healthy battery. Homedroid cannot add charge limiting without root.
-- Local HTTP is unencrypted. Use Tailscale or Cloudflare Tunnel for remote access.
-
-A phone is useful for files, media and small services. A Raspberry Pi is a better fit for
-GPIO, USB radios and an unrestricted Linux system.
-[Old phone vs Raspberry Pi](https://homedroid.seltiv.com/compare/).
-
-## How it works
-
-Android will not run downloaded executables from app storage. Homedroid’s native servers are
-packaged as `lib*.so` files so Android extracts them into the executable native-library path.
-Linux apps run in Alpine under proot. Container images are unpacked and their processes run
-under proot; there is no Docker daemon.
-
-For Jellyfin, an FFmpeg shim redirects hardware encoding to an Android-built FFmpeg using
-MediaCodec. The rest goes to Jellyfin’s own FFmpeg. Patches and build scripts live in
-[`native/`](native/). The supervisor handles process groups so stopping proot does not leave
-its child servers behind.
-
-<img src="docs/architecture.svg" width="900" alt="Homedroid architecture: Android app, native services, Alpine apps and web dashboard">
-
-## Security
-
-**No telemetry.** Homedroid has no analytics, tracking, crash reporting or accounts, and sends
-nothing about you, your phone or your files anywhere. It connects to the internet only for
-features you use: downloading apps and AI models, your own tunnel, Tailscale or dynamic DNS,
-notifications you set up, and checking GitHub's public release list for updates (a plain
-request with no identifier). It turns off the usage reporting of Radarr, Sonarr, Prowlarr and Syncthing.
-
-SSH accepts public keys only. The dashboard has a generated password and expiring
-HttpOnly/SameSite sessions. That password also opens the web terminal, so treat it like an
-SSH key. Authentication attempts are rate-limited; changing the password revokes sessions.
-
-PIN/biometric app lock protects the phone UI, and Android Keystore encrypts stored secrets.
-MCP has its own token and call audit log. Desktop command execution requires local opt-in.
-Pair only computers and cluster phones you trust. Other Android apps can reach localhost;
-qBittorrent’s localhost authentication exception exists for the `torrent` helper and for
-Radarr, Sonarr and Prowlarr. Those three ask for a login on the first visit: set it right away.
-
-See the [0.8.5 security review](docs/SECURITY-REVIEW-0.8.5.md),
-[0.9.0 security review](docs/SECURITY-REVIEW-0.9.0.md), and [Desktop security notes](desktop/README.md#security-notes).
-
-## Building
-
-Needs JDK 17+, Go 1.23+ and the Android SDK with NDK r27+. Linux/macOS setup helpers install
-project-local tools (currently JDK 21, SDK 36 and NDK 30):
+O projeto utiliza Android SDK, Gradle, JDK e componentes nativos compilados com o NDK e Go. Consulte o ambiente de desenvolvimento do projeto original antes de compilar.
 
 ```sh
 tools/setup-dev.sh --ndk --go
 source tools/dev.sh
 native/build-all.sh
-./gradlew assembleRelease
-adb install app/build/outputs/apk/release/app-arm64-v8a-release.apk
-```
-
-On Windows, `tools/dev.ps1` selects already-installed project-local tools. Native build scripts accept ABI
-arguments, for example `native/build-ffmpeg.sh arm64-v8a`. To sign with your own key, copy
-`keystore.properties.example` to `keystore.properties`; otherwise local builds use the debug
-key and cannot update an official signed release. CI tags such as `v0.9.6.9-beta` publish signed
-APKs and runtime archives; the Desktop workflow publishes the companion archives.
-
-**Releasing:** download links must never point at files that don't exist yet, so the docs move
-to a release only after it is complete (four APKs, `SHA256SUMS` and the four desktop archives).
-
-1. In the release PR, run `node tools/release-docs.mjs 0.9.6.6-beta --app`. It changes only the
-   app version, not a single download link. Write `docs/releases/v0.9.6.6-beta.md`, the
-   changelog entry and the README's "What's new" (the README's download section still shows the
-   previous release). Merge, then push the tag `v0.9.6.6-beta`.
-2. The Release and Desktop workflows build and upload the files. Each starts the Website and
-   Release docs workflows when it is done; the website then links to the newest release that
-   has all its files (`release-docs.mjs --releases ... --any` on the copy it deploys, nothing
-   committed), and stays on the previous release until then.
-3. When the last file is uploaded, Release docs pushes the branch `docs/release-v0.9.6.6-beta`
-   and prints a link to open its pull request (see the run's summary). Review and merge it: it
-   moves the README's and the website's links, labels and dates. A workflow can't open that pull
-   request or push to `main` itself. Locally, `node tools/release-docs.mjs 0.9.6.6-beta` does the
-   same; it refuses (exit code 3) and changes nothing while GitHub's release is incomplete.
-
-```sh
-./gradlew testDebugUnitTest
+./gradlew testDebugUnitTest lintDebug assembleRelease
 node --test tests/*.test.cjs
-cd desktop
-cargo build --release
-cargo test
 ```
 
-The marketing site is static HTML/CSS/JS in [`site/`](site/), published by
-[GitHub Pages](.github/workflows/pages.yml) at <https://homedroid.seltiv.com/>.
-[Site validation and media capture](tools/marketing/README.md) needs no npm dependencies.
+Os builds locais sem a chave de produção podem utilizar assinatura de depuração; não são adequados para distribuir atualizações de produção. Consulte a [documentação de assinatura](docs/fork-release-pt-br.md) antes de publicar.
 
-## Contributing and feedback
+## Documentação e contribuições
 
-The most useful contribution is trying it on a phone and reporting what happened. Include the
-model, Android version and service log. [`tools/bench.py`](tools/bench.py) measures your device;
-emulator throughput is not evidence of real Wi-Fi performance.
+- [Localização e idiomas](docs/i18n.md)
+- [Como contribuir](CONTRIBUTING.md)
+- [Histórico de versões upstream](CHANGELOG.md)
+- [Documentação original completa](https://github.com/sudiptacmd/homedroid)
+- [Código-fonte deste fork](https://github.com/socrateslever1/homedroid)
+- [Acompanhar compilações](https://github.com/socrateslever1/homedroid/actions)
 
-- 🐛 [Report a bug](https://github.com/sudiptacmd/homedroid/issues/new?template=bug_report.yml).
-- 📱 [Share your phone](https://github.com/sudiptacmd/homedroid/issues/new?template=phone_report.yml).
-- 💡 [Suggest an app or feature](https://github.com/sudiptacmd/homedroid/issues/new?template=feature_request.yml).
-- 🛠️ Add apps to [`apps.json`](app/src/main/assets/apps.json), fix a bug or improve the docs.
-  Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Para relatar problemas, informe a versão do aplicativo, o modelo do celular, a versão do Android e os logs relevantes, sem compartilhar senhas ou tokens.
 
-## Credits and license
+## Créditos e licença
 
-Built by **Sudipta Goswami** and contributors. Homedroid and Homedroid Desktop are free software
-under the [GNU General Public License v3.0](LICENSE). Bundled components keep their own
-licenses; see [THIRD_PARTY.md](THIRD_PARTY.md). The earlier media walkthrough uses Blender
-Foundation open movies (*Sintel*, *Big Buck Bunny*, *Elephants Dream*, *Tears of Steel*),
-© Blender Foundation, [CC BY](https://creativecommons.org/licenses/by/3.0/).
+Projeto original desenvolvido por **Sudipta Goswami** e colaboradores. Esta edição é uma adaptação independente mantida em `socrateslever1/homedroid`.
+
+HomeDroid e HomeDroid Desktop são software livre sob a [GNU General Public License v3.0](LICENSE). Os componentes de terceiros mantêm suas licenças originais, conforme [THIRD_PARTY.md](THIRD_PARTY.md).
+
+**Projeto original:** [sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid).
