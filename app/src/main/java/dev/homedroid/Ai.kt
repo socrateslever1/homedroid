@@ -122,7 +122,16 @@ class Ai(context: Context) {
     /** Why the last health check of the local model failed, for the dashboard. */
     @Volatile private var healthError: String? = null
 
-    private fun hot() = ctx.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
+    private fun hot(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            return ctx.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE
+        }
+        // Android 9 has no system thermal status. Use the battery reading as a conservative fallback.
+        // If it is missing, do not assume a phone is cool enough for local inference.
+        val battery = ctx.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        val temperature = battery?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) ?: Int.MIN_VALUE
+        return temperature == Int.MIN_VALUE || temperature >= 450
+    }
 
     fun target(model: String) = AiCore.resolve(model, cfg.providers, localAlias, localUp(), hot(), cfg.fallback)
 
