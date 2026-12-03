@@ -58,6 +58,26 @@ jobs:
       - name: Run all Node regression tests before publishing
         run: node --test tests/*.test.cjs
 
+      - name: Verify production signing continuity against published APK
+        env:
+          HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
+          HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
+          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/continuity.p12" "$RUNNER_TEMP/previous.apk" "$RUNNER_TEMP/production.der"' EXIT
+          : "${HOMEDROID_KEYSTORE_B64:?missing production key}"
+          : "${HOMEDROID_KEYSTORE_PASSWORD:?missing keystore password}"
+          : "${HOMEDROID_KEY_ALIAS:?missing alias}"
+          printf '%s' "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/continuity.p12"
+          keytool -exportcert -keystore "$RUNNER_TEMP/continuity.p12" -storepass:env HOMEDROID_KEYSTORE_PASSWORD -alias "$HOMEDROID_KEY_ALIAS" -file "$RUNNER_TEMP/production.der"
+          curl --fail --location --retry 3 --connect-timeout 15 --max-time 300 -o "$RUNNER_TEMP/previous.apk" https://github.com/socrateslever1/homedroid/releases/download/v0.9.7-beta/homedroid-0.9.7-beta-arm64-v8a.apk
+          printf '%s  %s\n' 'e01613d491f16adb54bc7f814c81cc3a57e1a1bcca54ac653b61ec4878a6b732' "$RUNNER_TEMP/previous.apk" | sha256sum -c -
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          python3 tools/verify-release-signature.py --apksigner "$apksigner" --certificate "$RUNNER_TEMP/production.der" "$RUNNER_TEMP/previous.apk"
+
       - name: Build signed APKs
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
@@ -70,7 +90,7 @@ jobs:
           : "${HOMEDROID_KEY_ALIAS:?key alias is missing}"
           : "${HOMEDROID_KEY_PASSWORD:?key password is missing}"
           umask 077
-          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
+          trap 'rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/production.der"' EXIT
           echo "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export HOMEDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
@@ -79,12 +99,8 @@ jobs:
           [ "${#apks[@]}" -eq 4 ] || { echo "expected four signed APKs" >&2; exit 1; }
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
           [ -x "$apksigner" ] || { echo "apksigner missing" >&2; exit 1; }
-          expected="$(keytool -exportcert -keystore "$HOMEDROID_KEYSTORE" -storepass:env HOMEDROID_KEYSTORE_PASSWORD -alias "$HOMEDROID_KEY_ALIAS" | sha256sum | cut -d " " -f 1)"
-          [ "${#expected}" -eq 64 ] || exit 1
-          for apk in "${apks[@]}"; do
-            actual="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-            [ "$actual" = "$expected" ] || { echo "unexpected signing certificate: $apk" >&2; exit 1; }
-          done
+          keytool -exportcert -keystore "$HOMEDROID_KEYSTORE" -storepass:env HOMEDROID_KEYSTORE_PASSWORD -alias "$HOMEDROID_KEY_ALIAS" -file "$RUNNER_TEMP/production.der"
+          python3 tools/verify-release-signature.py --apksigner "$apksigner" --certificate "$RUNNER_TEMP/production.der" "${apks[@]}"
           echo "All APK certificates verified against the production keystore."
 
       - name: Check bundled Go dependencies

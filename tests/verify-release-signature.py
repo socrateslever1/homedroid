@@ -1,0 +1,18 @@
+import importlib.util, pathlib, unittest
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location("verify",pathlib.Path(__file__).parent.parent/"tools/verify-release-signature.py")
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+class Verify(unittest.TestCase):
+    def test_normalizes(self):
+        from types import SimpleNamespace
+        output="Signer #1 certificate SHA-256 digest: "+":".join(["AB"]*32)+"\r\n"
+        with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout=output)):
+            self.assertEqual(module.digest("apksigner",pathlib.Path("app.apk")),"ab"*32)
+    def test_rejects_multiple_or_missing(self):
+        from types import SimpleNamespace
+        output="Signer #1 certificate SHA-256 digest: "+"ab"*32+"\n"
+        for value in ["",output+output.replace("#1","#2")]:
+            with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout=value)):
+                with self.assertRaises(SystemExit): module.digest("apksigner",pathlib.Path("app.apk"))
+if __name__=="__main__": unittest.main()
