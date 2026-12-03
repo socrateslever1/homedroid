@@ -1,5 +1,5 @@
 """Execute the store recipe and verify static serving; no financial account or cloud writes."""
-import hashlib,json,pathlib,subprocess,sys,tempfile
+import hashlib,json,pathlib,shutil,subprocess,sys,tempfile
 archive=pathlib.Path(sys.argv[1]).resolve()
 with archive.open("rb") as f:
     digest=hashlib.file_digest(f,"sha256").hexdigest()
@@ -14,6 +14,7 @@ lines[matches[0]]='cp /recipe/bundle.tar.gz "$archive"'
 script="\n".join(lines)
 with tempfile.TemporaryDirectory() as tmp:
     root=pathlib.Path(tmp)
+    shutil.copyfile(archive, root / "bundle.tar.gz")
     (root/"install.sh").write_text(script)
     (root/"corrupt.sh").write_text(script.replace(digest,"0"*64,1))
     (root/"run.json").write_text(json.dumps(app["run"]))
@@ -48,4 +49,4 @@ finally:
     proc.terminate()
     proc.wait(timeout=15)
 ''')
-    subprocess.run(["docker","run","--rm","-v",f"{root}:/recipe:ro","-v",f"{archive}:/recipe/bundle.tar.gz:ro","alpine:3.24","sh","-euc","apk add --no-cache python3; python3 /recipe/guest.py"],check=True,timeout=600)
+    subprocess.run(["docker","run","--rm","-v",f"{root}:/recipe:ro","alpine:3.24","sh","-euc","apk add --no-cache python3; python3 /recipe/guest.py"],check=True,timeout=600)
