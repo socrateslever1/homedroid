@@ -77,6 +77,37 @@ Requisito mínimo: Android 10. Alguns serviços, incluindo Immich e a IA local c
 
 O aplicativo permite habilitar somente os módulos necessários. O consumo de memória e armazenamento depende dos serviços instalados e da carga de trabalho.
 
+
+## Estimativas de memória e CPU
+
+Valores aproximados do catálogo original, mantidos na unidade e redação de referência para assegurar consistência com o painel. Não são benchmarks do fork.
+
+| Módulo | RAM (referência) | CPU |
+| --- | --- | --- |
+| ssh | about 10 MB | Baixo |
+| web | 40–60 MB | Baixo |
+| tunnel | 30–60 MB | Baixo |
+| tailscale | 40–80 MB | Médio |
+| camera | 50–120 MB | Médio |
+| ai | model size + 0.3–1 GB | Alto |
+| wol | under 1 MB | Baixo |
+| repeater | 10–30 MB | Médio |
+| network | about 5 MB | Baixo |
+| jellyfin | 200–450 MB | Alto |
+| qbittorrent | 40–150 MB | Médio |
+| aria2 | 10–30 MB | Baixo |
+| prowlarr | 150–200 MB | Baixo |
+| solver | 20–40 MB idle, 100–250 MB while checking | Médio |
+| radarr | 180–300 MB | Baixo |
+| sonarr | 200–300 MB | Baixo |
+| seerr | 190–300 MB | Baixo |
+| homeassistant | 300–500 MB | Médio |
+| immich | 0.8–1.5 GB | Alto |
+| adguard | 40–100 MB | Baixo |
+| stalwart | 80–200 MB | Baixo |
+| syncthing | 40–150 MB | Médio |
+| vaultwarden | 30–90 MB | Baixo |
+
 ## Interface
 
 <p>

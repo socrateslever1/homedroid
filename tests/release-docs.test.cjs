@@ -123,7 +123,11 @@ test('the README and the website link to exactly the files a complete release mu
   const {documented, expectedAssets} = await load();
   const root = path.resolve(__dirname, '..');
   const names = expectedAssets(documented(root).name);
-  for (const file of ['README.md', 'site/index.html']) {
+  // The fork README intentionally uses a version-independent releases page, not upstream APK links.
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.match(readme, /https:\/\/github\.com\/socrateslever1\/homedroid\/releases\b/);
+  assert.doesNotMatch(readme, /https:\/\/github\.com\/sudiptacmd\/homedroid\/releases\/download\//);
+  for (const file of ['site/index.html']) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     const linked = [...text.matchAll(/releases\/download\/v[^/]+\/([^)"'\s<]+)/g)].map(m => m[1]).filter(n => !/\.mp4$/.test(n));
     for (const n of linked) assert.ok(names.includes(n), `${file} links ${n}, which release-docs doesn't wait for`);

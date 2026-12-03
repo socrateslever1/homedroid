@@ -13,7 +13,7 @@ concurrency:
 
 env:
   NDK_VERSION: 30.0.16248370
-  ABIS: arm64-v8a armeabi-v7a
+  ABIS: arm64-v8a armeabi-v7a x86_64
 
 jobs:
   # Tests and lint need no native binaries, so they run beside the APK build.
@@ -40,6 +40,12 @@ jobs:
 
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug
+
+      - name: Show complete lint diagnostics
+        if: failure()
+        run: |
+          report=app/build/reports/lint-results-debug.txt
+          if [ -f "$report" ]; then cat "$report"; fi
 
   apk:
     runs-on: ubuntu-latest
