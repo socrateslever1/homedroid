@@ -41,6 +41,12 @@ jobs:
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug
 
+      - name: Show complete lint diagnostics
+        if: failure()
+        run: |
+          report=app/build/reports/lint-results-debug.txt
+          if [ -f "$report" ]; then cat "$report"; fi
+
   apk:
     runs-on: ubuntu-latest
     steps:
