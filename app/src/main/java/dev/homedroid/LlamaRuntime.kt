@@ -227,7 +227,7 @@ class LlamaRuntime(context: Context) {
     }
 
     companion object {
-        private const val REPO = "sudiptacmd/homedroid"
+        private const val REPO = "socrateslever1/homedroid"
 
         /**
          * argv that runs [program] from [dir] through the system linker, with the runtime's
