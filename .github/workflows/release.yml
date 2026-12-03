@@ -51,6 +51,13 @@ jobs:
       # Reads the Gradle cache that main's builds write; native binaries above are always built fresh.
       - uses: gradle/actions/setup-gradle@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run all Node regression tests before publishing
+        run: node --test tests/*.test.cjs
+
       - name: Build signed APKs
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
@@ -58,21 +65,30 @@ jobs:
           HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
           HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
         run: |
-          test -n "$HOMEDROID_KEYSTORE_B64" || { echo "signing secrets are missing" >&2; exit 1; }
+          : "${HOMEDROID_KEYSTORE_B64:?signing keystore is missing}"
+          : "${HOMEDROID_KEYSTORE_PASSWORD:?keystore password is missing}"
+          : "${HOMEDROID_KEY_ALIAS:?key alias is missing}"
+          : "${HOMEDROID_KEY_PASSWORD:?key password is missing}"
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
           echo "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export HOMEDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
-          rm -f "$RUNNER_TEMP/release.jks"
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/app-*-release.apk)
+          [ "${#apks[@]}" -eq 4 ] || { echo "expected four signed APKs" >&2; exit 1; }
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          [ -x "$apksigner" ] || { echo "apksigner missing" >&2; exit 1; }
+          expected="$(keytool -exportcert -keystore "$HOMEDROID_KEYSTORE" -storepass:env HOMEDROID_KEYSTORE_PASSWORD -alias "$HOMEDROID_KEY_ALIAS" | sha256sum | cut -d " " -f 1)"
+          [ "${#expected}" -eq 64 ] || exit 1
+          for apk in "${apks[@]}"; do
+            actual="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            [ "$actual" = "$expected" ] || { echo "unexpected signing certificate: $apk" >&2; exit 1; }
+          done
+          echo "All APK certificates verified against the production keystore."
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      - name: Check dashboard behavior and bundled Go dependencies
+      - name: Check bundled Go dependencies
         run: |
-          node tests/ipcam-dashboard.test.cjs
-          node tests/cluster-dashboard.test.cjs
-          node tests/mobile-dashboard.test.cjs
           go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
           bash native/security-check.sh
 

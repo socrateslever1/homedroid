@@ -47,7 +47,7 @@ class WifiRepeater private constructor(private val app: Context) {
     @Volatile private var retryDelaySec = 3L
     @Volatile private var generation = 0
 
-    val supported get() = app.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT) && manager != null
+    val supported get() = Build.VERSION.SDK_INT >= 29 && app.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT) && manager != null
 
     fun hasPermission() = app.checkSelfPermission(permission()) == PackageManager.PERMISSION_GRANTED
 
@@ -143,6 +143,7 @@ class WifiRepeater private constructor(private val app: Context) {
     @SuppressLint("MissingPermission")
     private fun create(gen: Int) {
         if (gen != generation) return
+        if (Build.VERSION.SDK_INT < 29) throw IllegalStateException("The configurable Wi-Fi repeater requires Android 10 or later.")
         val m = manager ?: throw IllegalStateException("No Wi-Fi Direct")
         val ch = channel ?: m.initialize(app, Looper.getMainLooper(), null).also { channel = it }
             ?: throw IllegalStateException("Wi-Fi Direct isn't available right now")

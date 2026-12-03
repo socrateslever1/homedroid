@@ -12,11 +12,11 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 [![Versões](https://img.shields.io/github/v/release/socrateslever1/homedroid?include_prereleases&label=vers%C3%A3o&color=2ea043)](https://github.com/socrateslever1/homedroid/releases)
 [![Compilação](https://img.shields.io/github/actions/workflow/status/socrateslever1/homedroid/build.yml?branch=main&label=compila%C3%A7%C3%A3o)](https://github.com/socrateslever1/homedroid/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-3ddc84)](LICENSE)
-![Android 10+](https://img.shields.io/badge/Android-10%2B-3ddc84)
+![Android 9+ (0.9.8-beta)](https://img.shields.io/badge/Android-9%2B-3ddc84)
 ![Sem root](https://img.shields.io/badge/root-n%C3%A3o%20necess%C3%A1rio-00e5ff)
 ![PT-BR](https://img.shields.io/badge/idioma-PT--BR-009739)
 
-**[Downloads](https://github.com/socrateslever1/homedroid/releases) · [Histórico de versões](CHANGELOG.md) · [Compilação](#compilação-e-publicação) · [Projeto original](https://github.com/sudiptacmd/homedroid)**
+**[Website oficial](https://socrateslever1.github.io/homedroid/) · [Downloads](https://github.com/socrateslever1/homedroid/releases) · [Histórico de versões](CHANGELOG.md) · [Compilação](#compilação-e-publicação) · [Projeto original](https://github.com/sudiptacmd/homedroid)**
 
 <img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="Painel web do HomeDroid com indicadores do servidor e recursos disponíveis">
 
@@ -28,7 +28,7 @@ Este é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`
 
 - Português brasileiro como idioma inicial; inglês e idioma do sistema continuam disponíveis nas configurações.
 - Atualizador interno direcionado ao repositório desta edição, incluindo versões beta.
-- Distribuição de produção prevista com certificado de assinatura próprio e permanente.
+- Distribuição de produção com certificado de assinatura próprio e permanente.
 - Código aberto, com a licença GPL-3.0 e os créditos do projeto original preservados.
 
 A localização ainda é parcial: tela principal, configurações, navegação e bloqueio do aplicativo estão disponíveis em português. O painel web, a biblioteca de aplicativos, MacroPads e outras telas ainda podem apresentar conteúdo em inglês.
@@ -48,7 +48,7 @@ O código é baseado na versão upstream **0.9.6.9 beta**. Isso não significa q
 | x86_64 | Emuladores e dispositivos compatíveis |
 | Universal | Quando não souber a arquitetura do dispositivo |
 
-Requisito mínimo: Android 10. Alguns serviços, incluindo Immich e a IA local com llama.cpp, exigem arquitetura de 64 bits.
+Requisito mínimo: Android 9 na versão 0.9.8-beta; Android 10 na 0.9.7-beta. Compatibilidade validada por compilação e testes automatizados, ainda sem certificação em aparelhos antigos. Alguns serviços, incluindo Immich e a IA local com llama.cpp, exigem arquitetura de 64 bits.
 
 > **Atenção:** a assinatura do fork será diferente da assinatura original. O Android não permite instalar um APK com certificado diferente sobre o mesmo pacote. Antes de migrar, faça backup dos dados por meios compatíveis. Não desinstale a edição anterior sem verificar o backup.
 
@@ -76,6 +76,37 @@ Requisito mínimo: Android 10. Alguns serviços, incluindo Immich e a IA local c
 | Tailscale / Cloudflare Tunnel | Acesso remoto sem encaminhamento de portas | Conforme serviço |
 
 O aplicativo permite habilitar somente os módulos necessários. O consumo de memória e armazenamento depende dos serviços instalados e da carga de trabalho.
+
+
+## Estimativas de memória e CPU
+
+Valores aproximados do catálogo original, mantidos na unidade e redação de referência para assegurar consistência com o painel. Não são benchmarks do fork.
+
+| Módulo | RAM (referência) | CPU |
+| --- | --- | --- |
+| ssh | about 10 MB | Baixo |
+| web | 40–60 MB | Baixo |
+| tunnel | 30–60 MB | Baixo |
+| tailscale | 40–80 MB | Médio |
+| camera | 50–120 MB | Médio |
+| ai | model size + 0.3–1 GB | Alto |
+| wol | under 1 MB | Baixo |
+| repeater | 10–30 MB | Médio |
+| network | about 5 MB | Baixo |
+| jellyfin | 200–450 MB | Alto |
+| qbittorrent | 40–150 MB | Médio |
+| aria2 | 10–30 MB | Baixo |
+| prowlarr | 150–200 MB | Baixo |
+| solver | 20–40 MB idle, 100–250 MB while checking | Médio |
+| radarr | 180–300 MB | Baixo |
+| sonarr | 200–300 MB | Baixo |
+| seerr | 190–300 MB | Baixo |
+| homeassistant | 300–500 MB | Médio |
+| immich | 0.8–1.5 GB | Alto |
+| adguard | 40–100 MB | Baixo |
+| stalwart | 80–200 MB | Baixo |
+| syncthing | 40–150 MB | Médio |
+| vaultwarden | 30–90 MB | Baixo |
 
 ## Interface
 
@@ -117,7 +148,7 @@ Os arquivos Desktop desta edição, quando publicados, estarão na mesma página
 
 ## Requisitos e cuidados
 
-- Android 10 ou superior; arquitetura de 64 bits recomendada.
+- Android 9 ou superior na 0.9.8-beta; arquitetura de 64 bits recomendada.
 - Espaço livre para aplicações e arquivos; módulos mais pesados podem exigir vários gigabytes.
 - Rede confiável e alimentação elétrica estável.
 - Mantenha o aparelho ventilado e não utilize baterias danificadas ou estufadas.

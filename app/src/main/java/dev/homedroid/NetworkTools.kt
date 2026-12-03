@@ -139,8 +139,14 @@ class NetworkTools(private val ctx: Context, private val paths: Paths) {
             }
         }.getOrDefault(emptyList())
         val ssid = runCatching {
-            (cm.activeNetwork?.let(cm::getNetworkCapabilities)?.transportInfo as? WifiInfo)?.ssid
-                ?.takeIf { it != "<unknown ssid>" }?.trim('"')
+            val caps = cm.activeNetwork?.let(cm::getNetworkCapabilities)
+            val wifi = if (android.os.Build.VERSION.SDK_INT >= 29) {
+                caps?.transportInfo as? WifiInfo
+            } else if (caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true) {
+                @Suppress("DEPRECATION")
+                ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)?.connectionInfo
+            } else null
+            wifi?.ssid?.takeIf { it != "<unknown ssid>" }?.trim('"')
         }.getOrNull()
         return JSONObject().put("enabled", enabled).put("interfaces", jsonArray(interfaces))
             .put("ssid", ssid ?: JSONObject.NULL).put("gateway", jsonArray(lp?.routes.orEmpty().filter { it.isDefaultRoute }.mapNotNull { it.gateway?.hostAddress }))
