@@ -163,6 +163,10 @@ test('checkModUpdates and updateAllMods call expected APIs, prompt cleanly and r
       return {core: [], apps, job: {running: false}, updateChecking: false};
     },
   });
+  const searchStart = script.indexOf('function renderStoreCards()');
+  const searchEnd = script.indexOf('const findMod =', searchStart);
+  assert.ok(searchStart > 0 && searchEnd > searchStart);
+  vm.runInContext(script.slice(searchStart, searchEnd), ctx);
   vm.runInContext(`const ACT = {${methods}}; this.ACT = ACT;`, ctx);
 
   const chkBtn = {disabled: false};
@@ -286,11 +290,12 @@ test('Vaultwarden setup guide renders all steps and module card shows Setup guid
   });
   vm.runInContext(modSlice + '\nthis.exports = {modCard, setModules: m => { modules = m; }};', modCtx);
   const vwApp = {id: 'vaultwarden', name: 'Vaultwarden', description: 'desc', port: 8000, openable: false, kind: 'app', installed: true, enabled: true, state: 'running', update: {status: 'current'}};
-  const jfApp = {id: 'jellyfin', name: 'Jellyfin', description: 'desc', port: 8096, openable: true, kind: 'app', installed: true, enabled: true, state: 'running', update: {status: 'current'}};
+  const jfApp = {id: 'jellyfin', name: 'Jellyfin', description: 'desc', port: 8096, openable: true, kind: 'app', installed: true, enabled: true, responding: true, state: 'running', update: {status: 'current'}};
   modCtx.exports.setModules({job: {running: false}, core: [], apps: [vwApp, jfApp]});
   const card = modCtx.exports.modCard(vwApp);
   assert.match(card, /data-act="guide" data-id="vaultwarden"/);
   assert.match(card, /Setup guide/);
   assert.doesNotMatch(card, />.*Open</);
-  assert.match(modCtx.exports.modCard(jfApp), />.*Open</);
+  assert.match(modCtx.exports.modCard(jfApp), /href="http:\/\/host:8096"/);
+  assert.doesNotMatch(modCtx.exports.modCard({...jfApp, responding: false}), /href="http:\/\/host:8096"/);
 });

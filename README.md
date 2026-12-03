@@ -107,6 +107,10 @@ Valores aproximados do catálogo original, mantidos na unidade e redação de re
 | stalwart | 80–200 MB | Baixo |
 | syncthing | 40–150 MB | Médio |
 | vaultwarden | 30–90 MB | Baixo |
+| navidrome | 50–150 MB | Médio (estimativa) |
+| radicale | 30–80 MB | Baixo (estimativa) |
+| ntfy | 30–100 MB | Baixo (estimativa) |
+| mosquitto | 5–25 MB | Baixo (estimativa) |
 
 ## Interface
 

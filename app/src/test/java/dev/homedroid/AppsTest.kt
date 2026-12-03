@@ -8,7 +8,15 @@ class AppsTest {
     @Test fun parsesRealCatalogWithValidUpdateSpecs() {
         val file = listOf(File("src/main/assets/apps.json"), File("app/src/main/assets/apps.json")).first(File::isFile)
         val catalog = Apps.parse(file.readText())
-        assertEquals(13, catalog.size)
+        assertEquals(StoreCore.sources.keys, catalog.map { it.id }.toSet())
+        assertEquals(catalog.size, catalog.map { it.id }.toSet().size)
+        assertEquals(catalog.size, catalog.map { it.port }.toSet().size)
+        for (id in listOf("navidrome", "radicale", "ntfy", "mosquitto")) {
+            val app = catalog.first { it.id == id }
+            assertEquals("apk", app.update.kind)
+            assertTrue(app.update.packages.isNotEmpty())
+            assertTrue(app.data.isNotEmpty())
+        }
 
         val byId = catalog.associateBy { it.id }
         assertEquals("apk", byId.getValue("jellyfin").update.kind)

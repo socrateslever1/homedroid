@@ -58,6 +58,9 @@ jobs:
       - name: Run all Node regression tests before publishing
         run: node --test tests/*.test.cjs
 
+      - name: Verify store recipes with real Alpine services
+        run: python3 tests/store-smoke.py
+
       - name: Verify production signing continuity against published APK
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}

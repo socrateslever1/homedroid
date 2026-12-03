@@ -9,6 +9,11 @@ class Verify(unittest.TestCase):
         output="Signer #1 certificate SHA-256 digest: "+":".join(["AB"]*32)+"\r\n"
         with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout=output)):
             self.assertEqual(module.digest("apksigner",pathlib.Path("app.apk")),"ab"*32)
+    def test_sdk_range_output(self):
+        from types import SimpleNamespace
+        output="Signer (minSdkVersion=28, maxSdkVersion=2147483647) certificate SHA-256 digest: "+"ab"*32+"\n"
+        with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout=output)):
+            self.assertEqual(module.digest("apksigner",pathlib.Path("app.apk")),"ab"*32)
     def test_rejects_multiple_or_missing(self):
         from types import SimpleNamespace
         output="Signer #1 certificate SHA-256 digest: "+"ab"*32+"\n"
