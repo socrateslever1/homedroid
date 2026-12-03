@@ -49,6 +49,10 @@ object StoreCore {
         "radarr" to Entry("Mídia", "Gerenciador de biblioteca de filmes.", "Selecione a biblioteca e configure as fontes autorizadas."),
         "sonarr" to Entry("Mídia", "Gerenciador de biblioteca de séries.", "Selecione a biblioteca e configure as fontes autorizadas."),
         "seerr" to Entry("Mídia", "Gerenciador de solicitações de mídia.", "Conecte as contas e serviços de mídia que você utiliza."),
+        "navidrome" to Entry("Música", "Streaming privado de músicas e playlists.", "Crie sua conta de administrador no primeiro acesso, em uma rede confiável. Coloque as músicas na pasta Music da biblioteca compartilhada."),
+        "radicale" to Entry("Produtividade", "Calendários e contatos privados via CalDAV e CardDAV.", "Use a conta admin gerada e adicione o endereço do servidor ao cliente de calendário ou contatos. Utilize uma conexão privada ou HTTPS."),
+        "ntfy" to Entry("Automação", "Central privada de notificações push.", "Entre com a conta admin gerada; escolha os tópicos e conecte os dispositivos. Não exponha credenciais por HTTP na internet."),
+        "mosquitto" to Entry("Automação", "Servidor MQTT para sensores e automação residencial.", "Use o endereço do celular, porta 1883 e a conta admin gerada no cliente MQTT ou Home Assistant. Utilize somente rede confiável ou VPN."),
         "stalwart" to Entry("Rede", "Servidor de e-mail e administração de domínios.", "Configure seu domínio, DNS e contas; o envio depende do provedor.")
     )
     fun entry(id: String): Entry? = entries[id]
@@ -61,11 +65,12 @@ object StoreCore {
         "immich" -> "/api/server/ping"
         "jellyfin" -> "/health"
         "aria2" -> "/jsonrpc"
+        "ntfy" -> "/v1/health"
         else -> "/"
     }
 
     fun healthyHttp(id: String, status: Int): Boolean =
-        if (id == "immich" || id == "jellyfin" || id == "aria2") status in 200..299
+        if (id in setOf("immich", "jellyfin", "aria2", "ntfy")) status in 200..299
         else status in 200..399 || status == 401 || status == 403
 
     val sources = mapOf(
@@ -81,8 +86,19 @@ object StoreCore {
         "radarr" to "https://github.com/Radarr/Radarr",
         "sonarr" to "https://github.com/Sonarr/Sonarr",
         "seerr" to "https://github.com/seerr-team/seerr",
-        "stalwart" to "https://github.com/stalwartlabs/stalwart"
+        "stalwart" to "https://github.com/stalwartlabs/stalwart",
+        "navidrome" to "https://github.com/navidrome/navidrome",
+        "radicale" to "https://github.com/Kozea/Radicale",
+        "ntfy" to "https://github.com/binwiederhier/ntfy",
+        "mosquitto" to "https://github.com/eclipse-mosquitto/mosquitto"
     )
+    fun credentialFile(id: String): String? = when (id) {
+        "radicale" -> "var/lib/radicale/.initial-password"
+        "ntfy" -> "var/lib/ntfy/.initial-password"
+        "mosquitto" -> "var/lib/homedroid-mqtt/.initial-password"
+        else -> null
+    }
+
     fun matches(query: String, vararg fields: String): Boolean {
         val words = query.trim().lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.isNotEmpty() }
         val haystack = fields.joinToString(" ").lowercase(Locale.ROOT)

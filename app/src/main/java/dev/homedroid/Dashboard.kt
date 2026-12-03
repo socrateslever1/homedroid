@@ -386,6 +386,7 @@ class Dashboard(private val ctx: Context) {
                     }
                 }
             }
+            if (installed) StoreHealth.initialLogin(a, alpine, true)?.let { o.put("notice", it) }
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
         })

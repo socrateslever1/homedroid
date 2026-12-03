@@ -519,5 +519,124 @@
         "vaultwarden-web-vault"
       ]
     }
+  },
+  {
+    "id": "navidrome",
+    "name": "Navidrome",
+    "description": "Private music streaming and Subsonic clients.",
+    "port": 4533,
+    "size": "≈ 150 MB",
+    "arches": [
+      "arm64",
+      "arm",
+      "amd64"
+    ],
+    "install": "apk add --no-cache navidrome ffmpeg\numask 077\nmkdir -p /var/lib/navidrome /media/Music\nif [ ! -e /var/lib/navidrome/navidrome.toml ]; then\n  cat > /var/lib/navidrome/navidrome.toml.tmp <<'CONF'\nMusicFolder = \"/media/Music\"\nDataFolder = \"/var/lib/navidrome\"\nAddress = \"0.0.0.0\"\nPort = 4533\nEnableSharing = false\nEnableInsightsCollector = false\nCONF\n  mv /var/lib/navidrome/navidrome.toml.tmp /var/lib/navidrome/navidrome.toml\nfi",
+    "uninstall": "apk del navidrome",
+    "data": [
+      "/var/lib/navidrome"
+    ],
+    "run": [
+      "/usr/bin/navidrome",
+      "--configfile",
+      "/var/lib/navidrome/navidrome.toml"
+    ],
+    "storage": {
+      "path": "/media",
+      "label": "Music library",
+      "shared": "Media"
+    },
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "navidrome"
+      ]
+    }
+  },
+  {
+    "id": "radicale",
+    "name": "Radicale",
+    "description": "Private CalDAV calendars and CardDAV contacts.",
+    "port": 5232,
+    "size": "≈ 60 MB",
+    "arches": [
+      "arm64",
+      "arm",
+      "amd64"
+    ],
+    "install": "apk add --no-cache radicale apache2-utils py3-bcrypt\numask 077\nmkdir -p /var/lib/radicale\nif [ ! -s /var/lib/radicale/.initial-password ]; then\n  pw=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')\n  [ \"${#pw}\" -eq 32 ]\n  printf '%s' \"$pw\" > /var/lib/radicale/.initial-password.tmp\n  mv /var/lib/radicale/.initial-password.tmp /var/lib/radicale/.initial-password\nfi\npw=$(cat /var/lib/radicale/.initial-password)\n[ \"${#pw}\" -eq 32 ]\nmkdir -p /var/lib/radicale/collections\nif [ ! -e /var/lib/radicale/users ]; then\n  htpasswd -nbB -C 10 admin \"$pw\" > /var/lib/radicale/users.tmp\n  mv /var/lib/radicale/users.tmp /var/lib/radicale/users\nfi\nif [ ! -e /var/lib/radicale/config ]; then\n  cat > /var/lib/radicale/config.tmp <<'CONF'\n[server]\nhosts = 0.0.0.0:5232\n[auth]\ntype = htpasswd\nhtpasswd_filename = /var/lib/radicale/users\nhtpasswd_encryption = bcrypt\n[rights]\ntype = owner_only\n[storage]\nfilesystem_folder = /var/lib/radicale/collections\nCONF\n  mv /var/lib/radicale/config.tmp /var/lib/radicale/config\nfi",
+    "uninstall": "apk del radicale",
+    "data": [
+      "/var/lib/radicale"
+    ],
+    "run": [
+      "/usr/bin/radicale",
+      "--config",
+      "/var/lib/radicale/config"
+    ],
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "radicale"
+      ]
+    }
+  },
+  {
+    "id": "ntfy",
+    "name": "ntfy",
+    "description": "Private self-hosted push notifications.",
+    "port": 2586,
+    "size": "≈ 70 MB",
+    "arches": [
+      "arm64",
+      "arm",
+      "amd64"
+    ],
+    "install": "apk add --no-cache ntfy apache2-utils\numask 077\nmkdir -p /var/lib/ntfy\nif [ ! -s /var/lib/ntfy/.initial-password ]; then\n  pw=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')\n  [ \"${#pw}\" -eq 32 ]\n  printf '%s' \"$pw\" > /var/lib/ntfy/.initial-password.tmp\n  mv /var/lib/ntfy/.initial-password.tmp /var/lib/ntfy/.initial-password\nfi\npw=$(cat /var/lib/ntfy/.initial-password)\n[ \"${#pw}\" -eq 32 ]\nif [ ! -e /var/lib/ntfy/server.yml ]; then\n  hash=$(htpasswd -nbB -C 10 admin \"$pw\" | cut -d: -f2-)\n  [ -n \"$hash\" ]\n  cat > /var/lib/ntfy/server.yml.tmp <<CONF\nlisten-http: \"0.0.0.0:2586\"\ncache-file: \"/var/lib/ntfy/cache.db\"\nauth-file: \"/var/lib/ntfy/user.db\"\nauth-default-access: \"deny-all\"\nenable-login: true\nenable-signup: false\nauth-users:\n  - \"admin:$hash:admin\"\nCONF\n  mv /var/lib/ntfy/server.yml.tmp /var/lib/ntfy/server.yml\nfi",
+    "uninstall": "apk del ntfy",
+    "data": [
+      "/var/lib/ntfy"
+    ],
+    "run": [
+      "/usr/bin/ntfy",
+      "serve",
+      "--config",
+      "/var/lib/ntfy/server.yml"
+    ],
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "ntfy"
+      ]
+    }
+  },
+  {
+    "id": "mosquitto",
+    "name": "Mosquitto",
+    "description": "Private MQTT broker for home automation.",
+    "port": 1883,
+    "size": "≈ 10 MB",
+    "arches": [
+      "arm64",
+      "arm",
+      "amd64"
+    ],
+    "openable": false,
+    "install": "apk add --no-cache mosquitto\numask 077\nmkdir -p /var/lib/homedroid-mqtt\nif [ ! -s /var/lib/homedroid-mqtt/.initial-password ]; then\n  pw=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \\n')\n  [ \"${#pw}\" -eq 32 ]\n  printf '%s' \"$pw\" > /var/lib/homedroid-mqtt/.initial-password.tmp\n  mv /var/lib/homedroid-mqtt/.initial-password.tmp /var/lib/homedroid-mqtt/.initial-password\nfi\npw=$(cat /var/lib/homedroid-mqtt/.initial-password)\n[ \"${#pw}\" -eq 32 ]\nif [ ! -e /var/lib/homedroid-mqtt/users ]; then\n  mosquitto_passwd -b -c /var/lib/homedroid-mqtt/users.tmp admin \"$pw\"\n  mv /var/lib/homedroid-mqtt/users.tmp /var/lib/homedroid-mqtt/users\nfi\nif [ ! -e /var/lib/homedroid-mqtt/mosquitto.conf ]; then\n  cat > /var/lib/homedroid-mqtt/mosquitto.conf.tmp <<'CONF'\n# root is emulated by PRoot; the process runs as the Android app UID.\nuser root\nlistener 1883 0.0.0.0\nallow_anonymous false\npassword_file /var/lib/homedroid-mqtt/users\npersistence true\npersistence_location /var/lib/homedroid-mqtt/\nlog_dest stdout\nCONF\n  mv /var/lib/homedroid-mqtt/mosquitto.conf.tmp /var/lib/homedroid-mqtt/mosquitto.conf\nfi",
+    "uninstall": "apk del mosquitto",
+    "data": [
+      "/var/lib/homedroid-mqtt"
+    ],
+    "run": [
+      "/usr/sbin/mosquitto",
+      "-c",
+      "/var/lib/homedroid-mqtt/mosquitto.conf"
+    ],
+    "update": {
+      "kind": "apk",
+      "packages": [
+        "mosquitto"
+      ]
+    }
   }
 ]

@@ -31,7 +31,11 @@ class StoreCoreTest {
         assertTrue(StoreCore.healthyHttp("immich", 200))
         assertTrue(StoreCore.healthyHttp("adguard", 401))
         assertFalse(StoreCore.healthyHttp("adguard", 404))
-        assertEquals(13, StoreCore.sources.size)
+        assertEquals(17, StoreCore.sources.size)
+        assertEquals("/v1/health", StoreCore.healthPath("ntfy"))
+        assertFalse(StoreCore.healthyHttp("ntfy", 403))
+        assertNotNull(StoreCore.credentialFile("mosquitto"))
+        assertNull(StoreCore.credentialFile("../etc/passwd"))
         assertTrue(StoreCore.sources.values.all { it.startsWith("https://github.com/") })
     }
 

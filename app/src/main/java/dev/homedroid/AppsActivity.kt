@@ -242,7 +242,8 @@ class AppsActivity : MobileActivity() {
             } else ""
             val note = if (installed && d != null) notice(app, d) else ""
             val setup = if (installed && pt) StoreCore.entry(app.id)?.setup.orEmpty() else ""
-            val message = listOf(blocked.orEmpty(), problem, updateWarn, note, setup).filter { it.isNotEmpty() }.joinToString("\n")
+            val initialLogin = if (installed) StoreHealth.initialLogin(app, alpine, pt).orEmpty() else ""
+            val message = listOf(blocked.orEmpty(), problem, updateWarn, note, setup, initialLogin).filter { it.isNotEmpty() }.joinToString("\n")
             c.notice.setVisibleIfChanged(message.isNotEmpty())
             if (message.isNotEmpty()) {
                 c.notice.setTextIfChanged(message)

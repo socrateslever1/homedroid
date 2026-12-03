@@ -50,6 +50,14 @@ jobs:
           report=app/build/reports/lint-results-debug.txt
           if [ -f "$report" ]; then cat "$report"; fi
 
+  store-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and start expanded free services on Alpine
+        run: python3 tests/store-smoke.py
+
   apk:
     runs-on: ubuntu-latest
     steps:
