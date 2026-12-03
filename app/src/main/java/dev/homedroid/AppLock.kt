@@ -90,6 +90,12 @@ object AppLock {
 
     /** Whether this phone has a fingerprint or face enrolled that the app can use. */
     fun biometricAvailable(ctx: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 29) {
+            @Suppress("DEPRECATION")
+            val fingerprints = ctx.getSystemService(android.hardware.fingerprint.FingerprintManager::class.java)
+            @Suppress("DEPRECATION")
+            return fingerprints?.isHardwareDetected == true && fingerprints.hasEnrolledFingerprints()
+        }
         val m = ctx.getSystemService(BiometricManager::class.java) ?: return false
         return if (Build.VERSION.SDK_INT >= 30) m.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
         else @Suppress("DEPRECATION") (m.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS)
