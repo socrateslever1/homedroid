@@ -13,7 +13,7 @@ if initial is not None:
     subprocess.run(["sh","-euc",pathlib.Path("/recipe/install.sh").read_text()],check=True)
     assert pathlib.Path(paths[name]).read_text() == initial
 process = subprocess.Popen(json.loads(pathlib.Path("/recipe/run.json").read_text()))
-def http(method, path, auth=False, body=None):
+def request_http(method, path, auth=False, body=None):
     conn=http.client.HTTPConnection("127.0.0.1",port,timeout=2)
     headers={}
     if auth: headers["Authorization"]="Basic "+b64encode(("admin:"+initial).encode()).decode()
@@ -41,13 +41,13 @@ try:
         try:
             if name=="mosquitto": assert mqtt(False) in (4,5);assert mqtt(True)==0
             elif name=="ntfy":
-                assert http("GET","/v1/health")==200
-                assert http("POST","/smoke",False,"test") in (401,403)
-                assert http("POST","/smoke",True,"test") in (200,201)
+                assert request_http("GET","/v1/health")==200
+                assert request_http("POST","/smoke",False,"test") in (401,403)
+                assert request_http("POST","/smoke",True,"test") in (200,201)
             elif name=="radicale":
-                assert http("PROPFIND","/admin/") in (401,403)
-                assert http("PROPFIND","/admin/",True) in (200,207)
-            else: assert http("GET","/") in (200,302,303,307,308)
+                assert request_http("PROPFIND","/admin/") in (401,403)
+                assert request_http("PROPFIND","/admin/",True) in (200,207)
+            else: assert request_http("GET","/") in (200,302,303,307,308)
             break
         except (OSError, AssertionError, http.client.HTTPException):
             if time.monotonic()>deadline: raise

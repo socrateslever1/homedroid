@@ -525,7 +525,7 @@
     "name": "Navidrome",
     "description": "Private music streaming and Subsonic clients.",
     "port": 4533,
-    "size": "≈ 150 MB",
+    "size": "≈ 260 MB",
     "arches": [
       "arm64",
       "arm",
