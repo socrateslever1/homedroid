@@ -78,6 +78,8 @@
 
         <activity android:name=".SettingsActivity" android:exported="false"
             android:label="@string/label_settings" android:parentActivityName=".MainActivity" />
+        <activity android:name=".DiagnosticsActivity" android:exported="false"
+            android:label="@string/health_title" android:parentActivityName=".MainActivity" />
         <activity android:name=".NativeUpdateActivity" android:exported="false"
             android:label="@string/settings_updates" android:parentActivityName=".SettingsActivity" />
         <activity android:name=".ReleaseHistoryActivity" android:exported="false"

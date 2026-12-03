@@ -28,7 +28,7 @@ Este é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`
 
 - Português brasileiro como idioma inicial; inglês e idioma do sistema continuam disponíveis nas configurações.
 - Atualizador interno direcionado ao repositório desta edição, incluindo versões beta.
-- Histórico de versões offline em Configurações → Sobre, a partir da versão 0.9.9.2-beta.
+- Histórico de versões offline em Configurações → Sobre, a partir da versão 0.9.9.4.
 - Distribuição de produção com certificado de assinatura próprio e permanente.
 - Código aberto, com a licença GPL-3.0 e os créditos do projeto original preservados.
 
@@ -36,20 +36,20 @@ A localização ainda é parcial: tela principal, configurações, navegação e
 
 ## Download
 
-**Versão Android publicada: [0.9.9.2-beta](https://github.com/socrateslever1/homedroid/releases/tag/v0.9.9.2-beta) — Android 9+**
+**Versão Android publicada: [0.9.9.4](https://github.com/socrateslever1/homedroid/releases/tag/v0.9.9.4) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
-**HomeDroid Store:** 17 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud está em preparação para 0.9.9.4; o backend integral permanece experimental.
+**HomeDroid Store:** 18 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado na 0.9.9.4; o backend integral permanece experimental.
 
 O Desktop tem publicação independente; não há arquivos Desktop desta versão publicados até o momento.
 
@@ -58,7 +58,10 @@ O Desktop tem publicação independente; não há arquivos Desktop desta versão
 - Android 9+, localização PT-BR, pesquisa e compatibilidade na loja.
 - Atualizador nativo e avisos de novas versões.
 - Histórico offline e créditos dos desenvolvedores dentro do aplicativo.
-- CapitalFlow Cloud preparado para a próxima distribuição; servidor integral não concluído.
+- CapitalFlow Cloud publicado; servidor integral não concluído.
+- Central de diagnóstico, recuperação opcional e alertas de saúde em preparação para 0.9.9.5.
+
+[Plano de evolução do HomeDroid BR](docs/roadmap-br.md)
 
 ## Principais recursos
 

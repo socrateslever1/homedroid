@@ -3,7 +3,15 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
-## 0.9.9.4 — edição brasileira (em preparação)
+## 0.9.9.5 — edição brasileira (em preparação)
+
+- Central de diagnóstico, alertas opcionais de bateria, temperatura, RAM e armazenamento.
+- Recuperação limitada de serviços sem resposta e consulta de registros recentes.
+- Atualização da documentação, plano de evolução e links da última publicação.
+
+[Notas da versão](docs/releases/v0.9.9.5.md).
+
+## 0.9.9.4 — edição brasileira
 
 - Nome da versão sem sufixo beta, créditos no aplicativo e lista offline de melhorias por categoria.
 

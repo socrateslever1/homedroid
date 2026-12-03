@@ -109,6 +109,7 @@ class MainActivity : MobileActivity() {
         logs.item(design.listRow(Icon.Logs, getString(R.string.home_service_logs), getString(R.string.home_service_logs_body)) { showLogs() }.view)
         (logs.layoutParams as LinearLayout.LayoutParams).topMargin = design.dp(Space.SM)
 
+        page.addView(design.button(getString(R.string.health_title), ButtonKind.Tonal, Icon.Shield) { startActivity(Intent(this, DiagnosticsActivity::class.java)) }, design.lp(top = Space.SM))
         page.addView(design.header(getString(R.string.home_quick_actions)))
         design.grid(page, listOf(
             design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "overview") },

@@ -133,6 +133,7 @@ class ServerService : Service() {
     private val installer = Executors.newSingleThreadExecutor()
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
     private val storeMonitor = Executors.newSingleThreadScheduledExecutor()
+    private val diagnostics by lazy { ServerDiagnostics(applicationContext) }
     private var dashboard: Dashboard? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
@@ -163,8 +164,21 @@ class ServerService : Service() {
         current = this
         val storeApps = Apps(this, Paths(this))
         storeMonitor.scheduleWithFixedDelay({
-            runCatching { StoreHealth.refresh(supervisor, storeApps.installed()) }
+            runCatching {
+                val owner = supervisor
+                val installed = storeApps.installed()
+                StoreHealth.refresh(owner, installed)
+                diagnostics.recover(owner, installed) { expected, id ->
+                    worker.execute {
+                        if (supervisor === expected && active && !Jobs.running && Config(this).healthRecovery && !Config(this).isDisabled(id)) {
+                            val daemon = expected.daemons.firstOrNull { it.spec.name == id && it.state == Supervisor.State.RUNNING }
+                            if (daemon != null) { daemon.log.add("! watchdog: repeated failed local health probes"); daemon.restart() }
+                        }
+                    }
+                }
+            }
         }, 1, 5, TimeUnit.SECONDS)
+        scheduler.scheduleWithFixedDelay({ runCatching { diagnostics.checkDevice() } }, 5, 60, TimeUnit.SECONDS)
         scheduler.scheduleWithFixedDelay(::checkAutoDeploys, AUTO_DEPLOY_MINUTES, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         // Phones joining or leaving change the balancer's upstreams.
         scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
@@ -217,6 +231,7 @@ class ServerService : Service() {
         installer.shutdownNow()
         scheduler.shutdownNow()
         storeMonitor.shutdownNow()
+        diagnostics.close()
         CameraService.stop(this)
         dashboard?.stop()
         val app = applicationContext

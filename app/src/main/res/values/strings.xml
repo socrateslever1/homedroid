@@ -383,4 +383,28 @@
     <string name="edition_finance">CapitalFlow Cloud</string>
     <string name="edition_finance_body">CapitalFlow frontend hosted on the phone with a verified package and cloud database. This is not a full local backend.</string>
     <string name="edition_limitations">Removing the beta suffix does not certify all devices. Full CapitalFlow Server and financial validation on real devices are still pending.</string>
+    <string name="health_title">Diagnostics center</string>
+    <string name="health_subtitle">Device health, services and logs</string>
+    <string name="health_options">Optional protections</string>
+    <string name="health_alert_channel">Server health alerts</string>
+    <string name="health_alert_body">Notify about heat, low battery, memory or critical storage while the server runs.</string>
+    <string name="health_alert_title">HomeDroid BR: server attention</string>
+    <string name="health_recovery">Recover unresponsive services</string>
+    <string name="health_recovery_body">Restarts only supported local services after repeated failures, with grace period and retry limits. Off by default.</string>
+    <string name="health_heat">Battery at 45 °C or above</string>
+    <string name="health_battery" formatted="false">Battery at or below 15%</string>
+    <string name="health_storage">Free storage at or below 512 MB</string>
+    <string name="health_memory" formatted="false">Free memory at or below 8%</string>
+    <string name="health_running">Server active</string>
+    <string name="health_stopped">Stopped</string>
+    <string name="health_metrics">Battery: %1$s · Temperature: %2$s\nFree RAM: %3$d / %4$d MB\nFree storage: %5$d MB</string>
+    <string name="health_no_warnings">No critical threshold detected.</string>
+    <string name="health_service_hint">Active processes and local response where available.</string>
+    <string name="health_responding">Responding</string>
+    <string name="health_no_response">No local response</string>
+    <string name="health_process_running">Process running · response not checked</string>
+    <string name="health_starting">Starting</string>
+    <string name="health_restarting">Restarting</string>
+    <string name="health_restarts">%1$d restarts</string>
+    <string name="health_log_privacy">Logs may contain sensitive information. View only on a trusted device.</string>
 </resources>

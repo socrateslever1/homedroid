@@ -186,6 +186,9 @@ class SettingsActivity : MobileActivity() {
             s.done(); s.show()
         }.view)
 
+        val health = design.group(page, getString(R.string.health_title))
+        health.item(design.listRow(Icon.Shield, getString(R.string.health_title), getString(R.string.health_subtitle)) { startActivity(Intent(this, DiagnosticsActivity::class.java)) }.view)
+
         // About
         val about = design.group(page, getString(R.string.settings_about))
         about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body)) { startActivity(Intent(this, NativeUpdateActivity::class.java)) }.view)

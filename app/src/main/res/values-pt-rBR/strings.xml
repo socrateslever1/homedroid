@@ -374,4 +374,28 @@
     <string name="edition_finance">CapitalFlow Cloud</string>
     <string name="edition_finance_body">Frontend do CapitalFlow hospedado no próprio celular, com pacote verificado e banco de dados na nuvem. Não é uma instalação integral do backend.</string>
     <string name="edition_limitations">A remoção do sufixo beta não certifica todos os aparelhos. CapitalFlow Server integral e validação financeira em aparelhos reais permanecem pendentes.</string>
+    <string name="health_title">Central de diagnóstico</string>
+    <string name="health_subtitle">Saúde do aparelho, serviços e registros</string>
+    <string name="health_options">Proteções opcionais</string>
+    <string name="health_alert_channel">Alertas de saúde do servidor</string>
+    <string name="health_alert_body">Notifica sobre calor, bateria baixa, memória ou armazenamento crítico enquanto o servidor estiver ativo.</string>
+    <string name="health_alert_title">HomeDroid BR: atenção ao servidor</string>
+    <string name="health_recovery">Recuperação de serviços sem resposta</string>
+    <string name="health_recovery_body">Reinicia apenas serviços locais compatíveis após falhas consecutivas, com carência e limite de tentativas. Desativado por padrão.</string>
+    <string name="health_heat">Bateria a 45 °C ou mais</string>
+    <string name="health_battery" formatted="false">Bateria abaixo ou igual a 15%</string>
+    <string name="health_storage">Armazenamento livre até 512 MB</string>
+    <string name="health_memory" formatted="false">Memória livre até 8%</string>
+    <string name="health_running">Servidor ativo</string>
+    <string name="health_stopped">Parado</string>
+    <string name="health_metrics">Bateria: %1$s · Temperatura: %2$s\nRAM livre: %3$d / %4$d MB\nArmazenamento livre: %5$d MB</string>
+    <string name="health_no_warnings">Nenhum limite crítico detectado.</string>
+    <string name="health_service_hint">Processos ativos e resposta local quando disponível.</string>
+    <string name="health_responding">Respondendo</string>
+    <string name="health_no_response">Sem resposta local</string>
+    <string name="health_process_running">Processo ativo · resposta não verificada</string>
+    <string name="health_starting">Iniciando</string>
+    <string name="health_restarting">Reiniciando</string>
+    <string name="health_restarts">%1$d reinícios</string>
+    <string name="health_log_privacy">Os registros podem conter informações sensíveis. Consulte apenas em um dispositivo confiável.</string>
 </resources>

@@ -41,6 +41,13 @@ class Config(ctx: Context) {
         get() = prefs.getInt("standby_minutes", BurnIn.DEFAULT_MINUTES).coerceIn(1, 60)
         set(v) = prefs.edit().putInt("standby_minutes", v.coerceIn(1, 60)).apply()
 
+    var healthAlerts: Boolean
+        get() = prefs.getBoolean("health_alerts", false)
+        set(v) = prefs.edit().putBoolean("health_alerts", v).apply()
+    var healthRecovery: Boolean
+        get() = prefs.getBoolean("health_recovery", false)
+        set(v) = prefs.edit().putBoolean("health_recovery", v).apply()
+
     var cameraEnabled: Boolean
         get() = prefs.getBoolean("camera", false)
         set(v) = prefs.edit().putBoolean("camera", v).apply()

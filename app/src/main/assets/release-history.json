@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.9.9.5",
+    "pt": {
+      "title": "Central de diagnóstico e proteção",
+      "notes": [
+        "Central de diagnóstico com bateria, temperatura, memória, armazenamento e status dos serviços.",
+        "Alertas opcionais de saúde do aparelho, com confirmação por três amostras.",
+        "Recuperação opcional de cinco serviços locais após falhas consecutivas, com limite de três tentativas em seis horas e intervalo mínimo de dez minutos durante a execução do servidor.",
+        "Registros recentes por serviço, sem transmissão automática."
+      ]
+    },
+    "en": {
+      "title": "Diagnostics and protection",
+      "notes": [
+        "Native diagnostics for battery, temperature, memory, storage and service state.",
+        "Optional device health alerts, confirmed by three samples.",
+        "Optional recovery of five local services after repeated failures, limited to three attempts per six hours and ten-minute cooldown while the server runs.",
+        "Recent service logs without automatic transmission."
+      ]
+    }
+  },
+  {
     "version": "0.9.9.4",
     "pt": {
       "title": "HomeDroid BR — créditos e melhorias",
