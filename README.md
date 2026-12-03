@@ -12,7 +12,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 [![Versões](https://img.shields.io/github/v/release/socrateslever1/homedroid?include_prereleases&label=vers%C3%A3o&color=2ea043)](https://github.com/socrateslever1/homedroid/releases)
 [![Compilação](https://img.shields.io/github/actions/workflow/status/socrateslever1/homedroid/build.yml?branch=main&label=compila%C3%A7%C3%A3o)](https://github.com/socrateslever1/homedroid/actions/workflows/build.yml)
 [![GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-3ddc84)](LICENSE)
-![Android 9+ (0.9.8-beta)](https://img.shields.io/badge/Android-9%2B-3ddc84)
+![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84)
 ![Sem root](https://img.shields.io/badge/root-n%C3%A3o%20necess%C3%A1rio-00e5ff)
 ![PT-BR](https://img.shields.io/badge/idioma-PT--BR-009739)
 
@@ -35,22 +35,22 @@ A localização ainda é parcial: tela principal, configurações, navegação e
 
 ## Download
 
-**[Acessar as versões do fork no GitHub](https://github.com/socrateslever1/homedroid/releases)**
+**Versão Android publicada: [0.9.9.1-beta](https://github.com/socrateslever1/homedroid/releases/tag/v0.9.9.1-beta) — Android 9+**
 
-A página de Releases é o canal de distribuição desta edição. Se ainda não houver um APK publicado, a primeira versão assinada ainda não está disponível. Não instale APKs do projeto original como atualização deste fork.
-
-O código é baseado na versão upstream **0.9.6.9 beta**. Isso não significa que um APK próprio dessa versão tenha sido publicado.
-
-| Arquitetura | Indicação |
+| Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (`arm64-v8a`) | A maioria dos celulares Android modernos |
-| ARM de 32 bits (`armeabi-v7a`) | Celulares antigos compatíveis |
-| x86_64 | Emuladores e dispositivos compatíveis |
-| Universal | Quando não souber a arquitetura do dispositivo |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-universal.apk) |
 
-Requisito mínimo: Android 9 na versão 0.9.8-beta; Android 10 na 0.9.7-beta. Compatibilidade validada por compilação e testes automatizados, ainda sem certificação em aparelhos antigos. Alguns serviços, incluindo Immich e a IA local com llama.cpp, exigem arquitetura de 64 bits.
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
-> **Atenção:** a assinatura do fork será diferente da assinatura original. O Android não permite instalar um APK com certificado diferente sobre o mesmo pacote. Antes de migrar, faça backup dos dados por meios compatíveis. Não desinstale a edição anterior sem verificar o backup.
+Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
+
+**HomeDroid Store:** 17 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Server](docs/capitalflow-server-pt-br.md) está em desenvolvimento e ainda não é instalável.
+
+O Desktop tem publicação independente; não há arquivos Desktop desta versão publicados até o momento.
 
 ## Principais recursos
 
@@ -70,6 +70,10 @@ Requisito mínimo: Android 9 na versão 0.9.8-beta; Android 10 na 0.9.7-beta. Co
 | Vaultwarden | Gerenciador de senhas auto-hospedado | 8000 |
 | Syncthing | Sincronização de arquivos entre dispositivos | 8384 |
 | Stalwart | Servidor de e-mail | Configurável |
+| Navidrome | Streaming de músicas | 4533 |
+| Radicale | Calendários e contatos | 5232 |
+| ntfy | Notificações privadas | 2586 |
+| Mosquitto | Broker MQTT | 1883 |
 | IPCam | Câmera IP e monitoramento | 8800 |
 | MCP | Integração com assistentes, desativada por padrão | 8800 |
 | Cluster | Gerenciamento de vários celulares | 8801 |
@@ -124,7 +128,7 @@ O HomeDroid oferece temas claro, escuro e preto OLED, bloqueio por PIN ou biomet
 
 ## Como começar
 
-1. Baixe o APK correspondente à arquitetura do aparelho nas Releases deste fork, quando disponível.
+1. Baixe o APK correspondente à arquitetura do aparelho nos links acima.
 2. Instale o HomeDroid e abra o aplicativo.
 3. Inicie o servidor e copie o endereço do painel, por exemplo, `http://192.168.1.20:8800`.
 4. Consulte a senha de acesso ao painel no aplicativo.
@@ -152,7 +156,7 @@ Os arquivos Desktop desta edição, quando publicados, estarão na mesma página
 
 ## Requisitos e cuidados
 
-- Android 9 ou superior na 0.9.8-beta; arquitetura de 64 bits recomendada.
+- Android 9 ou superior; arquitetura de 64 bits recomendada.
 - Espaço livre para aplicações e arquivos; módulos mais pesados podem exigir vários gigabytes.
 - Rede confiável e alimentação elétrica estável.
 - Mantenha o aparelho ventilado e não utilize baterias danificadas ou estufadas.

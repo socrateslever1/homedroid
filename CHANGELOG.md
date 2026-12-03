@@ -1,7 +1,17 @@
 # Changelog
 
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
-[`docs/releases`](docs/releases) and on the [releases page](https://github.com/sudiptacmd/homedroid/releases).
+[`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
+
+## 0.9.9.1 beta — edição brasileira
+
+- Android 9+, HomeDroid Store com 17 serviços e pesquisa.
+- Instalação automática de Navidrome, Radicale, ntfy e Mosquitto; testes em Alpine.
+- APKs publicados para ARM64, ARMv7, x86_64 e universal; continuidade da assinatura aprovada.
+- CapitalFlow Server em desenvolvimento, ainda não disponível para instalação.
+- Desktop ainda não publicado nesta versão.
+
+[Notas da versão](docs/releases/v0.9.9.1-beta.md).
 
 ## 0.9.6.9 beta
 

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { selectAndroidRelease } from './android-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const repo = 'socrateslever1/homedroid';
@@ -11,6 +12,8 @@ const original = 'https://homedroid.seltiv.com';
 const origin = 'https://socrateslever1.github.io/homedroid';
 const releases = 'https://github.com/' + repo + '/releases';
 
+const releaseFile = process.argv[3];
+const release = selectAndroidRelease(JSON.parse(fs.readFileSync(releaseFile || path.join(root,'tools/marketing/published-android.json'),'utf8')));
 function localize(html, faq = false) {
   let s = html
     .replaceAll(original + '/pt-br/', origin + '/')
@@ -33,6 +36,17 @@ function localize(html, faq = false) {
   // Do not promise a particular release asset. GitHub Releases shows exactly the available files.
   s = s.replace(/<p class="fine">Outras versões do APK:[\s\S]*?<\/p>/, '<p class="fine">Escolha ARM64, ARM de 32 bits, x86_64 ou universal na página de versões. Atualize apenas com APKs desta edição, assinados pela mesma chave.</p>')
     .replace(/href="https:\/\/github\.com\/socrateslever1\/homedroid\/releases\/download\/[^"]+"([^>]*>)[\s\S]*?<\/a>/g, 'href="' + releases + '"$1Ver APKs publicados <span aria-hidden="true">↓</span></a>');
+  s = s.replaceAll('Android 10 ou superior','Android 9 ou superior').replaceAll('Android 10+','Android 9+');
+  if (!faq && release) {
+    const section = '<div class="download-section" id="baixar">';
+    const start = s.indexOf(section);
+    const end = s.indexOf('</section>',start);
+    if (start < 0 || end < 0) throw new Error('Missing download section');
+    const labels = {'arm64-v8a':'ARM64 · celulares modernos','armeabi-v7a':'ARM de 32 bits','x86_64':'x86_64 · emuladores','universal':'Universal'};
+    const downloads = release.apk.map(a => '<a class="button '+(a.abi==='arm64-v8a'?'primary':'')+'" href="'+a.url+'">Baixar APK · '+labels[a.abi]+'</a>').join('\n');
+    s = s.slice(0,start) + section + '<span class="eyebrow">ANDROID 9+ · APK ASSINADO</span><h2>HomeDroid '+release.version+'</h2><p>17 serviços na HomeDroid Store. Instale por cima da edição brasileira anterior, sem desinstalar.</p><div class="actions">'+downloads+'</div><p class="fine"><a href="'+release.checksums+'">Verificação SHA-256</a> · <a href="'+releases+'/tag/'+release.tag+'">Notas da versão</a> · <a href="'+releases+'">Todas as versões</a></p><p class="fine">CapitalFlow Server em desenvolvimento. Desktop tem distribuição independente.</p></div>\n' + s.slice(end);
+    s = s.replace('Edição brasileira · beta',release.version+' · Android 9+');
+  }
   return s;
 }
 
@@ -44,7 +58,7 @@ fs.mkdirSync(path.join(out, 'faq'), { recursive: true });
 const site = path.join(root, 'site');
 for (const [from, to, faq] of [['pt-br/index.html', 'index.html', false], ['pt-br/faq/index.html', 'faq/index.html', true]]) {
   const html = localize(fs.readFileSync(path.join(site, from), 'utf8'), faq);
-  if (!html.includes('<html lang="pt-BR">') || !html.includes(origin) || html.includes('releases/download/') || html.includes('github.com/sudiptacmd/homedroid')) throw new Error('Invalid fork page: ' + from);
+  if (!html.includes('<html lang="pt-BR">') || !html.includes(origin) || html.includes('github.com/sudiptacmd/homedroid/releases/download/') || html.includes('github.com/sudiptacmd/homedroid')) throw new Error('Invalid fork page: ' + from);
   fs.writeFileSync(path.join(out, to), html);
 }
 for (const file of ['styles.css', 'img/homedroid-mark.svg', 'img/social-preview.png', 'media/dashboard-desktop.webp', 'media/phone-overview-light.webp']) {
