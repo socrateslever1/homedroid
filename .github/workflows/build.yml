@@ -35,6 +35,9 @@ jobs:
       - name: Dashboard and helper tests
         run: node --test tests/*.test.cjs
 
+      - name: Validate independent Brazilian website staging
+        run: node tools/marketing/build-fork-site.mjs "$RUNNER_TEMP/homedroid-site"
+
       # Caches the Gradle distribution, dependencies and build cache (written from main only).
       - uses: gradle/actions/setup-gradle@v4
 
