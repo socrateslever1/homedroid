@@ -1,22 +1,24 @@
 [
   {
-    "version": "0.9.9.3-beta",
+    "version": "0.9.9.4",
     "pt": {
-      "title": "CapitalFlow Cloud na loja",
+      "title": "HomeDroid BR — créditos e melhorias",
       "notes": [
-        "Instalador do frontend original do CapitalFlow, empacotado e validado antes da distribuição.",
-        "Acesso local no próprio celular; banco e contas permanecem na nuvem.",
-        "Integridade do pacote vinculada à assinatura do APK e troca atômica dos arquivos.",
-        "CapitalFlow Server integral ainda depende da validação do backend local."
+        "Nome da nova versão sem o sufixo beta; as versões anteriores preservam seus nomes originais.",
+        "Créditos do projeto original e da edição brasileira visíveis nas configurações e no histórico.",
+        "Lista de melhorias da edição brasileira, organizada por categoria e disponível offline.",
+        "CapitalFlow Cloud: frontend original instalado pelo catálogo, com integridade verificada; banco de dados permanece na nuvem.",
+        "Corrigida a troca atômica dos arquivos do CapitalFlow no instalador."
       ]
     },
     "en": {
-      "title": "CapitalFlow Cloud in the store",
+      "title": "HomeDroid BR — credits and improvements",
       "notes": [
-        "Original CapitalFlow frontend installer, packaged and checked before release.",
-        "Local access on the phone; existing cloud database and accounts remain separate.",
-        "Package integrity bound to the signed APK and atomic file replacement.",
-        "Full CapitalFlow Server still requires local backend validation."
+        "The new version has no beta suffix; previous release names are preserved.",
+        "Original and Brazilian edition credits in Settings and release history.",
+        "Offline overview of improvements organized by category.",
+        "CapitalFlow Cloud: original frontend installed through the catalog with integrity checks; database remains in the cloud.",
+        "Fixed atomic file replacement in the CapitalFlow installer."
       ]
     }
   },

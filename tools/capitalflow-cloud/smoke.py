@@ -22,8 +22,12 @@ with tempfile.TemporaryDirectory() as tmp:
 subprocess.run(["sh","-euc",pathlib.Path("/recipe/install.sh").read_text()],check=True)
 base=pathlib.Path("/opt/capitalflow-cloud")
 old=(base/"current").resolve()
+assert (old/"site/index.html").is_file()
+assert (base/"current").readlink().as_posix().startswith(".release.")
 assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/corrupt.sh").read_text()]).returncode != 0
 assert (base/"current").resolve()==old
+subprocess.run(["sh","-euc",pathlib.Path("/recipe/install.sh").read_text()],check=True)
+assert (base/"current").resolve()!=old
 proc=subprocess.Popen(json.loads(pathlib.Path("/recipe/run.json").read_text()))
 try:
     for _ in range(40):

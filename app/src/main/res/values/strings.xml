@@ -361,4 +361,26 @@
     <string name="update_checking">Checking for updates…</string>
     <string name="update_check_failed">Could not check for updates. Try again when connected.</string>
     <string name="update_up_to_date">You are up to date.</string>
+    <string name="edition_credits">Developers</string>
+    <string name="edition_original_label">Original development</string>
+    <string name="edition_original_name">Sudipta Goswami and contributors</string>
+    <string name="edition_maintainer_label">Brazilian edition development and maintenance</string>
+    <string name="edition_license">Independent edition · GPL-3.0 free software</string>
+    <string name="edition_improvements">Brazilian edition improvements</string>
+    <string name="edition_improvements_subtitle">See what changed from the original project</string>
+    <string name="edition_compatibility">Compatibility</string>
+    <string name="edition_compatibility_body">Expanded support for Android 9 and later; individual service compatibility depends on the device architecture.</string>
+    <string name="edition_language">Brazilian Portuguese</string>
+    <string name="edition_language_body">Portuguese as the initial language and progressive localization, with English available.</string>
+    <string name="edition_store">HomeDroid Store</string>
+    <string name="edition_store_body">Search, categories, storage estimates, compatibility checks and four additional services: Navidrome, Radicale, ntfy and Mosquitto.</string>
+    <string name="edition_updates">Updates</string>
+    <string name="edition_updates_body">New-release notification and native updater with release notes, download and user-approved installation.</string>
+    <string name="edition_integrity">Security and integrity</string>
+    <string name="edition_integrity_body">APK certificate verification, service health checks and protected package replacement.</string>
+    <string name="edition_history">Offline history</string>
+    <string name="edition_history_body">Changes by version, installed version identification and published release notes.</string>
+    <string name="edition_finance">CapitalFlow Cloud</string>
+    <string name="edition_finance_body">CapitalFlow frontend hosted on the phone with a verified package and cloud database. This is not a full local backend.</string>
+    <string name="edition_limitations">Removing the beta suffix does not certify all devices. Full CapitalFlow Server and financial validation on real devices are still pending.</string>
 </resources>

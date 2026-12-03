@@ -20,6 +20,11 @@ test('bundled release history covers the exact Android version and both language
    assert.ok(r[lang].notes.every(x=>typeof x==='string'&&x.trim()));
   }
  }
+ assert.ok(!version.endsWith('-beta'));
+ const credits=read('app/src/main/java/dev/homedroid/EditionAbout.kt');
+ assert.match(credits,/Sócrates Lever/);
+ assert.match(read('app/src/main/java/dev/homedroid/SettingsActivity.kt'),/EditionAbout.addCredits/);
+ assert.match(read('app/src/main/java/dev/homedroid/ReleaseHistoryActivity.kt'),/EditionAbout.addImprovements/);
  assert.match(read('app/src/main/AndroidManifest.xml'),/android:name="\.ReleaseHistoryActivity" android:exported="false"/);
  assert.match(read('app/src/main/java/dev/homedroid/SettingsActivity.kt'),/Intent\(this, ReleaseHistoryActivity::class\.java\)/);
 });

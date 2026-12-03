@@ -7,15 +7,23 @@ import android.os.Bundle
 
 /** Native offline release history, using the same locale, theme and lock as Settings. */
 class ReleaseHistoryActivity : MobileActivity() {
+    companion object { const val EXTRA_IMPROVEMENTS = "show_improvements" }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val page = design.page(title = getString(R.string.release_history_title),
+        val improvements = intent.getBooleanExtra(EXTRA_IMPROVEMENTS, false)
+        val page = design.page(title = getString(if (improvements) R.string.edition_improvements else R.string.release_history_title),
             subtitle = getString(R.string.release_history_subtitle), back = true)
         val installed = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         val summary = design.card()
         summary.addView(design.text(getString(R.string.release_history_installed), TypeStyle.BodySmall, design.p.onSurfaceVariant))
         summary.addView(design.text(installed, TypeStyle.TitleLarge), design.lp(top = Space.XS))
         page.addView(summary)
+        if (improvements) {
+            EditionAbout.addImprovements(design, page)
+            EditionAbout.addCredits(design, page)
+            if (savedInstanceState == null) design.enter(page)
+            return
+        }
         val portuguese = resources.configuration.locales[0].language == "pt"
         val releases = runCatching {
             assets.open("release-history.json").bufferedReader(Charsets.UTF_8).use {
@@ -38,6 +46,7 @@ class ReleaseHistoryActivity : MobileActivity() {
                 page.addView(card)
             }
         }
+        EditionAbout.addCredits(design, page)
         page.addView(design.button(getString(R.string.release_history_online), icon = Icon.Globe) {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/socrateslever1/homedroid/releases")))

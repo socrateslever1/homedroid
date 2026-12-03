@@ -36,22 +36,29 @@ A localização ainda é parcial: tela principal, configurações, navegação e
 
 ## Download
 
-**Versão Android publicada: [0.9.9.1-beta](https://github.com/socrateslever1/homedroid/releases/tag/v0.9.9.1-beta) — Android 9+**
+**Versão Android publicada: [0.9.9.2-beta](https://github.com/socrateslever1/homedroid/releases/tag/v0.9.9.2-beta) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/homedroid-0.9.9.1-beta-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/homedroid-0.9.9.2-beta-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.1-beta/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.2-beta/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
-**HomeDroid Store:** 17 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud está em preparação para 0.9.9.3-beta; o backend integral permanece experimental.
+**HomeDroid Store:** 17 serviços, pesquisa e instalação automática com verificação de compatibilidade. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud está em preparação para 0.9.9.4; o backend integral permanece experimental.
 
 O Desktop tem publicação independente; não há arquivos Desktop desta versão publicados até o momento.
+
+## Melhorias da edição brasileira
+
+- Android 9+, localização PT-BR, pesquisa e compatibilidade na loja.
+- Atualizador nativo e avisos de novas versões.
+- Histórico offline e créditos dos desenvolvedores dentro do aplicativo.
+- CapitalFlow Cloud preparado para a próxima distribuição; servidor integral não concluído.
 
 ## Principais recursos
 

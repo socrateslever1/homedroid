@@ -3,7 +3,9 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
-## 0.9.9.3 beta — edição brasileira (em preparação)
+## 0.9.9.4 — edição brasileira (em preparação)
+
+- Nome da versão sem sufixo beta, créditos no aplicativo e lista offline de melhorias por categoria.
 
 - CapitalFlow Cloud na loja: frontend empacotado, instalação com hash vinculado ao APK, servidor local Caddy e verificação de funcionamento em Alpine.
 - Banco de dados permanece na nuvem; acesso remoto, autenticação e integrações ainda exigem validação em aparelho real.

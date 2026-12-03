@@ -192,6 +192,10 @@ class SettingsActivity : MobileActivity() {
         about.item(design.listRow(Icon.Logs, getString(R.string.release_history_title), getString(R.string.release_history_body)) {
             startActivity(Intent(this, ReleaseHistoryActivity::class.java))
         }.view)
+        about.item(design.listRow(Icon.Sparkle, getString(R.string.edition_improvements), getString(R.string.edition_improvements_subtitle)) {
+            startActivity(Intent(this, ReleaseHistoryActivity::class.java).putExtra(ReleaseHistoryActivity.EXTRA_IMPROVEMENTS, true))
+        }.view)
+        EditionAbout.addCredits(design, page)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         page.addView(design.text(getString(R.string.settings_version, version), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             gravity = android.view.Gravity.CENTER

@@ -352,4 +352,26 @@
     <string name="update_checking">Verificando atualizações…</string>
     <string name="update_check_failed">Não foi possível verificar atualizações. Tente novamente quando conectado.</string>
     <string name="update_up_to_date">Você está com a versão mais recente.</string>
+    <string name="edition_credits">Desenvolvedores</string>
+    <string name="edition_original_label">Desenvolvimento original</string>
+    <string name="edition_original_name">Sudipta Goswami e colaboradores</string>
+    <string name="edition_maintainer_label">Desenvolvimento e manutenção da edição brasileira</string>
+    <string name="edition_license">Edição independente · Software livre GPL-3.0</string>
+    <string name="edition_improvements">Melhorias da edição brasileira</string>
+    <string name="edition_improvements_subtitle">Conheça o que mudou em relação ao projeto original</string>
+    <string name="edition_compatibility">Compatibilidade</string>
+    <string name="edition_compatibility_body">Suporte ampliado para Android 9 ou superior; compatibilidade de cada serviço depende da arquitetura do aparelho.</string>
+    <string name="edition_language">Português brasileiro</string>
+    <string name="edition_language_body">Idioma inicial em português e tradução progressiva da interface, com inglês disponível.</string>
+    <string name="edition_store">HomeDroid Store</string>
+    <string name="edition_store_body">Pesquisa, categorias, estimativa de espaço, verificação de compatibilidade e quatro serviços adicionais: Navidrome, Radicale, ntfy e Mosquitto.</string>
+    <string name="edition_updates">Atualizações</string>
+    <string name="edition_updates_body">Aviso de nova versão no Android e atualizador nativo, com notas, download e instalação mediante ação do usuário.</string>
+    <string name="edition_integrity">Segurança e integridade</string>
+    <string name="edition_integrity_body">Verificação do certificado do APK, checagem de disponibilidade dos serviços e proteção da troca de pacotes.</string>
+    <string name="edition_history">Histórico offline</string>
+    <string name="edition_history_body">Consulta das alterações por versão, identificação da versão instalada e acesso às notas publicadas.</string>
+    <string name="edition_finance">CapitalFlow Cloud</string>
+    <string name="edition_finance_body">Frontend do CapitalFlow hospedado no próprio celular, com pacote verificado e banco de dados na nuvem. Não é uma instalação integral do backend.</string>
+    <string name="edition_limitations">A remoção do sufixo beta não certifica todos os aparelhos. CapitalFlow Server integral e validação financeira em aparelhos reais permanecem pendentes.</string>
 </resources>
