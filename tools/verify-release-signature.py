@@ -5,13 +5,16 @@ import argparse, hashlib, pathlib, re, subprocess
 def digest(apksigner, apk):
     result = subprocess.run([apksigner, "verify", "--print-certs", str(apk)],
                             check=True, capture_output=True, text=True)
-    values = re.findall(r"(?im)^\s*Signer\s+(?:#\d+|\([^)\r\n]+\))\s+certificate\s+SHA-256\s+digest\s*:\s*([0-9a-f: ]+)\s*$", result.stdout)
-    if len(values) != 1:
-        raise SystemExit(f"{apk.name}: expected exactly one verified signer, got {len(values)}\n{result.stdout}")
-    value = re.sub(r"[:\s]", "", values[0]).lower()
-    if not re.fullmatch(r"[a-f0-9]{64}", value):
-        raise SystemExit(f"{apk.name}: malformed signer fingerprint")
-    return value
+    # Recent Android build-tools print "V2 Signer:" (older ones use "Signer #1").
+    # The same signing identity may appear in several verified signature schemes.
+    values = re.findall(
+        r"(?im)^[ \t]*(?:V[1-4](?:\.\d+)?[ \t]+)?Signer(?:[ \t]+(?:#\d+|\([^)\r\n]+\)))?[ \t]*:?[ \t]*certificate[ \t]+SHA-256[ \t]+digest[ \t]*:[ \t]*([0-9a-f: ]+)[ \t]*\r?$",
+        result.stdout,
+    )
+    normalized = {re.sub(r"[:\s]", "", value).lower() for value in values}
+    if len(normalized) != 1 or not all(re.fullmatch(r"[a-f0-9]{64}", value) for value in normalized):
+        raise SystemExit(f"{apk.name}: expected one verified signing identity; got {len(normalized)}\n{result.stdout}")
+    return next(iter(normalized))
 
 def main():
     parser = argparse.ArgumentParser()
