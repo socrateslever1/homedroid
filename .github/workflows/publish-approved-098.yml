@@ -31,7 +31,9 @@ jobs:
           grep -q 'versionName = "0.9.8-beta"' app/build.gradle.kts || exit 0
           grep -q 'versionCode = 9080' app/build.gradle.kts || exit 0
           if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
-          existing="$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null || true)"
+          # git ls-remote returns an empty string for an absent ref, rather than an HTTP error body.
+          remote="$(git ls-remote --refs "https://github.com/$GH_REPO.git" "refs/tags/$TAG")"
+          existing="$(printf '%s\n' "$remote" | awk 'NF {print $1}')"
           if [ -n "$existing" ]; then
             test "$existing" = "$APPROVED_SHA" || { echo "Tag already points to another commit"; exit 1; }
           else
