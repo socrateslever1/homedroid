@@ -163,6 +163,10 @@ test('checkModUpdates and updateAllMods call expected APIs, prompt cleanly and r
       return {core: [], apps, job: {running: false}, updateChecking: false};
     },
   });
+  const searchStart = script.indexOf('function renderStoreCards()');
+  const searchEnd = script.indexOf('const findMod =', searchStart);
+  assert.ok(searchStart > 0 && searchEnd > searchStart);
+  vm.runInContext(script.slice(searchStart, searchEnd), ctx);
   vm.runInContext(`const ACT = {${methods}}; this.ACT = ACT;`, ctx);
 
   const chkBtn = {disabled: false};
