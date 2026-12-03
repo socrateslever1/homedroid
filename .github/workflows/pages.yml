@@ -38,10 +38,12 @@ jobs:
           node tools/release-docs.mjs --releases "$RUNNER_TEMP/releases.json" --any
       - name: Validate website content and links
         run: node tools/marketing/check-site.mjs
+      - name: Prepare independent Brazilian fork site
+        run: node tools/marketing/build-fork-site.mjs "$RUNNER_TEMP/homedroid-site"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: ${{ runner.temp }}/homedroid-site
 
   deploy:
     needs: build
