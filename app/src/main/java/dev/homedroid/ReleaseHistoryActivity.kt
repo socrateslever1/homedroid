@@ -44,7 +44,7 @@ class ReleaseHistoryActivity : MobileActivity() {
             } catch (_: ActivityNotFoundException) {
                 design.snackbar(getString(R.string.release_history_no_browser))
             }
-        }.view, design.lp(top = Space.SM))
+        }, design.lp(top = Space.SM))
         if (savedInstanceState == null) design.enter(page)
     }
 }

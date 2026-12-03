@@ -17,6 +17,7 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Updates the app from the web dashboard: downloads the APK for this phone's CPU from the
@@ -30,6 +31,9 @@ object Updater {
     private const val REPO = "socrateslever1/homedroid"
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 2
+    private const val AVAILABILITY_CHANNEL = "available_updates"
+    private const val AVAILABILITY_ID = 902
+    private val checking = AtomicBoolean(false)
     private const val CHECK_EVERY_MS = 6 * 3600_000L
 
     /** idle, downloading, installing (handed to Android), confirm (waiting on the phone), failed. */
@@ -44,6 +48,11 @@ object Updater {
 
     fun json(ctx: Context, refresh: Boolean): JSONObject {
         if (refresh || System.currentTimeMillis() - checkedAt > CHECK_EVERY_MS) check(ctx)
+        return snapshot(ctx)
+    }
+
+    /** Read-only state for native UI. Never performs network I/O on the UI thread. */
+    fun snapshot(ctx: Context): JSONObject {
         // Dismissing Android's prompt doesn't always report back; don't wait on it forever.
         if (state == "confirm" && System.currentTimeMillis() - confirmSince > 10 * 60_000L) state = "idle"
         val current = installed(ctx)
@@ -53,6 +62,7 @@ object Updater {
             .put("versionCode", current.longVersionCode)
             .put("latest", l ?: JSONObject.NULL)
             .put("available", l != null && newer(l.getString("version"), current.versionName ?: ""))
+            .put("checking", checking.get())
             .put("checkError", checkError ?: JSONObject.NULL)
             .put("checkedAt", checkedAt / 1000)
             .put("state", state)
@@ -65,14 +75,70 @@ object Updater {
                 ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName == ctx.packageName)
     }
 
+    /** Single flight check; opening the app or running the server can announce a release. */
+    fun checkAvailabilityAsync(ctx: Context, force: Boolean = false) {
+        val app = ctx.applicationContext
+        if (!checking.compareAndSet(false, true)) return
+        Thread({
+            try {
+                if (force || System.currentTimeMillis() - checkedAt > CHECK_EVERY_MS) check(app)
+                if (checkError == null) announce(app)
+            } finally {
+                checking.set(false)
+            }
+        }, "update-availability").apply { isDaemon = true; start() }
+    }
+
+    fun shouldNotify(installed: String, available: String, lastNotified: String): Boolean =
+        available.isNotBlank() && newer(available, installed) && available != lastNotified
+
+    private fun announce(ctx: Context) {
+        val localized = AppLocale.wrap(ctx, Config(ctx).language)
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val release = latest
+        val version = release?.optString("version").orEmpty()
+        val installedVersion = installed(ctx).versionName.orEmpty()
+        if (version.isBlank() || !newer(version, installedVersion)) {
+            nm.cancel(AVAILABILITY_ID)
+            return
+        }
+        if (release?.optString("apk").isNullOrBlank()) return
+        val prefs = ctx.getSharedPreferences("update_notifications", Context.MODE_PRIVATE)
+        if (!shouldNotify(installedVersion, version, prefs.getString("last_version", "").orEmpty())) return
+        if (!nm.areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        nm.createNotificationChannel(NotificationChannel(AVAILABILITY_CHANNEL,
+            localized.getString(R.string.update_channel), NotificationManager.IMPORTANCE_HIGH))
+        if (nm.getNotificationChannel(AVAILABILITY_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return
+        val tap = PendingIntent.getActivity(ctx, AVAILABILITY_ID,
+            Intent(ctx, NativeUpdateActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        try {
+            nm.notify(AVAILABILITY_ID, Notification.Builder(ctx, AVAILABILITY_CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(localized.getString(R.string.update_available_title))
+                .setContentText(localized.getString(R.string.update_available_body, version))
+                .setContentIntent(tap)
+                .addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.ic_stat),
+                    localized.getString(R.string.update_open), tap).build())
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .build())
+            prefs.edit().putString("last_version", version).apply()
+        } catch (_: SecurityException) {
+            // Permission may have changed between the check and notify. Do not mark as announced.
+        }
+    }
+
     /** Reads the newest release from GitHub and picks the APK for this phone. */
+    @Synchronized
     private fun check(ctx: Context) {
         checkedAt = System.currentTimeMillis()
         try {
             // Not /releases/latest: GitHub leaves pre-releases out of it, and every beta is one.
             val conn = open("https://api.github.com/repos/$REPO/releases?per_page=20", ctx)
-            val rel = newest(JSONArray(conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }))
-                ?: throw IOException("no release with an APK yet")
+            val response = try { conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) } } finally { conn.disconnect() }
+            val rel = newest(JSONArray(response)) ?: throw IOException("no release with an APK yet")
             val assets = rel.getJSONArray("assets")
             val apks = (0 until assets.length()).map { assets.getJSONObject(it) }.filter { it.getString("name").endsWith(".apk") }
             val abi = when (Oci.archFor(Paths(ctx).libDir)) { "arm64" -> "arm64-v8a"; "arm" -> "armeabi-v7a"; else -> "x86_64" }
@@ -97,7 +163,9 @@ object Updater {
 
     /** Downloads the latest release's APK and installs it; runs in the background. */
     fun installLatest(ctx: Context): String? {
-        val url = latest?.optString("apk")?.takeIf { it.startsWith("https://") } ?: return "No APK in the latest release"
+        val selected = latest ?: return "No APK in the latest release"
+        if (!newer(selected.optString("version"), installed(ctx).versionName.orEmpty())) return "No newer version available"
+        val url = selected.optString("apk").takeIf { it.startsWith("https://github.com/$REPO/releases/download/") } ?: return "No APK in the latest release"
         return startJob(ctx) { apk ->
             val conn = open(url, ctx)
             total = conn.contentLengthLong.coerceAtLeast(0)
@@ -234,7 +302,11 @@ object Updater {
                     confirmSince = System.currentTimeMillis()
                     askOnPhone(ctx, confirm)
                 }
-                PackageInstaller.STATUS_SUCCESS -> state = "idle"
+                PackageInstaller.STATUS_SUCCESS -> {
+                    state = "idle"
+                    ctx.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+                    ctx.getSystemService(NotificationManager::class.java).cancel(AVAILABILITY_ID)
+                }
                 else -> {
                     Config(ctx).resumeAfterUpdate = false
                     ctx.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
@@ -254,14 +326,15 @@ object Updater {
             } catch (_: Exception) {
             }
             val nm = ctx.getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Updates", NotificationManager.IMPORTANCE_HIGH))
+            val localized = AppLocale.wrap(ctx, Config(ctx).language)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.update_channel), NotificationManager.IMPORTANCE_HIGH))
             val tap = PendingIntent.getActivity(ctx, 0, confirm, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             nm.notify(
                 NOTIFICATION_ID,
                 Notification.Builder(ctx, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle("Homedroid update ready")
-                    .setContentText("Tap to install it")
+                    .setContentTitle(localized.getString(R.string.update_ready))
+                    .setContentText(localized.getString(R.string.update_install_tap))
                     .setContentIntent(tap)
                     .setAutoCancel(true)
                     .build(),

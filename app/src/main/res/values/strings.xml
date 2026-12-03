@@ -344,4 +344,21 @@
     <string name="release_history_unavailable">The bundled release history could not be loaded.</string>
     <string name="release_history_online">See releases on GitHub</string>
     <string name="release_history_no_browser">No browser is available.</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_available_title">New update available</string>
+    <string name="update_available_body">HomeDroid %1$s is available.</string>
+    <string name="update_open">View update</string>
+    <string name="update_ready">HomeDroid update ready</string>
+    <string name="update_install_tap">Tap to confirm installation</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_start_failed">Unable to start the update.</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_downloading_percent">Downloading update: %1$d%%</string>
+    <string name="update_installing">Preparing installation…</string>
+    <string name="update_confirm">Confirm the installation on this phone.</string>
+    <string name="update_failed">Update failed.</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_check_failed">Could not check for updates. Try again when connected.</string>
+    <string name="update_up_to_date">You are up to date.</string>
 </resources>

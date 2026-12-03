@@ -188,7 +188,7 @@ class SettingsActivity : MobileActivity() {
 
         // About
         val about = design.group(page, getString(R.string.settings_about))
-        about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body), Trailing.External) { DashboardActivity.open(this, "settings") }.view)
+        about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body)) { startActivity(Intent(this, NativeUpdateActivity::class.java)) }.view)
         about.item(design.listRow(Icon.Logs, getString(R.string.release_history_title), getString(R.string.release_history_body)) {
             startActivity(Intent(this, ReleaseHistoryActivity::class.java))
         }.view)

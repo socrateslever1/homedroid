@@ -335,4 +335,21 @@
     <string name="release_history_unavailable">Não foi possível carregar o histórico de versões.</string>
     <string name="release_history_online">Consultar versões no GitHub</string>
     <string name="release_history_no_browser">Nenhum navegador disponível.</string>
+    <string name="update_channel">Atualizações do aplicativo</string>
+    <string name="update_available_title">Nova atualização disponível</string>
+    <string name="update_available_body">HomeDroid %1$s está disponível.</string>
+    <string name="update_open">Ver atualização</string>
+    <string name="update_ready">Atualização do HomeDroid pronta</string>
+    <string name="update_install_tap">Toque para confirmar a instalação</string>
+    <string name="update_check">Verificar atualizações</string>
+    <string name="update_install">Baixar e instalar</string>
+    <string name="update_start_failed">Não foi possível iniciar a atualização.</string>
+    <string name="update_downloading">Baixando atualização…</string>
+    <string name="update_downloading_percent">Baixando atualização: %1$d%%</string>
+    <string name="update_installing">Preparando instalação…</string>
+    <string name="update_confirm">Confirme a instalação neste celular.</string>
+    <string name="update_failed">Falha na atualização.</string>
+    <string name="update_checking">Verificando atualizações…</string>
+    <string name="update_check_failed">Não foi possível verificar atualizações. Tente novamente quando conectado.</string>
+    <string name="update_up_to_date">Você está com a versão mais recente.</string>
 </resources>

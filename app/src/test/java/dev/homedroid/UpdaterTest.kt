@@ -24,6 +24,14 @@ class UpdaterTest {
         assertNull(Updater.newest(JSONArray()))
     }
 
+    @Test fun announcesEachNewVersionOnlyOnce() {
+        assertTrue(Updater.shouldNotify("0.9.9.1-beta", "0.9.9.2-beta", ""))
+        assertFalse(Updater.shouldNotify("0.9.9.1-beta", "0.9.9.2-beta", "0.9.9.2-beta"))
+        assertFalse(Updater.shouldNotify("0.9.9.2-beta", "0.9.9.2-beta", ""))
+        assertFalse(Updater.shouldNotify("0.9.9.2-beta", "0.9.9.1-beta", ""))
+        assertTrue(Updater.shouldNotify("0.9.9.1-beta", "0.9.9.3-beta", "0.9.9.2-beta"))
+    }
+
     @Test fun aFinalReleaseBeatsItsBeta() {
         assertTrue(Updater.newer("1.0.0", "1.0.0-beta"))
         assertFalse(Updater.newer("0.9.3-beta", "0.9.3-beta"))

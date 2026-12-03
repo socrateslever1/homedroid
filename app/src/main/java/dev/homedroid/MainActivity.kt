@@ -302,6 +302,7 @@ class MainActivity : MobileActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) Updater.checkAvailabilityAsync(this)
         if (requestCode == 2) {
             if (grantResults.size == 2 && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) armCamera()
             else design.snackbar(getString(R.string.home_camera_permission), getString(R.string.common_settings), long = true) {
@@ -312,6 +313,7 @@ class MainActivity : MobileActivity() {
     }
 
     override fun onResumeUnlocked() {
+        Updater.checkAvailabilityAsync(this)
         // Holding the screen on is opt-in (Settings → Display); otherwise it times out as usual.
         if (cfg.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

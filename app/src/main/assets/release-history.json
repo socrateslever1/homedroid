@@ -6,7 +6,8 @@
       "notes": [
         "Nova tela em Configurações → Sobre → Histórico de versões, disponível sem internet.",
         "Identificação da versão instalada e consulta às novidades e correções anteriores.",
-        "Mantida a assinatura original e a compatibilidade Android 9+."
+        "Mantida a assinatura original e a compatibilidade Android 9+.",
+        "Aviso de nova versão na notificação do Android, uma vez por versão, e atualizador nativo com consulta das novidades."
       ]
     },
     "en": {
@@ -14,7 +15,8 @@
       "notes": [
         "New release history screen under Settings → About, available offline.",
         "Installed version and earlier changes can be consulted in the app.",
-        "Original signing identity and Android 9+ compatibility retained."
+        "Original signing identity and Android 9+ compatibility retained.",
+        "Android availability notification once per version and native updater with release notes."
       ]
     }
   },

@@ -8,6 +8,7 @@ What changed in each Homedroid release, newest first. Each release also has full
 - Histórico de versões nativo, disponível offline em Configurações → Sobre.
 - Identificação da versão instalada e consulta de alterações anteriores.
 - Validação automática das notas de versão incluídas no APK.
+- Notificação automática de nova versão e atualizador nativo, com consulta de novidades e instalação mediante ação do usuário.
 
 [Notas da versão](docs/releases/v0.9.9.2-beta.md).
 
