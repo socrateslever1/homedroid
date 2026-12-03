@@ -27,7 +27,7 @@ import java.net.URL
  * Android 12 and later once Homedroid itself installed the version being replaced.
  */
 object Updater {
-    private const val REPO = "sudiptacmd/homedroid"
+    private const val REPO = "socrateslever1/homedroid"
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 2
     private const val CHECK_EVERY_MS = 6 * 3600_000L
@@ -163,7 +163,7 @@ object Updater {
         @Suppress("DEPRECATION")
         val theirs = (info.signingInfo?.apkContentsSigners ?: info.signatures).orEmpty().map { it.toCharsString() }.toSet()
         val ours = mine.signingInfo?.apkContentsSigners.orEmpty().map { it.toCharsString() }.toSet()
-        if (theirs != ours) throw IOException("That APK is signed with a different key (a debug build?), so it can't update this install")
+        if (theirs.isEmpty() || ours.isEmpty() || theirs != ours) throw IOException("That APK is signed with a different key (a debug build?), so it can't update this install")
 
         val installer = pm.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
