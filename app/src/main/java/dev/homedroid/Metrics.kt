@@ -93,7 +93,7 @@ object Metrics {
         return temps.maxOrNull()?.let { Math.round(it * 10) / 10.0 }
     }
 
-    private fun thermalStatus(ctx: Context) = when (ctx.getSystemService(PowerManager::class.java).currentThermalStatus) {
+    private fun thermalStatus(ctx: Context) = if (android.os.Build.VERSION.SDK_INT < 29) "unknown" else when (ctx.getSystemService(PowerManager::class.java).currentThermalStatus) {
         PowerManager.THERMAL_STATUS_NONE -> "normal"
         PowerManager.THERMAL_STATUS_LIGHT -> "warm"
         PowerManager.THERMAL_STATUS_MODERATE -> "hot"
