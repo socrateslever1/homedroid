@@ -260,8 +260,10 @@ class MobileUi(val activity: Activity) {
         }
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = navColor
-        window.isNavigationBarContrastEnforced = false
-        window.isStatusBarContrastEnforced = false
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
     }
 
     private var topBar: LinearLayout? = null
