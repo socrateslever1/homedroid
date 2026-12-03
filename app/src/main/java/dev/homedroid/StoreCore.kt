@@ -28,7 +28,7 @@ object StoreCore {
     fun check(arch: String?, arches: List<String>, size: String, freeMiB: Long): Check {
         val suggested = (estimatedMiB(size) ?: 0L) + RESERVE_MIB
         val block = when {
-            arch !in setOf("arm64", "arm", "amd64") || (arches.isNotEmpty() && arch !in arches) -> Block.CPU
+            arch == null || arch !in setOf("arm64", "arm", "amd64") || (arches.isNotEmpty() && arch !in arches) -> Block.CPU
             freeMiB < suggested -> Block.SPACE
             else -> null
         }
