@@ -8,7 +8,7 @@ test('new landing page distinguishes published APKs from planned edition',async(
  const release=selectAndroidRelease(JSON.parse(fs.readFileSync('tools/marketing/published-android.json','utf8')));
  const html=renderLanding(brand,release);
  assert.match(html,/Heitor 1\.0 · Em preparação/);
- assert.match(html,/HomeDroid 0\.9\.9\.5/);
+ assert.ok(html.includes('HomeDroid '+release.version));
  for(const a of release.apk) assert.ok(html.includes(a.url));
  assert.doesNotMatch(html,/\/releases\/download\/v1\.0\.0\//);
  assert.match(html,/Sudipta Goswami/);
