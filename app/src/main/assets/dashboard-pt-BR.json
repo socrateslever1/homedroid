@@ -2,8 +2,36 @@
   "schema": 1,
   "patches": [
     [
+      "> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in Homedroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.<",
+      "> (autorize a câmera no celular; uma notificação ficará ativa). Selecione o celular como câmera no HomeDroid Desktop. Pare a IPCam primeiro. A webcam só pode ser ativada no próprio celular.<"
+    ],
+    [
+      ">Settings are saved on the phone separately for each camera. One camera can monitor continuously at a time, even with this page closed. Stop monitoring before taking a manual photo or video. Supported hardware sizes and frame rates may differ from your preset.<",
+      ">Configurações por câmera. Apenas uma câmera monitora continuamente, mesmo com a página fechada. Pare o monitoramento antes de capturar manualmente. Resolução e FPS dependem do aparelho.<"
+    ],
+    [
+      ">Includes videos, photos and microphone recordings. When space fills up, the phone deletes the oldest completed captures automatically. Active recordings are protected. Reducing the limit also removes old captures; download anything you want to keep first.<",
+      ">Inclui vídeos, fotos e áudios. Ao atingir ou reduzir o limite, as capturas concluídas mais antigas são excluídas; gravações ativas são protegidas. Baixe o que deseja guardar.<"
+    ],
+    [
+      ">Latest 100 captures. Saved in the app’s camera folder; download files to keep a copy. Clip duration follows that camera’s saved settings. Continued motion starts a new clip when the maximum length is reached.<",
+      ">Últimas 100 capturas. Baixe os arquivos para guardar cópias. A duração segue as configurações da câmera; movimento contínuo inicia novo clipe ao atingir o limite.<"
+    ],
+    [
+      ">Scheduled tasks: read news, the weather, your phones and unread email, then brief you by voice, in Briefs below, or as a push to your phone. Routines only read; they can't send email or act for you.<",
+      ">Rotinas consultam notícias, clima, dispositivos e e-mails não lidos. Receba resumos por voz, no painel ou por notificação. As rotinas não enviam e-mails nem executam ações.<"
+    ],
+    [
+      "> (Gmail, Outlook, iCloud and Fastmail all offer one in their security settings). Nothing is marked as read, and email only goes to cloud models in routines where you allow it.<",
+      "> (disponível nas configurações de segurança do provedor). As mensagens não são marcadas como lidas. O envio à IA na nuvem exige sua autorização.<"
+    ],
+    [
       ">Use Stop microphone to end remote access; Stop listening only mutes this browser. Audio recordings stop after 30 minutes. Use headphones when listening to avoid feedback.<",
       ">Desative o microfone para encerrar o acesso remoto. Parar de ouvir só silencia o navegador. Gravações duram até 30 min; use fones para evitar microfonia.<"
+    ],
+    [
+      ">Models run on the phone's CPU with llama.cpp. Bigger models answer better but slower, use more memory and make the phone warm. You can also upload a .gguf file to <",
+      ">Modelos locais usam llama.cpp. Modelos maiores podem ser mais lentos, consumir memória e aquecer o aparelho. Envie arquivos .gguf para <"
     ],
     [
       ">Enable IPCam access in the phone app, then you can turn the display off. Android privacy indicators stay active. Video and microphone audio are saved separately.<",
@@ -16,6 +44,10 @@
     [
       ">Let AI assistants such as Claude, Cursor and VS Code look after this phone through the Model Context Protocol, or ask the built-in agent yourself.<",
       ">Conecte assistentes de IA via MCP ou use o agente integrado.<"
+    ],
+    [
+      "> rules for a part (dashboard or web sites), only addresses matching one of them get in. With no Allow rules, everyone who isn’t denied gets in.<",
+      "> para o painel ou sites, somente endereços permitidos terão acesso. Sem regras de permissão, entram todos os endereços não bloqueados.<"
     ],
     [
       ">Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.<",
@@ -58,6 +90,10 @@
       ">Compartilhe a internet por Wi-Fi e proxy, sem root.<"
     ],
     [
+      "> rule matches a visitor’s address, they are blocked. Deny always wins, so the order of the rules doesn’t matter.<",
+      "> corresponder ao endereço, o acesso será bloqueado. O bloqueio tem prioridade, independentemente da ordem.<"
+    ],
+    [
       "text: 'The program is removed. If you keep its data, you can pick up where you left off by installing it again.'",
       "text: 'O app será removido. Mantenha os dados para reutilizá-los em outra instalação.'"
     ],
@@ -74,8 +110,16 @@
       ">Busca por mDNS, SSDP e TCP na rede local. Alguns dispositivos podem não aparecer.<"
     ],
     [
+      "> bot (create one with @BotFather, then message it once; the chat id is your user id, from @userinfobot).<",
+      "> bot (crie com @BotFather e envie uma mensagem; consulte seu ID com @userinfobot).<"
+    ],
+    [
       ">Pair your computers with the phone: run MacroPads keys on them, and use the phone’s camera as a webcam.<",
       ">Pareie computadores para usar MacroPads e a câmera como webcam.<"
+    ],
+    [
+      ">Use a network cable if you can; few computers wake over Wi-Fi. The MAC address is the wired adapter's (<",
+      ">Prefira cabo de rede; poucos computadores despertam por Wi-Fi. Use o MAC da interface cabeada (<"
     ],
     [
       ">Drop files or folders on the list to upload them into the open folder. Folders download as zip files.<",
@@ -94,6 +138,10 @@
       "text: 'Configurações, contas e banco de dados serão excluídos.'"
     ],
     [
+      "if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), {status: res.status});",
+      "if (!res.ok) { const message = data.error || res.statusText; const translated = message === 'Incorrect password' ? 'Senha incorreta.' : message === 'log in first' ? 'Entre primeiro.' : res.status === 429 && Number.isFinite(data.retryAfter) ? `Muitas tentativas. Tente em ${data.retryAfter} s.` : message === 'Failed to fetch' ? 'Falha de conexão.' : message; throw Object.assign(new Error(translated), {status: res.status}); }"
+    ],
+    [
       ">Several phones, one dashboard. Each phone runs its own modules; manage any of them from here.<",
       ">Gerencie os serviços de vários celulares em um só painel.<"
     ],
@@ -104,6 +152,10 @@
     [
       "return `Couldn't check for updates: ${u.error || 'check failed'}. Click to update anyway.`",
       "return `Falha ao verificar. Tente atualizar novamente.`"
+    ],
+    [
+      ">Dynamic DNS only keeps the name current. To be reachable from outside you still have to <",
+      ">O DNS dinâmico apenas atualiza o endereço. Para acesso externo, é preciso <"
     ],
     [
       ">Wake computers at home from anywhere: the phone sends the magic packet on your network.<",
@@ -170,12 +222,20 @@
       ">Alterações exigem sua confirmação.<"
     ],
     [
+      "> (install the ntfy app and subscribe to a hard-to-guess topic) or a <",
+      "> (instale o app e escolha um tópico difícil de adivinhar) ou um <"
+    ],
+    [
       "Couldn't check for updates: ${esc(x.update.error || 'check failed')}",
       "Falha ao verificar atualizações."
     ],
     [
       ">Choose which addresses may open the dashboard and your web sites.<",
       ">Controle quais endereços podem acessar o painel e os sites.<"
+    ],
+    [
+      "> to this phone, or use a Cloudflare Tunnel under Domains instead.<",
+      "> para o celular ou usar Cloudflare Tunnel em Domínios.<"
     ],
     [
       "aria-label=\"Typical use: memory ${esc(r.ram)}, CPU ${esc(r.cpu)}\"",
@@ -186,6 +246,10 @@
       ">Reative a IPCam no celular após cada reinício.<"
     ],
     [
+      "> rules guard the sites and domains Caddy serves (port 8080).<",
+      "> protege os sites e domínios servidos pelo Caddy (porta 8080).<"
+    ],
+    [
       ">See what your current (unsaved) rules do for any address.<",
       ">Teste as regras antes de salvar.<"
     ],
@@ -194,8 +258,16 @@
       "placeholder=\"Ou cole um link .gguf do Hugging Face\""
     ],
     [
+      ">OpenAI-compatible (OpenRouter, Groq, Ollama, LM Studio…)<",
+      ">Compatível com OpenAI (OpenRouter, Groq, Ollama, LM Studio…)<"
+    ],
+    [
       "title=\"Download your layout, theme and widgets as a file\"",
       "title=\"Baixar preferências de aparência\""
+    ],
+    [
+      ">Windows: in Device Manager, open the network adapter's <",
+      ">Windows: no Gerenciador de Dispositivos, abra as abas <"
     ],
     [
       ">Cameras, microphone and announcements from your phone.<",
@@ -206,8 +278,16 @@
       ">Conexões, inicialização e acesso ao painel.<"
     ],
     [
+      "> in the phone shell for Linux, or pick Alpine above.<",
+      "> no terminal para acessar Linux, ou selecione Alpine acima.<"
+    ],
+    [
       "hint: 'Accounts, configuration, history and indexes.'",
       "hint: 'Contas, histórico e índices.'"
+    ],
+    [
+      ">This phone itself (and a tunnel running on it) is <",
+      ">Este celular (e seu túnel local) tem acesso <"
     ],
     [
       "placeholder=\"Enter a message to speak on the phone\"",
@@ -224,6 +304,14 @@
     [
       ">↑ ↓ to navigate · Enter to open · Esc to close<",
       ">↑ ↓ navegar · Enter abrir · Esc fechar<"
+    ],
+    [
+      "> and the dashboard password as a Bearer token.<",
+      "> e use a senha do painel como token Bearer.<"
+    ],
+    [
+      ">, so you can’t lock yourself out of the phone.<",
+      ">, evitando o bloqueio do próprio aparelho.<"
     ],
     [
       ">Push to your own phone, also away from home: <",
@@ -250,6 +338,10 @@
       "`${job.title}: falhou` : `${job.title}: concluído`"
     ],
     [
+      ">) in the computer's BIOS or UEFI settings.<",
+      ">) na BIOS ou UEFI do computador.<"
+    ],
+    [
       "parts.push('Version ' + u.installedVersion)",
       "parts.push('Versão ' + u.installedVersion)"
     ],
@@ -268,6 +360,10 @@
     [
       "title=\"Colour mode: system, light or dark\"",
       "title=\"Tema: sistema, claro ou escuro\""
+    ],
+    [
+      ">Pair a computer, then on the phone open <",
+      ">Pareie um computador. No celular, abra <"
     ],
     [
       ">Remove it from the old phone afterwards<",
@@ -318,6 +414,10 @@
       ">Pasta vazia.<"
     ],
     [
+      "> rules guard this page (port 8800). <",
+      "> protege esta página (porta 8800). <"
+    ],
+    [
       ">No widgets. Add one to get started.<",
       ">Nenhum widget. Adicione um.<"
     ],
@@ -334,6 +434,10 @@
       "aria-label=\"Personalizar painel\""
     ],
     [
+      ">From scripts and phone shortcuts: <",
+      ">Para scripts e atalhos: <"
+    ],
+    [
       ">Total space for all captures (MB)<",
       ">Espaço total (MB)<"
     ],
@@ -346,6 +450,10 @@
       "placeholder=\"Pergunte sobre o celular…\""
     ],
     [
+      ">Email is read over IMAP with an <",
+      ">O e-mail é lido por IMAP usando uma <"
+    ],
+    [
       "aria-label=\"Scroll the menu down\"",
       "aria-label=\"Rolar menu para baixo\""
     ],
@@ -356,6 +464,10 @@
     [
       "${open ? 'Hide log' : 'Show log'}",
       "${open ? 'Ocultar registro' : 'Mostrar registro'}"
+    ],
+    [
+      ">forward the port on your router<",
+      ">redirecionar a porta no roteador<"
     ],
     [
       "label: 'Customize the dashboard'",
@@ -440,6 +552,10 @@
     [
       "${icon('port')}Port ${x.port}",
       "${icon('port')}Porta ${x.port}"
+    ],
+    [
+      "> helps a shut-down PC wake.<",
+      "> ajuda a ligar o computador desligado.<"
     ],
     [
       ">Load-balance across phones<",
@@ -602,6 +718,14 @@
       "title: 'Nova coleção'"
     ],
     [
+      "> (or create one with <",
+      "> (ou crie uma com <"
+    ],
+    [
+      ">). Then connect with <",
+      ">). Conecte-se com <"
+    ],
+    [
       ">Network &amp; Access<",
       ">Rede e acesso<"
     ],
@@ -644,6 +768,10 @@
     [
       "confirm: 'Add account'",
       "confirm: 'Adicionar conta'"
+    ],
+    [
+      "> in Energy settings.<",
+      "> nas configurações de energia.<"
     ],
     [
       ">Apps &amp; Services<",
@@ -894,6 +1022,10 @@
       "confirm: 'Nova chave'"
     ],
     [
+      "> tabs and allow <",
+      "> do adaptador de rede e permita <"
+    ],
+    [
       ">Skip to content<",
       ">Ir para o conteúdo<"
     ],
@@ -1102,6 +1234,10 @@
       "label: 'Em execução'"
     ],
     [
+      ">. Turning off <",
+      ">. Desativar <"
+    ],
+    [
       ">Email address<",
       ">Endereço de e-mail<"
     ],
@@ -1198,6 +1334,14 @@
       "confirm: 'Concluído'"
     ],
     [
+      ">always let in<",
+      ">sempre permitido<"
+    ],
+    [
+      ">If there are <",
+      ">Se houver regras de <"
+    ],
+    [
       ">Request logs<",
       ">Registros de acesso<"
     ],
@@ -1284,6 +1428,18 @@
     [
       "title=\"Delete\"",
       "title=\"Excluir\""
+    ],
+    [
+      "> (sometimes <",
+      "> (também chamado <"
+    ],
+    [
+      ">app password<",
+      ">senha de aplicativo<"
+    ],
+    [
+      "> and choose <",
+      "> e escolha <"
     ],
     [
       ">Deployments<",
@@ -1506,6 +1662,10 @@
       "label: 'Desativado'"
     ],
     [
+      "> in Files.<",
+      "> em Arquivos.<"
+    ],
+    [
       ">Databases<",
       ">Bancos de dados<"
     ],
@@ -1700,6 +1860,10 @@
     [
       "title=\"AI\"",
       "title=\"IA\""
+    ],
+    [
+      ">Advanced<",
+      ">Avançado<"
     ],
     [
       ">Modules<",
@@ -2028,6 +2192,10 @@
     [
       ">Error<",
       ">Erro<"
+    ],
+    [
+      ">If a <",
+      ">Se uma regra de <"
     ],
     [
       ">Mail<",

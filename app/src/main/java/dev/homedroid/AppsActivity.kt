@@ -221,7 +221,7 @@ class AppsActivity : MobileActivity() {
             val upd = if (installed) AppUpdates.statusFor(this, apps, alpine, app) else null
             if (installed && upd?.eligible == true) eligible += app
             when {
-                mine -> c.pill.set(Jobs.title.orEmpty().substringBefore(' '), Tone.Primary)
+                mine -> c.pill.set(tr("Em andamento", Jobs.title.orEmpty().substringBefore(' ')), Tone.Primary)
                 blocked != null -> c.pill.set(tr("Indisponível", "Unavailable"), Tone.Warning)
                 !installed -> c.pill.set(tr("Disponível", "Available"), Tone.Neutral)
                 off -> c.pill.set(tr("Desativado", "Off"), Tone.Neutral)
@@ -282,7 +282,7 @@ class AppsActivity : MobileActivity() {
             updateAllBanner.set(
                 Tone.Primary,
                 Icon.Download,
-                "${eligible.size} app update${if (eligible.size == 1) "" else "s"} available",
+                tr("${eligible.size} atualização(ões) disponível(is)", "${eligible.size} app update${if (eligible.size == 1) "" else "s"} available"),
                 eligible.joinToString { it.name },
             )
             updateAllBanner.view.setVisibleIfChanged(true)
@@ -296,12 +296,12 @@ class AppsActivity : MobileActivity() {
         val last = Jobs.log.tail(1).firstOrNull()?.takeUnless { it.startsWith("──") }
         when {
             busy && title != null -> {
-                job.set(Tone.Primary, Icon.Download, "$title…", last ?: "Starting…")
+                job.set(Tone.Primary, Icon.Download, tr("Operação em andamento", "$title…"), if (pt) "Consulte o registro para detalhes." else last ?: "Starting…")
                 jobProgress.setVisibleIfChanged(true)
                 job.view.setVisibleIfChanged(true)
             }
             !busy && error != null && error != errorSeen && title != null -> {
-                job.set(Tone.Error, Icon.Alert, "$title didn't finish", error)
+                job.set(Tone.Error, Icon.Alert, tr("Falha na operação", "$title didn't finish"), if (pt) "Consulte o registro para detalhes." else error)
                 jobProgress.setVisibleIfChanged(false)
                 job.view.setVisibleIfChanged(true)
             }
@@ -378,12 +378,12 @@ class AppsActivity : MobileActivity() {
         val eligible = AppUpdates.eligibleApps(this, apps, alpine)
         if (eligible.isEmpty()) return
         design.confirm(
-            "Update ${eligible.size} app${if (eligible.size == 1) "" else "s"}?",
-            "Updates one by one: ${eligible.joinToString { it.name }}. Settings and data are kept; apps restart when done.",
-            "Update all",
+            tr("Atualizar ${eligible.size} app(s)?", "Update ${eligible.size} app${if (eligible.size == 1) "" else "s"}?"),
+            tr("Atualização sequencial; os dados serão mantidos. Os apps reiniciam ao concluir.", "Updates one by one. Settings and data are kept; apps restart when done."),
+            tr("Atualizar todos", "Update all"),
         ) {
             ServerService.updateAll(this, eligible.map { it.id })
-            design.snackbar("Updating ${eligible.size} app${if (eligible.size == 1) "" else "s"}…")
+            design.snackbar(tr("Atualizando ${eligible.size} app(s)…", "Updating ${eligible.size} app${if (eligible.size == 1) "" else "s"}…"))
             refresh()
         }
     }
@@ -412,7 +412,7 @@ class AppsActivity : MobileActivity() {
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             }.view)
         }
-        val run = design.switchRow(Icon.Power, "Run this app", "When it's off, it stays installed but doesn't start", !cfg.isDisabled(app.id)) { on ->
+        val run = design.switchRow(Icon.Power, tr("Ativar app", "Run this app"), tr("Desativar não desinstala.", "Disabling does not uninstall."), !cfg.isDisabled(app.id)) { on ->
             setDisabled(app, !on)
         }
         g.item(run.view)
@@ -477,10 +477,10 @@ class AppsActivity : MobileActivity() {
     private fun chooseStorage(app: AppDef) {
         val volumes = Storage.volumes(this)
         val current = cfg.storageDir(app)
-        val options = listOf<Pair<String, String?>>("Inside the app" to "Default · no permission needed") +
-            volumes.map { it.label to "${formatSize(it.free)} free" + if (it.appDirOnly) " · deleted if Homedroid is uninstalled" else "" }
+        val options = listOf<Pair<String, String?>>(tr("No aplicativo", "Inside the app") to tr("Padrão · sem permissão adicional", "Default · no permission needed")) +
+            volumes.map { it.label to tr("${formatSize(it.free)} livres", "${formatSize(it.free)} free") + if (it.appDirOnly) tr(" · excluído ao desinstalar", " · deleted if Homedroid is uninstalled") else "" }
         val selected = if (current == null) 0 else volumes.indexOfFirst { Storage.folderOn(it, app).path == current }.let { if (it < 0) -1 else it + 1 }
-        design.choose("${app.storageLabel} location", options, selected, "Where ${app.name} keeps its ${app.storageLabel?.lowercase()}. Existing files are not moved.") { i ->
+        design.choose(tr("Local de armazenamento", "${app.storageLabel} location"), options, selected, tr("Os arquivos existentes não serão movidos.", "Existing files are not moved.")) { i ->
             if (i == 0) { setStorage(app, null); return@choose }
             val volume = volumes[i - 1]
             val dir = Storage.folderOn(volume, app)
@@ -488,7 +488,7 @@ class AppsActivity : MobileActivity() {
                 setStorage(app, dir)
             } else {
                 pending = app to dir
-                design.snackbar("Allow file access so ${app.name} can use $dir", long = true)
+                design.snackbar(tr("Permita acesso aos arquivos para usar $dir.", "Allow file access so ${app.name} can use $dir"), long = true)
                 Storage.requestAccess(this)
             }
         }
@@ -503,7 +503,7 @@ class AppsActivity : MobileActivity() {
 
     private fun setStorage(app: AppDef, dir: File?) {
         if (dir != null && !dir.isDirectory && !dir.mkdirs()) {
-            design.snackbar("Couldn't create $dir", long = true)
+            design.snackbar(tr("Não foi possível criar $dir.", "Could not create $dir"), long = true)
             return
         }
         cfg.setStorageDir(app, dir?.path)
@@ -513,28 +513,28 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmRemove(app: AppDef) {
-        val checks = listOf("Also delete its settings and database") + listOfNotNull(libraryOption(app))
-        design.confirm("Remove ${app.name}?", "Keep its settings to pick up where you left off if you install it again.", "Remove",
+        val checks = listOf(tr("Excluir também configurações e banco de dados", "Also delete its settings and database")) + listOfNotNull(libraryOption(app))
+        design.confirm(tr("Remover ${app.name}?", "Remove ${app.name}?"), tr("Mantenha os dados para reinstalar depois.", "Keep its settings to pick up where you left off if you install it again."), tr("Remover", "Remove"),
             destructive = true, checks = checks) { checked ->
             val library = checked.getOrElse(1) { false }
             val go = {
                 ServerService.uninstall(this, app, deleteData = checked[0] || library, deleteLibrary = library)
-                design.snackbar("Removing ${app.name}…")
+                design.snackbar(tr("Removendo ${app.name}…", "Removing ${app.name}…"))
             }
-            if (library) confirmLibraryDelete(app, "Remove and delete", go) else go()
+            if (library) confirmLibraryDelete(app, tr("Remover e excluir", "Remove and delete"), go) else go()
         }
     }
 
     /** Resets an app to a fresh install, like Android's "Clear storage". */
     private fun confirmClear(app: AppDef) {
-        design.confirm("Clear ${app.name}'s data?", CLEAR_TEXT, "Clear data", destructive = true,
+        design.confirm(tr("Limpar dados de ${app.name}?", "Clear ${app.name}'s data?"), tr("Configurações, contas e banco de dados serão excluídos.", CLEAR_TEXT), tr("Limpar dados", "Clear data"), destructive = true,
             checks = listOfNotNull(libraryOption(app))) { checked ->
             val library = checked.getOrElse(0) { false }
             val go = {
                 ServerService.clearData(this, app, library)
-                design.snackbar("Clearing ${app.name}'s data…")
+                design.snackbar(tr("Limpando dados de ${app.name}…", "Clearing ${app.name}'s data…"))
             }
-            if (library) confirmLibraryDelete(app, "Clear and delete", go) else go()
+            if (library) confirmLibraryDelete(app, tr("Limpar e excluir", "Clear and delete"), go) else go()
         }
     }
 
@@ -544,12 +544,12 @@ class AppsActivity : MobileActivity() {
      */
     private fun confirmLibraryDelete(app: AppDef, confirmLabel: String, go: () -> Unit) {
         val label = app.storageLabel ?: "Library"
-        val s = design.sheet("Delete the ${label.lowercase()}?")
+        val s = design.sheet(tr("Excluir biblioteca?", "Delete the ${label.lowercase()}?"))
         s.body.addView(design.text(LibraryDeleteCore.warning(label, cfg.storageDir(app), apps.sharing(app).map { it.name }),
             TypeStyle.BodyLarge, p.onSurfaceVariant), design.lp(top = Space.XS))
-        val field = design.field(s.body, "Type \"${LibraryDeleteCore.PHRASE}\" to confirm", "", hint = LibraryDeleteCore.PHRASE)
+        val field = design.field(s.body, tr("Digite \"${LibraryDeleteCore.PHRASE}\" para confirmar", "Type \"${LibraryDeleteCore.PHRASE}\" to confirm"), "", hint = LibraryDeleteCore.PHRASE)
         s.actions(confirmLabel, ButtonKind.Danger) {
-            if (!LibraryDeleteCore.confirmed(field.value)) { field.error("Type \"${LibraryDeleteCore.PHRASE}\", or cancel to keep the files"); false }
+            if (!LibraryDeleteCore.confirmed(field.value)) { field.error(tr("Digite \"${LibraryDeleteCore.PHRASE}\" ou cancele.", "Type \"${LibraryDeleteCore.PHRASE}\", or cancel to keep the files")); false }
             else { go(); true }
         }
         s.show()
@@ -559,7 +559,7 @@ class AppsActivity : MobileActivity() {
     private fun libraryOption(app: AppDef): String? {
         val label = app.storageLabel?.lowercase() ?: return null
         val sharing = apps.sharing(app).joinToString { it.name }
-        return "Also delete everything in the $label" + if (sharing.isEmpty()) "" else " (also used by $sharing)"
+        return tr("Excluir todos os arquivos da biblioteca", "Also delete everything in the $label") + if (sharing.isEmpty()) "" else tr(" (também usada por $sharing)", " (also used by $sharing)")
     }
 
     private fun Supervisor.State.severity() = when (this) {
