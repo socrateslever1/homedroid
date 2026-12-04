@@ -42,7 +42,7 @@ jobs:
           relation=$(gh api "repos/socrateslever1/CapitalFlow/compare/$commit...main" --jq .status)
           [[ "$relation" == identical || "$relation" == ahead ]]
           ok=$(gh api "repos/socrateslever1/CapitalFlow/actions/workflows/quality-gates.yml/runs?head_sha=$commit&branch=main&status=success&per_page=10" --jq '[.workflow_runs[] | select(.conclusion=="success" and .event=="push")] | length')
-          if [ "$ok" -eq 0 ]; then echo "Production commit does not yet have green quality gates"; exit 0; fi
+          if [ "$ok" -eq 0 ]; then echo "::error::Production commit does not yet have green quality gates; signed channel not advanced"; exit 1; fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "build=$build" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4

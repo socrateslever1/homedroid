@@ -1,4 +1,4 @@
-name: Publish approved 1.0.0
+name: Publish approved 1.0.1
 on:
   workflow_run:
     workflows: ["Build"]
@@ -8,7 +8,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: release-1.0.0
+  group: release-1.0.1
   cancel-in-progress: false
 jobs:
   publish:
@@ -18,7 +18,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       APPROVED_SHA: ${{ github.event.workflow_run.head_sha }}
-      TAG: v1.0.0
+      TAG: v1.0.1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,8 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$APPROVED_SHA" || exit 0
-          grep -q 'versionName = "1.0.0"' app/build.gradle.kts || exit 0
-          grep -q 'versionCode = 10000' app/build.gradle.kts || exit 0
+          grep -q 'versionName = "1.0.1"' app/build.gradle.kts || exit 0
+          grep -q 'versionCode = 10010' app/build.gradle.kts || exit 0
           if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
           # git ls-remote returns an empty string for an absent ref, rather than an HTTP error body.
           remote="$(git ls-remote --refs "https://github.com/$GH_REPO.git" "refs/tags/$TAG")"

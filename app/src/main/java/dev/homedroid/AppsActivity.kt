@@ -147,9 +147,9 @@ class AppsActivity : MobileActivity() {
         box.addView(design.text(description.substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }, TypeStyle.BodyMedium, p.onSurfaceVariant),
             design.lp(top = Space.SM))
         ModuleResources.of(this, app.id)?.let { resources ->
-            box.addView(design.text(resources.summary, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
+            box.addView(design.text(resources.localizedSummary(pt), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-                tooltipText = resources.summary
+                tooltipText = resources.localizedSummary(pt)
             }, design.lp(top = Space.XS))
         }
         val notice = design.text("", TypeStyle.BodySmall).apply {
@@ -238,10 +238,10 @@ class AppsActivity : MobileActivity() {
             // A crash loop is useless without its reason; some apps print something worth showing (a first password).
             val problem = if (installed && !off && d?.state == Supervisor.State.BACKOFF) lastError(d) else ""
             val updateWarn = if (installed && upd?.status == AppUpdatesCore.STATUS_ERROR) {
-                "Couldn't check for updates: ${upd.error ?: "check failed"}"
+                updateWarning(app, upd.error)
             } else ""
             val note = if (installed && d != null) notice(app, d) else ""
-            val setup = if (installed && pt) StoreCore.entry(app.id)?.setup.orEmpty() else ""
+            val setup = if (installed && pt && app.id != CapitalFlowUpdates.ID) StoreCore.entry(app.id)?.setup.orEmpty() else ""
             val initialLogin = if (installed) StoreHealth.initialLogin(app, alpine, pt).orEmpty() else ""
             val message = listOf(blocked.orEmpty(), problem, updateWarn, note, setup, initialLogin).filter { it.isNotEmpty() }.joinToString("\n")
             c.notice.setVisibleIfChanged(message.isNotEmpty())
@@ -316,6 +316,14 @@ class AppsActivity : MobileActivity() {
         refresh()
     }
 
+    private fun updateWarning(app: AppDef, error: String?): String = when {
+        app.id == CapitalFlowUpdates.ID && error == "capitalflow_channel_unavailable" ->
+            tr("Canal de atualização indisponível. A versão instalada foi mantida.", "Update channel unavailable. Installed version kept.")
+        app.id == CapitalFlowUpdates.ID && error == "capitalflow_production_unavailable" ->
+            tr("Não foi possível consultar a versão oficial.", "Could not check the official version.")
+        else -> tr("Não foi possível verificar atualizações.", "Could not check for updates.")
+    }
+
     private fun applyUpdateButton(c: Card, app: AppDef, upd: AppUpdatesCore.UpdateInfo?, busy: Boolean) {
         val status = upd?.status ?: AppUpdatesCore.STATUS_UNKNOWN
         if (c.updateVisualKey != status) {
@@ -337,7 +345,7 @@ class AppsActivity : MobileActivity() {
                     c.update.paint(ButtonKind.Outlined)
                 }
                 AppUpdatesCore.STATUS_ERROR -> {
-                    c.update.setTextIfChanged(tr("Atualizar", "Update"))
+                    c.update.setTextIfChanged(if (app.id == CapitalFlowUpdates.ID) tr("Verificar", "Check") else tr("Atualizar", "Update"))
                     c.update.icon = Icon.Warning
                     c.update.paint(p.warningContainer, p.onWarningContainer)
                 }
@@ -355,7 +363,7 @@ class AppsActivity : MobileActivity() {
                 .joinToString(" → ").ifEmpty { tr("Atualização disponível", "Update available") }
             AppUpdatesCore.STATUS_CURRENT -> upd?.installedVersion?.let { tr("Atualizado ($it)", "Up to date ($it)") } ?: tr("Atualizado", "Up to date")
             AppUpdatesCore.STATUS_CHECKING -> tr("Verificando atualizações", "Checking for updates")
-            AppUpdatesCore.STATUS_ERROR -> "Couldn't check for updates: ${upd?.error ?: "check failed"}. Tap to update anyway."
+            AppUpdatesCore.STATUS_ERROR -> updateWarning(app, upd?.error)
             else -> tr("Atualizar ${app.name}", "Update ${app.name}")
         }
         if (c.update.tooltipText != tip) c.update.tooltipText = tip
@@ -389,6 +397,12 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmUpdate(app: AppDef) {
+        if (app.id == CapitalFlowUpdates.ID && CapitalFlowUpdates.status(alpine).status != AppUpdatesCore.STATUS_OUTDATED) {
+            val started = ServerService.checkCapitalFlow()
+            design.snackbar(if (started) tr("Verificando atualizações…", "Checking for updates…") else tr("Inicie o servidor para verificar.", "Start the server to check."))
+            refresh()
+            return
+        }
         val message = if (app.id == CapitalFlowUpdates.ID) tr("Baixa a versão estável assinada. Os dados são mantidos; recarregue abas abertas depois da atualização.", "Downloads the signed stable version. Data is kept; reload open tabs after updating.") else tr("Instala a nova versão e preserva os dados.", "Installs the newest version and keeps your data.")
         design.confirm(tr("Atualizar ${app.name}?", "Update ${app.name}?"), message,
             tr("Atualizar", "Update")) {
@@ -401,11 +415,14 @@ class AppsActivity : MobileActivity() {
     private fun manageSheet(app: AppDef) {
         val s = design.sheet(app.name, tr("Porta ${app.port} · ${app.size}", "Port ${app.port} · ${app.size}"))
         ModuleResources.of(this, app.id)?.let { resources ->
-            s.body.addView(design.text(resources.summary, TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(bottom = Space.XS))
+            s.body.addView(design.text(resources.localizedSummary(pt), TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(bottom = Space.XS))
             if (resources.note.isNotBlank()) s.body.addView(design.text(resources.note, TypeStyle.BodySmall, p.onSurfaceVariant),
                 design.lp(bottom = Space.MD))
         }
         val busy = Jobs.running
+        if (app.id == CapitalFlowUpdates.ID && pt) {
+            s.body.addView(design.text(StoreCore.entry(app.id)?.setup.orEmpty(), TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(bottom = Space.MD))
+        }
         val g = design.group(s.body)
         StoreCore.sources[app.id]?.let { url ->
             g.item(design.listRow(Icon.OpenExternal, tr("Projeto original gratuito", "Free upstream project"), url) {

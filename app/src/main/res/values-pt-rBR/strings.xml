@@ -398,6 +398,5 @@
     <string name="health_restarting">Reiniciando</string>
     <string name="health_restarts">%1$d reinícios</string>
     <string name="health_log_privacy">Os registros podem conter informações sensíveis. Consulte apenas em um dispositivo confiável.</string>
-    <string name="brand_tribute">Em homenagem a Heitor.</string>
-    <string name="brand_edition">Heitor 1.0</string>
+    <string name="brand_edition">Versão Heitor 1.0</string>
 </resources>

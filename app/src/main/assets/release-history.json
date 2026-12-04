@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.0.1",
+    "pt": {
+      "title": "ServerDroid — Heitor 1.0",
+      "notes": [
+        "Consulta de atualizações do CapitalFlow com diagnóstico de canal indisponível.",
+        "Mensagens da loja e indicadores de recursos em português.",
+        "Identificação simplificada da edição."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 1.0",
+      "notes": [
+        "CapitalFlow update checks report an unavailable channel.",
+        "Localized store status and resource labels.",
+        "Simplified edition name."
+      ]
+    }
+  },
+  {
     "version": "1.0.0",
     "pt": {
       "title": "ServerDroid — Heitor 1.0",

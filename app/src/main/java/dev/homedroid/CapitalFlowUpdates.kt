@@ -27,7 +27,9 @@ object CapitalFlowUpdates {
 
     fun reset() { last = null }
 
-    private fun fetch(url: String, hosts: Set<String>, max: Int): ByteArray {
+    private class EndpointFailure(val status: Int, val endpoint: String) : IOException("Update HTTP $status ($endpoint)")
+
+    private fun fetch(url: String, hosts: Set<String>, max: Int, endpoint: String): ByteArray {
         var next = URL(url)
         repeat(6) {
             require(next.protocol == "https" && next.host in hosts && next.userInfo == null &&
@@ -44,7 +46,7 @@ object CapitalFlowUpdates {
                 if (code in 300..399) {
                     next = URL(next, conn.getHeaderField("Location") ?: throw IOException("Missing redirect"))
                 } else {
-                    if (code != 200) throw IOException("Update HTTP $code")
+                    if (code != 200) throw EndpointFailure(code, endpoint)
                     require(conn.contentLengthLong <= max)
                     return conn.inputStream.use { input ->
                         val out = ByteArrayOutputStream()
@@ -64,7 +66,7 @@ object CapitalFlowUpdates {
     }
 
     private fun production(): String = CapitalFlowUpdateCore.productionBuild(
-        fetch(PRODUCTION, setOf("capflow.pages.dev"), 4096).toString(Charsets.UTF_8)
+        fetch(PRODUCTION, setOf("capflow.pages.dev"), 4096, "production").toString(Charsets.UTF_8)
     )
 
     private fun signer(ctx: Context): java.security.PublicKey {
@@ -81,12 +83,13 @@ object CapitalFlowUpdates {
         var ownsJob = false
         return try {
             val build = production()
-            val manifest = CapitalFlowUpdateCore.verify(fetch(CHANNEL + "manifest.json", releaseHosts, 32768), signer(ctx), build)
             val current = File(base(alpine), "current/production-build")
-            if (current.isFile && current.readText().trim() == manifest.build) {
-                last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, manifest.commit.take(12), manifest.commit.take(12), checkedAt = now)
+            // An already verified local installation can be current even before a new channel manifest exists.
+            if (current.isFile && current.readText().trim() == build) {
+                last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, installed, installed, checkedAt = now)
                 return null
             }
+            val manifest = CapitalFlowUpdateCore.verify(fetch(CHANNEL + "manifest.json", releaseHosts, 32768, "channel"), signer(ctx), build)
             last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED, installed, manifest.commit.take(12), checkedAt = now)
             if (!apply) return null
             require(!Config(ctx).isDisabled(ID)) { "Start CapitalFlow before updating" }
@@ -111,7 +114,11 @@ object CapitalFlowUpdates {
             if (ownsJob) Jobs.finish(null)
             null
         } catch (e: Exception) {
-            val message = e.message ?: "CapitalFlow update failed"
+            val message = when {
+                e is EndpointFailure && e.status == 404 && e.endpoint == "channel" -> "capitalflow_channel_unavailable"
+                e is EndpointFailure && e.status == 404 && e.endpoint == "production" -> "capitalflow_production_unavailable"
+                else -> e.message ?: "CapitalFlow update failed"
+            }
             last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_ERROR, installed, error = message, checkedAt = now)
             if (ownsJob) Jobs.finish(message)
             message

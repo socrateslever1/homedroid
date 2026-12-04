@@ -13,7 +13,7 @@ test('public edition and technical version agree',()=>{
   for(const dir of ['values','values-pt-rBR']){
     const x=read('app/src/main/res/'+dir+'/strings.xml');
     assert.ok(x.includes('<string name="app_name">ServerDroid</string>'));
-    assert.ok(x.includes('<string name="brand_edition">'+b.edition+' '+b.editionVersion+'</string>'));
+    assert.ok(x.includes('<string name="brand_edition">'+(dir==='values'?'Version ':'Versão ')+b.edition+' '+b.editionVersion+'</string>'));
   }
   assert.equal(JSON.parse(read('app/src/main/assets/release-history.json'))[0].version,b.technicalVersion);
   assert.ok(fs.existsSync('docs/releases/v'+b.technicalVersion+'.md'));

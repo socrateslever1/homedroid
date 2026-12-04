@@ -8,6 +8,15 @@ data class ModuleResources(val ram: String, val cpu: String, val note: String) {
     /** "Memory 150–200 MB · CPU low": one line for cards. */
     val summary get() = "Memory $ram · CPU $cpu"
 
+    fun localizedSummary(portuguese: Boolean): String {
+        if (!portuguese) return summary
+        val memory = ram.replace("about ", "cerca de ").replace("under ", "menos de ")
+            .replace("model size", "tamanho do modelo").replace(" idle", " em repouso")
+            .replace("while checking", "durante verificação")
+        val load = when (cpu) { "low" -> "baixa"; "medium" -> "média"; "high" -> "alta"; else -> cpu }
+        return "Memória $memory · CPU $load"
+    }
+
     fun json(): JSONObject = JSONObject().put("ram", ram).put("cpu", cpu).put("note", note)
 
     companion object {
