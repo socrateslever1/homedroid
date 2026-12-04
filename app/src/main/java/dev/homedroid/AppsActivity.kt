@@ -70,22 +70,22 @@ class AppsActivity : MobileActivity() {
 
         val page = design.page(AppsActivity::class.java, "HomeDroid Store", " ")
         subtitle = page.findViewWithTag("subtitle")
-        design.topAction(Icon.Refresh, "Check for updates") { checkUpdates() }
-        design.topAction(Icon.Logs, "Installation activity") { activitySheet() }
+        design.topAction(Icon.Refresh, tr("Verificar atualizações", "Check for updates")) { checkUpdates() }
+        design.topAction(Icon.Logs, tr("Histórico de operações", "Installation activity")) { activitySheet() }
 
-        job = design.banner(Tone.Primary, Icon.Download, "", "", "View activity") { errorSeen = Jobs.error; activitySheet() }
+        job = design.banner(Tone.Primary, Icon.Download, "", "", tr("Ver atividade", "View activity")) { errorSeen = Jobs.error; activitySheet() }
         job.body.apply { typeface = Typeface.MONOSPACE; textSize = 12f; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         jobProgress = LinearProgress(this, p.alpha(p.onPrimaryContainer, 0.2f), p.onPrimaryContainer)
         job.view.addView(jobProgress, 1, design.lp(top = Space.MD, bottom = Space.XS))
         job.view.visibility = View.GONE
         page.addView(job.view)
 
-        updateAllBanner = design.banner(Tone.Primary, Icon.Download, "", "", "Update all") { confirmUpdateAll() }
+        updateAllBanner = design.banner(Tone.Primary, Icon.Download, "", "", tr("Atualizar todos", "Update all")) { confirmUpdateAll() }
         updateAllBanner.view.visibility = View.GONE
         page.addView(updateAllBanner.view)
 
         val modules = design.group(page)
-        modules.item(design.listRow(Icon.Tune, "Modules & connections", "SSH, web hosting, tunnels, camera and AI") {
+        modules.item(design.listRow(Icon.Tune, tr("Módulos e conexões", "Modules & connections"), tr("SSH, hospedagem, túneis, câmera e IA", "SSH, web hosting, tunnels, camera and AI")) {
             DashboardActivity.open(this, "modules")
         }.view)
 
@@ -98,7 +98,7 @@ class AppsActivity : MobileActivity() {
         })
         val seg = design.segmented(if (pt) listOf("Todos", "Instalados", "Disponíveis") else listOf("All", "Installed", "Available"), 0) { filter = it; refresh() }
         page.addView(seg.view, design.lp(bottom = Space.MD))
-        emptyInstalled = design.state(Icon.Apps, "No apps installed yet", "Pick one from the library to get started. Installs run in the background.",
+        emptyInstalled = design.state(Icon.Apps, tr("Nenhum app instalado", "No apps installed yet"), tr("Escolha um serviço na loja.", "Choose a service in the store."),
             "Show all apps") { seg.select(0, notify = true) }
         page.addView(emptyInstalled)
         apps.catalog.forEachIndexed { i, app -> page.addView(card(app, i)) }
@@ -136,7 +136,7 @@ class AppsActivity : MobileActivity() {
         }, design.lp(design.dp(40), design.dp(40), end = Space.SM))
         val words = design.column()
         words.addView(design.text(app.name, TypeStyle.TitleMedium).apply { isAccessibilityHeading = true })
-        words.addView(design.text("Port ${app.port} · ${app.size}", TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
+        words.addView(design.text(tr("Porta ${app.port} · ${app.size}", "Port ${app.port} · ${app.size}"), TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
         head.addView(words, design.lp(0, -2, 1f))
         val pill = design.pill()
         head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
@@ -166,7 +166,7 @@ class AppsActivity : MobileActivity() {
             val r = design.row().apply { minimumHeight = design.dp(48) }
             r.addView(design.icon(Icon.Folder, p.onSurfaceVariant, 18), design.lp(design.dp(18), design.dp(18), end = Space.SM))
             storage = design.text("", TypeStyle.BodySmall, p.onSurfaceVariant).also { r.addView(it, design.lp(0, -2, 1f)) }
-            r.addView(design.button("Change", ButtonKind.Text) { chooseStorage(app) }.apply { contentDescription = "Change where ${app.name} keeps its ${app.storageLabel?.lowercase()}" })
+            r.addView(design.button(tr("Alterar", "Change"), ButtonKind.Text) { chooseStorage(app) }.apply { contentDescription = tr("Alterar armazenamento de ${app.name}", "Change storage for ${app.name}") })
             storageRow = r
             box.addView(r, design.lp(top = Space.XS))
         }
@@ -183,7 +183,7 @@ class AppsActivity : MobileActivity() {
                 return@button
             }
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:${app.port}"))) }
-                .onFailure { design.snackbar("Install a browser to open ${app.name}") }
+                .onFailure { design.snackbar(tr("Instale um navegador para abrir ${app.name}", "Install a browser to open ${app.name}")) }
         }
         val turnOn = design.button(tr("Ativar", "Turn on"), ButtonKind.Filled, compact = true) { setDisabled(app, false) }
         val update = design.button(tr("Atualizar", "Update"), ButtonKind.Tonal, compact = true) { confirmUpdate(app) }
@@ -312,7 +312,7 @@ class AppsActivity : MobileActivity() {
     private fun setDisabled(app: AppDef, off: Boolean) {
         cfg.setDisabled(app.id, off)
         if (ServerService.running) ServerService.restart(this)
-        design.snackbar(if (off) "${app.name} is off. It stays installed." else "Turning ${app.name} on…")
+        design.snackbar(if (off) tr("${app.name} desativado.", "${app.name} is off.") else tr("Ativando ${app.name}…", "Turning ${app.name} on…"))
         refresh()
     }
 
@@ -322,27 +322,27 @@ class AppsActivity : MobileActivity() {
             c.updateVisualKey = status
             when (status) {
                 AppUpdatesCore.STATUS_OUTDATED -> {
-                    c.update.setTextIfChanged("Update")
+                    c.update.setTextIfChanged(tr("Atualizar", "Update"))
                     c.update.icon = Icon.Refresh
                     c.update.paint(p.primaryContainer, p.onPrimaryContainer)
                 }
                 AppUpdatesCore.STATUS_CURRENT -> {
-                    c.update.setTextIfChanged("Up to date")
+                    c.update.setTextIfChanged(tr("Atualizado", "Up to date"))
                     c.update.icon = Icon.Check
                     c.update.paint(ButtonKind.Outlined)
                 }
                 AppUpdatesCore.STATUS_CHECKING -> {
-                    c.update.setTextIfChanged("Checking…")
+                    c.update.setTextIfChanged(tr("Verificando…", "Checking…"))
                     c.update.icon = null
                     c.update.paint(ButtonKind.Outlined)
                 }
                 AppUpdatesCore.STATUS_ERROR -> {
-                    c.update.setTextIfChanged("Update")
+                    c.update.setTextIfChanged(tr("Atualizar", "Update"))
                     c.update.icon = Icon.Warning
                     c.update.paint(p.warningContainer, p.onWarningContainer)
                 }
                 else -> {
-                    c.update.setTextIfChanged("Update")
+                    c.update.setTextIfChanged(tr("Atualizar", "Update"))
                     c.update.icon = null
                     c.update.paint(ButtonKind.Tonal)
                 }
@@ -352,11 +352,11 @@ class AppsActivity : MobileActivity() {
         if (c.update.isEnabled != enabled) c.update.isEnabled = enabled
         val tip = when (status) {
             AppUpdatesCore.STATUS_OUTDATED -> listOfNotNull(upd?.installedVersion, upd?.availableVersion)
-                .joinToString(" → ").ifEmpty { "Update available" }
-            AppUpdatesCore.STATUS_CURRENT -> upd?.installedVersion?.let { "Up to date ($it)" } ?: "Up to date"
-            AppUpdatesCore.STATUS_CHECKING -> "Checking for updates"
+                .joinToString(" → ").ifEmpty { tr("Atualização disponível", "Update available") }
+            AppUpdatesCore.STATUS_CURRENT -> upd?.installedVersion?.let { tr("Atualizado ($it)", "Up to date ($it)") } ?: tr("Atualizado", "Up to date")
+            AppUpdatesCore.STATUS_CHECKING -> tr("Verificando atualizações", "Checking for updates")
             AppUpdatesCore.STATUS_ERROR -> "Couldn't check for updates: ${upd?.error ?: "check failed"}. Tap to update anyway."
-            else -> "Update ${app.name}"
+            else -> tr("Atualizar ${app.name}", "Update ${app.name}")
         }
         if (c.update.tooltipText != tip) c.update.tooltipText = tip
         if (c.update.contentDescription != tip) c.update.contentDescription = tip
@@ -364,12 +364,12 @@ class AppsActivity : MobileActivity() {
 
     private fun checkUpdates() {
         if (Jobs.running) {
-            design.snackbar("Wait for the current job to finish")
+            design.snackbar(tr("Aguarde a operação atual.", "Wait for the current job to finish"))
             return
         }
         val capitalFlowStarted = apps.installed().any { it.id == CapitalFlowUpdates.ID } && ServerService.checkCapitalFlow()
         val started = AppUpdates.maybeCheckAsync(this, force = true) || capitalFlowStarted
-        design.snackbar(if (started) "Checking for updates…" else "Install an app first")
+        design.snackbar(if (started) tr("Verificando atualizações…", "Checking for updates…") else tr("Nenhum app para verificar.", "No apps to check."))
         refresh()
     }
 
@@ -389,17 +389,17 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmUpdate(app: AppDef) {
-        val message = if (app.id == CapitalFlowUpdates.ID) tr("Baixa a versão estável assinada. Os dados são mantidos; recarregue abas abertas depois da atualização.", "Downloads the signed stable version. Data is kept; reload open tabs after updating.") else "Downloads the newest version. Its settings and data are kept; it restarts when the update is done."
-        design.confirm("Update ${app.name}?", message,
-            "Update") {
+        val message = if (app.id == CapitalFlowUpdates.ID) tr("Baixa a versão estável assinada. Os dados são mantidos; recarregue abas abertas depois da atualização.", "Downloads the signed stable version. Data is kept; reload open tabs after updating.") else tr("Instala a nova versão e preserva os dados.", "Installs the newest version and keeps your data.")
+        design.confirm(tr("Atualizar ${app.name}?", "Update ${app.name}?"), message,
+            tr("Atualizar", "Update")) {
             ServerService.update(this, app)
-            design.snackbar("Updating ${app.name}…")
+            design.snackbar(tr("Atualizando ${app.name}…", "Updating ${app.name}…"))
         }
     }
 
     /** Less frequent and destructive actions for an installed app. */
     private fun manageSheet(app: AppDef) {
-        val s = design.sheet(app.name, "Port ${app.port} · ${app.size}")
+        val s = design.sheet(app.name, tr("Porta ${app.port} · ${app.size}", "Port ${app.port} · ${app.size}"))
         ModuleResources.of(this, app.id)?.let { resources ->
             s.body.addView(design.text(resources.summary, TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(bottom = Space.XS))
             if (resources.note.isNotBlank()) s.body.addView(design.text(resources.note, TypeStyle.BodySmall, p.onSurfaceVariant),
@@ -419,7 +419,7 @@ class AppsActivity : MobileActivity() {
         if (app.id == CapitalFlowUpdates.ID) {
             g.item(design.switchRow(Icon.Refresh,
                 tr("Atualização automática", "Automatic updates"),
-                tr("Recebe versões estáveis assinadas sem atualizar o APK.", "Receives signed stable versions independently of the APK."),
+                tr("Atualiza sem novo APK.", "Updates without a new APK."),
                 cfg.capitalFlowAutoUpdate) { on ->
                 cfg.capitalFlowAutoUpdate = on
                 if (on) ServerService.checkCapitalFlow()
@@ -428,23 +428,23 @@ class AppsActivity : MobileActivity() {
         val upd = AppUpdates.statusFor(this, apps, alpine, app)
         val (updTitle, updSub, updEnabled) = when (upd?.status) {
             AppUpdatesCore.STATUS_OUTDATED -> Triple(
-                "Update",
+                tr("Atualizar", "Update"),
                 listOfNotNull(upd.installedVersion, upd.availableVersion).joinToString(" → ")
-                    .ifEmpty { "Newer version available; data is kept" },
+                    .ifEmpty { tr("Nova versão disponível.", "Newer version available.") },
                 !busy,
             )
             AppUpdatesCore.STATUS_CURRENT -> Triple(
-                "Up to date",
-                upd.installedVersion?.let { "Version $it is installed" } ?: "Already on the newest version",
+                tr("Atualizado", "Up to date"),
+                upd.installedVersion?.let { tr("Versão $it", "Version $it") } ?: tr("Última versão instalada.", "Already on the newest version"),
                 false,
             )
-            AppUpdatesCore.STATUS_CHECKING -> Triple("Checking for updates…", "Checking whether a newer version is available", false)
+            AppUpdatesCore.STATUS_CHECKING -> Triple(tr("Verificando…", "Checking…"), tr("Buscando nova versão.", "Checking for a new version."), false)
             AppUpdatesCore.STATUS_ERROR -> Triple(
-                "Update",
-                "Check failed (${upd.error ?: "error"}); tap to update anyway",
+                tr("Atualizar", "Update"),
+                tr("Falha ao verificar. Tente atualizar.", "Check failed. Try updating."),
                 !busy,
             )
-            else -> Triple("Update", "Get the newest version; data is kept", !busy)
+            else -> Triple(tr("Atualizar", "Update"), tr("Os dados serão mantidos.", "Data is kept."), !busy)
         }
         g.item(design.listRow(Icon.Refresh, updTitle, updSub) { s.close(); confirmUpdate(app) }.also { it.setEnabled(updEnabled) }.view)
         if (app.storagePath != null) g.item(design.listRow(Icon.Folder, "${app.storageLabel} location", cfg.storageDir(app) ?: "Inside the app") {
@@ -452,8 +452,8 @@ class AppsActivity : MobileActivity() {
         }.view)
         val danger = design.group(s.body)
         (danger.layoutParams as? LinearLayout.LayoutParams)?.topMargin = design.dp(Space.MD)
-        danger.item(design.listRow(Icon.Trash, "Clear data", "Start over like a fresh install", Trailing.None) { s.close(); confirmClear(app) }.also { it.setEnabled(!busy) }.view)
-        danger.item(design.listRow(Icon.Close, "Remove", "Uninstall ${app.name}", Trailing.None) { s.close(); confirmRemove(app) }.also {
+        danger.item(design.listRow(Icon.Trash, tr("Limpar dados", "Clear data"), tr("Restaurar instalação inicial.", "Start over like a fresh install"), Trailing.None) { s.close(); confirmClear(app) }.also { it.setEnabled(!busy) }.view)
+        danger.item(design.listRow(Icon.Close, tr("Remover", "Remove"), tr("Desinstalar ${app.name}", "Uninstall ${app.name}"), Trailing.None) { s.close(); confirmRemove(app) }.also {
             it.title.setTextColor(p.error); it.setEnabled(!busy)
         }.view)
         s.done()
@@ -461,15 +461,15 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun activitySheet() {
-        val s = design.sheet("Installation activity", Jobs.title?.let { if (Jobs.running) "$it…" else it })
-        val output = Jobs.log.tail(80).joinToString("\n").ifEmpty { "No installation activity yet." }
+        val s = design.sheet(tr("Histórico de operações", "Installation activity"), Jobs.title?.let { if (Jobs.running) "$it…" else it })
+        val output = Jobs.log.tail(80).joinToString("\n").ifEmpty { tr("Nenhuma operação registrada.", "No installation activity yet.") }
         s.body.addView(design.text(output, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             typeface = Typeface.MONOSPACE; textSize = 11.5f; setTextIsSelectable(true)
             background = design.shape(p.surfaceHighest, Shape.MD)
             setPadding(design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD), design.dp(Space.MD))
         }, design.lp(top = Space.SM))
         val r = design.row()
-        r.addView(design.button("Copy", ButtonKind.Tonal, Icon.Copy) { design.copy("Installation activity", output, host = s.frame) })
+        r.addView(design.button(tr("Copiar", "Copy"), ButtonKind.Tonal, Icon.Copy) { design.copy(tr("Histórico de operações", "Installation activity"), output, host = s.frame) })
         s.body.addView(r, design.lp(top = Space.MD))
         s.done(); s.show()
     }

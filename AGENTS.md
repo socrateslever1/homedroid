@@ -71,6 +71,8 @@ Choose the highest-priority driver that works cleanly inside unrooted Android/pr
 
 ## Localization (i18n)
 
+Read `docs/i18n.md`, `docs/UI_COPY_STANDARD.md` and the repository skill `.agents/skills/homedroid-localization/SKILL.md` before changing any UI. For wording/layout also apply `.agents/skills/homedroid-microcopy/SKILL.md`. Review with `.agents/skills/homedroid-ui-review/SKILL.md` and the independent review roles in `.agents/reviewers/`. These are repository instructions, not runtime agents. Never copy prompt or internal implementation details into UI. Follow the PT-BR default, not the upstream English default.
+
 Read `docs/i18n.md` before adding or changing user-facing copy. **Every new user-visible UI string
 must be internationalizable from its first change.** Do not add visible copy as a literal and plan
 to translate it later.
@@ -79,8 +81,8 @@ to translate it later.
   under each supported locale (currently `values-pt-rBR/`) in the same change. This includes
   `strings.xml`, widget/manifest labels, descriptions and accessibility text; use `getString(R.string.key)`
   or `resources.getQuantityString(...)` at call sites. English is the source catalogue and fallback;
-  a fresh app defaults to English, and PT-BR remains selectable.
-- Website and web UI: put copy in the surface's locale catalogue/locale route and provide the same
+  a fresh install defaults to PT-BR; English remains selectable.
+- Website and web UI: put copy in the surface's locale catalogue/locale route (dashboard source-fragment catalogue: `app/src/main/assets/dashboard-pt-BR.json`) and provide the same
   UI in English and PT-BR for any new or changed page/component. Follow the route/catalogue pattern
   documented in `docs/i18n.md`; keep the language selector, canonical URLs and `hreflang` links in
   sync. Do not create language-specific FAQ questions as a substitute for locale selection.

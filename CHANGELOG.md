@@ -5,6 +5,9 @@ What changed in each Homedroid release, newest first. Each release also has full
 
 ## 0.9.9.6 — edição brasileira
 
+- Idioma: descrição curta, português inicial coerente, tradução incremental do painel e da loja, preferência compartilhada e cache separado por idioma.
+- Padrões de microtexto, localização e revisão de interface para agentes, com testes de regressão e registro das pendências.
+
 - CapitalFlow Cloud: canal independente de atualizações assinadas, com validação da versão em produção, teste de integridade, troca atômica e recuperação da versão anterior se a verificação HTTP falhar.
 - Atualização automática opcional na loja enquanto o servidor está ativo, além da atualização manual.
 - Site e histórico de versões atualizados. Testes em aparelho real continuam necessários.

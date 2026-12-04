@@ -137,12 +137,14 @@ class Dashboard(private val ctx: Context) {
      * is updated, so browsers usually get a 304 instead of the page.
      */
     private fun page(r: Request): Response {
-        val etag = "\"${ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime}\""
+        val language = LocaleCore.effective(cfg.language, java.util.Locale.getDefault())
+        val pt = language == LocaleCore.PORTUGUESE_BRAZIL
+        val etag = "\"${ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime}-$language\""
         val headers = SECURITY_HEADERS + mapOf("ETag" to etag, "Cache-Control" to "no-cache", "Vary" to "Accept-Encoding")
         if (r.headers["if-none-match"] == etag) return Response(304, ByteArray(0), "text/html; charset=utf-8", headers)
         val gzip = r.headers["accept-encoding"].orEmpty().contains("gzip")
         return Response(
-            200, if (gzip) pageGzip else pageRaw, "text/html; charset=utf-8",
+            200, if (pt) { if (gzip) pagePtGzip else pagePtRaw } else { if (gzip) pageGzip else pageRaw }, "text/html; charset=utf-8",
             if (gzip) headers + ("Content-Encoding" to "gzip") else headers,
         )
     }
@@ -176,6 +178,13 @@ class Dashboard(private val ctx: Context) {
     }
 
     private val pageRaw by lazy { ctx.assets.open("dashboard.html").use { it.readBytes() } }
+    private val pagePtRaw by lazy {
+        val catalogue = ctx.assets.open("dashboard-pt-BR.json").bufferedReader().use { it.readText() }
+        DashboardLocaleCore.portuguese(pageRaw.toString(Charsets.UTF_8), catalogue).toByteArray(Charsets.UTF_8)
+    }
+    private val pagePtGzip by lazy {
+        java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { it.write(pagePtRaw) } }.toByteArray()
+    }
     private val pageGzip by lazy {
         java.io.ByteArrayOutputStream().also { out -> java.util.zip.GZIPOutputStream(out).use { it.write(pageRaw) } }.toByteArray()
     }

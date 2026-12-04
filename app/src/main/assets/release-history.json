@@ -7,7 +7,8 @@
         "Verificação automática de versões estáveis do CapitalFlow em produção.",
         "Pacotes assinados, validação SHA-256 e troca atômica com recuperação em caso de falha.",
         "Atualização manual ou automática pela loja, sem novo APK para cada versão do CapitalFlow.",
-        "Banco de dados original preservado; validação em aparelhos reais ainda necessária."
+        "Banco de dados original preservado; validação em aparelhos reais ainda necessária.",
+        "Idioma simplificado e tradução incremental do painel e da loja."
       ]
     },
     "en": {
@@ -16,7 +17,8 @@
         "Checks published stable CapitalFlow builds automatically.",
         "Signed packages, SHA-256 integrity and atomic switch with rollback on failure.",
         "Manual or automatic store updates independent of the Android APK.",
-        "Original cloud database preserved; physical-device validation still required."
+        "Original cloud database preserved; physical-device validation still required.",
+        "Concise language setting and incremental dashboard and store localization."
       ]
     }
   },

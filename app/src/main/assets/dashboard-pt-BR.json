@@ -1,0 +1,2201 @@
+{
+  "schema": 1,
+  "patches": [
+    [
+      ">Use Stop microphone to end remote access; Stop listening only mutes this browser. Audio recordings stop after 30 minutes. Use headphones when listening to avoid feedback.<",
+      ">Desative o microfone para encerrar o acesso remoto. Parar de ouvir só silencia o navegador. Gravações duram até 30 min; use fones para evitar microfonia.<"
+    ],
+    [
+      ">Enable IPCam access in the phone app, then you can turn the display off. Android privacy indicators stay active. Video and microphone audio are saved separately.<",
+      ">Ative a IPCam no app. Os indicadores de privacidade permanecem ativos; vídeo e áudio são salvos separadamente.<"
+    ],
+    [
+      ">Move an app to run it on another phone: its settings and database go with it, and its library if you choose. Deployments are rebuilt from Git on the new phone.<",
+      ">Mova apps com seus dados e configurações. A biblioteca é opcional; projetos Git são recompilados.<"
+    ],
+    [
+      ">Let AI assistants such as Claude, Cursor and VS Code look after this phone through the Model Context Protocol, or ask the built-in agent yourself.<",
+      ">Conecte assistentes de IA via MCP ou use o agente integrado.<"
+    ],
+    [
+      ">Phones find each other on the same Wi-Fi network. Traffic between them is encrypted, and each phone only trusts the others it was paired with.<",
+      ">O pareamento na mesma rede Wi-Fi estabelece uma conexão criptografada.<"
+    ],
+    [
+      ">If app installs fail with DNS errors, try 1.1.1.1, 9.9.9.9. Up to three IP addresses, separated by commas. Leave empty for automatic DNS.<",
+      ">Até 3 IPs separados por vírgulas. Em branco: DNS automático.<"
+    ],
+    [
+      ">Browse the SQLite databases your apps keep: tables and relations, rows, and a SQL console. Read-only unless you switch changes on.<",
+      ">Consulte tabelas e relações SQLite. Alterações exigem ativação explícita.<"
+    ],
+    [
+      ">The newest photos, videos and recordings from every phone. Open a phone's IPCam page for recording, monitoring and its settings.<",
+      ">Fotos, vídeos e gravações recentes. Abra a IPCam para configurar ou gravar.<"
+    ],
+    [
+      ">Your own email on this phone: a mail server for your domain, with the DNS records, accounts and mail app settings to go with it.<",
+      ">Configure um servidor de e-mail para seu domínio.<"
+    ],
+    [
+      ">Use 12–128 characters. The current password remains visible in the phone app. Changing it signs out other browser sessions.<",
+      ">12–128 caracteres. A alteração encerra outras sessões do navegador.<"
+    ],
+    [
+      "return u.installedVersion ? `Version ${u.installedVersion} · click to update` : 'Update status unavailable — click to update'",
+      "return u.installedVersion ? `Versão ${u.installedVersion} · atualizar` : 'Status indisponível · atualizar'"
+    ],
+    [
+      ">Layouts, 13 themes, fonts, widgets and OLED burn-in care. Saved on this phone, so every browser gets the same look.<",
+      ">Personalize o painel. Preferências sincronizadas neste celular.<"
+    ],
+    [
+      ">A built-in store of free-form JSON documents in collections, for scripts and apps that need somewhere to keep data.<",
+      ">Armazene documentos JSON em coleções.<"
+    ],
+    [
+      ">Share this phone’s internet with other devices through its own Wi-Fi network and a built-in proxy. No root needed.<",
+      ">Compartilhe a internet por Wi-Fi e proxy, sem root.<"
+    ],
+    [
+      "text: 'The program is removed. If you keep its data, you can pick up where you left off by installing it again.'",
+      "text: 'O app será removido. Mantenha os dados para reutilizá-los em outra instalação.'"
+    ],
+    [
+      ">Keep a DuckDNS or Cloudflare name pointed at your home’s public address, even when your provider changes it.<",
+      ">Mantenha o domínio DuckDNS ou Cloudflare vinculado ao IP público.<"
+    ],
+    [
+      ">Serve your own domain names from this phone: each name points at a deployment, an app, a folder or a port.<",
+      ">Vincule domínios a publicações, apps, pastas ou portas.<"
+    ],
+    [
+      ">mDNS, SSDP and TCP checks of the phone's local /24 or smaller. Devices that stay quiet may not be found.<",
+      ">Busca por mDNS, SSDP e TCP na rede local. Alguns dispositivos podem não aparecer.<"
+    ],
+    [
+      ">Pair your computers with the phone: run MacroPads keys on them, and use the phone’s camera as a webcam.<",
+      ">Pareie computadores para usar MacroPads e a câmera como webcam.<"
+    ],
+    [
+      ">Drop files or folders on the list to upload them into the open folder. Folders download as zip files.<",
+      ">Arraste arquivos e pastas para enviar. Pastas são baixadas em ZIP.<"
+    ],
+    [
+      ">Runs while this page is open and asks for it. Other devices can connect to this phone on port 5201.<",
+      ">Disponível na porta 5201 enquanto estiver ativo nesta página.<"
+    ],
+    [
+      ">Chat with a model on this phone or a cloud service you connect, and use them from your other apps.<",
+      ">Converse com modelos locais ou serviços de IA conectados.<"
+    ],
+    [
+      "text: 'Its settings, accounts and database are deleted, and it starts again like a fresh install.'",
+      "text: 'Configurações, contas e banco de dados serão excluídos.'"
+    ],
+    [
+      ">Several phones, one dashboard. Each phone runs its own modules; manage any of them from here.<",
+      ">Gerencie os serviços de vários celulares em um só painel.<"
+    ],
+    [
+      ">The key is checked, then stored only on this phone; the dashboard never shows it again. <",
+      ">A chave é validada e guardada apenas neste celular. <"
+    ],
+    [
+      "return `Couldn't check for updates: ${u.error || 'check failed'}. Click to update anyway.`",
+      "return `Falha ao verificar. Tente atualizar novamente.`"
+    ],
+    [
+      ">Wake computers at home from anywhere: the phone sends the magic packet on your network.<",
+      ">Ligue computadores à distância pela rede local.<"
+    ],
+    [
+      ">A live view from every phone in the cluster. Each phone streams one camera at a time.<",
+      ">Veja as câmeras dos celulares conectados.<"
+    ],
+    [
+      ">A shell on the phone in your browser, the keys that may log in over SSH, and who did.<",
+      ">Terminal, chaves SSH e sessões de acesso.<"
+    ],
+    [
+      ">Your server, built around you. Enable services and install apps as you need them.<",
+      ">Ative serviços e instale apps.<"
+    ],
+    [
+      ">When the model on this phone can't answer (not running, or the phone is too hot)<",
+      ">Quando o modelo local estiver indisponível<"
+    ],
+    [
+      ">Web apps from Git, built and run on the phone: Node.js, Python and static sites.<",
+      ">Publique projetos Git, Node.js, Python e sites estáticos.<"
+    ],
+    [
+      "${esc(state)}${restarts ? ` · ${restarts} restart${restarts > 1 ? 's' : ''}` : ''}",
+      "${esc(({running:'Em execução',stopped:'Parado',starting:'Iniciando',backoff:'Requer atenção',off:'Desativado',unknown:'Desconhecido'})[state] || state)}${restarts ? ` · ${restarts} reinício${restarts > 1 ? 's' : ''}` : ''}"
+    ],
+    [
+      "`Update all (${outdated.length})` : allCurrent ? 'All up to date' : 'Update all'",
+      "`Atualizar todos (${outdated.length})` : allCurrent ? 'Todos atualizados' : 'Atualizar todos'"
+    ],
+    [
+      ">Uses the phone’s text-to-speech voice, media volume and current audio output.<",
+      ">Usa a voz, o volume e a saída de áudio do celular.<"
+    ],
+    [
+      "document.title = ($('[data-view=\"' + tab + '\"] h1')?.textContent || 'Overview')",
+      "document.title = ($('[data-view=\"' + tab + '\"] h1')?.textContent || 'Visão geral')"
+    ],
+    [
+      ">No locations yet. Install an app, or allow file access in the phone app.<",
+      ">Nenhum local. Instale um app ou permita acesso aos arquivos.<"
+    ],
+    [
+      ">Who is visiting your sites: the newest requests Web hosting has served.<",
+      ">Acessos recentes aos seus sites.<"
+    ],
+    [
+      ">No deployments yet. Deploy a site or app from Git, or upload a project.<",
+      ">Nenhuma publicação. Envie um projeto ou use Git.<"
+    ],
+    [
+      ">Enter the dashboard password shown in the Homedroid app on your phone.<",
+      ">Informe a senha do painel, disponível no app.<"
+    ],
+    [
+      ">1024–65535. Changing this restarts SSH; reconnect with the new port.<",
+      ">1024–65535. Alterar a porta reinicia o SSH.<"
+    ],
+    [
+      ">Uses the same tools. Anything that changes something asks you first.<",
+      ">Alterações exigem sua confirmação.<"
+    ],
+    [
+      "Couldn't check for updates: ${esc(x.update.error || 'check failed')}",
+      "Falha ao verificar atualizações."
+    ],
+    [
+      ">Choose which addresses may open the dashboard and your web sites.<",
+      ">Controle quais endereços podem acessar o painel e os sites.<"
+    ],
+    [
+      "aria-label=\"Typical use: memory ${esc(r.ram)}, CPU ${esc(r.cpu)}\"",
+      "aria-label=\"Uso típico: memória ${esc(r.ram)}, CPU ${esc(r.cpu)}\""
+    ],
+    [
+      ">IPCam access must be enabled on the phone after each restart.<",
+      ">Reative a IPCam no celular após cada reinício.<"
+    ],
+    [
+      ">See what your current (unsaved) rules do for any address.<",
+      ">Teste as regras antes de salvar.<"
+    ],
+    [
+      "placeholder=\"Or paste a Hugging Face link to a .gguf file\"",
+      "placeholder=\"Ou cole um link .gguf do Hugging Face\""
+    ],
+    [
+      "title=\"Download your layout, theme and widgets as a file\"",
+      "title=\"Baixar preferências de aparência\""
+    ],
+    [
+      ">Cameras, microphone and announcements from your phone.<",
+      ">Câmeras, microfone e avisos de voz.<"
+    ],
+    [
+      ">Connection preferences, startup and dashboard access.<",
+      ">Conexões, inicialização e acesso ao painel.<"
+    ],
+    [
+      "hint: 'Accounts, configuration, history and indexes.'",
+      "hint: 'Contas, histórico e índices.'"
+    ],
+    [
+      "placeholder=\"Enter a message to speak on the phone\"",
+      "placeholder=\"Digite a mensagem para anunciar\""
+    ],
+    [
+      ">Cloud models send your messages to that company.<",
+      ">Modelos na nuvem enviam suas mensagens ao provedor.<"
+    ],
+    [
+      "placeholder=\"Leave blank to keep current password\"",
+      "placeholder=\"Em branco mantém a senha\""
+    ],
+    [
+      ">↑ ↓ to navigate · Enter to open · Esc to close<",
+      ">↑ ↓ navegar · Enter abrir · Esc fechar<"
+    ],
+    [
+      ">Push to your own phone, also away from home: <",
+      ">Notificações no celular: <"
+    ],
+    [
+      ">Move files between this device and the phone.<",
+      ">Transfira arquivos entre dispositivos.<"
+    ],
+    [
+      "placeholder=\"Name (optional), e.g. Work laptop\"",
+      "placeholder=\"Nome (opcional)\""
+    ],
+    [
+      "$('#refreshState').textContent = 'Refreshing…'",
+      "$('#refreshState').textContent = 'Atualizando…'"
+    ],
+    [
+      "label: 'Also delete its settings and database'",
+      "label: 'Excluir configurações e banco de dados'"
+    ],
+    [
+      "`${job.title}: failed` : `${job.title}: done`",
+      "`${job.title}: falhou` : `${job.title}: concluído`"
+    ],
+    [
+      "parts.push('Version ' + u.installedVersion)",
+      "parts.push('Versão ' + u.installedVersion)"
+    ],
+    [
+      ">Getting a computer ready for Wake on LAN<",
+      ">Configurar Wake on LAN<"
+    ],
+    [
+      ">No matches. Try a page name, like Files.<",
+      ">Nenhum resultado. Pesquise pelo nome da página.<"
+    ],
+    [
+      ">No keys yet: nobody can log in over SSH.<",
+      ">Nenhuma chave SSH cadastrada.<"
+    ],
+    [
+      "title=\"Colour mode: system, light or dark\"",
+      "title=\"Tema: sistema, claro ou escuro\""
+    ],
+    [
+      ">Remove it from the old phone afterwards<",
+      ">Remover do celular anterior<"
+    ],
+    [
+      "placeholder=\"Where would you like to go?\"",
+      "placeholder=\"Para onde deseja ir?\""
+    ],
+    [
+      ">How rules are checked, in plain words:<",
+      ">Como as regras funcionam:<"
+    ],
+    [
+      "return `Update to ${u.availableVersion}`",
+      "return `Atualizar para ${u.availableVersion}`"
+    ],
+    [
+      "${esc(x.storageDir || 'Inside the app')}",
+      "${esc(x.storageDir || 'No aplicativo')}"
+    ],
+    [
+      "${esc(x.storageDir || 'inside the app')}",
+      "${esc(x.storageDir || 'no aplicativo')}"
+    ],
+    [
+      "title=\"Turn ${x.enabled ? 'off' : 'on'}\"",
+      "title=\"${x.enabled ? 'Desativar' : 'Ativar'}\""
+    ],
+    [
+      "`Turning ${on ? 'on' : 'off'} ${x.name}`",
+      "`${on ? 'Ativando' : 'Desativando'} ${x.name}`"
+    ],
+    [
+      ">Connect to open a shell on the phone.<",
+      ">Conecte-se para abrir o terminal.<"
+    ],
+    [
+      ">Email and push settings for routines<",
+      ">E-mail e notificações das rotinas<"
+    ],
+    [
+      ">Diagnostics from the selected phone.<",
+      ">Diagnóstico do celular selecionado.<"
+    ],
+    [
+      ">This folder is ready for your files.<",
+      ">Pasta vazia.<"
+    ],
+    [
+      ">No widgets. Add one to get started.<",
+      ">Nenhum widget. Adicione um.<"
+    ],
+    [
+      "aria-label=\"Jump to a page or action\"",
+      "aria-label=\"Ir para página ou ação\""
+    ],
+    [
+      "> Start server when the phone boots<",
+      "> Iniciar servidor com o celular<"
+    ],
+    [
+      "aria-label=\"Customize the dashboard\"",
+      "aria-label=\"Personalizar painel\""
+    ],
+    [
+      ">Total space for all captures (MB)<",
+      ">Espaço total (MB)<"
+    ],
+    [
+      ">Redeploy when the branch changes <",
+      ">Republicar ao alterar a branch <"
+    ],
+    [
+      "placeholder=\"Ask about your phone…\"",
+      "placeholder=\"Pergunte sobre o celular…\""
+    ],
+    [
+      "aria-label=\"Scroll the menu down\"",
+      "aria-label=\"Rolar menu para baixo\""
+    ],
+    [
+      "parts.join(' · ') || 'Up to date'",
+      "parts.join(' · ') || 'Atualizado'"
+    ],
+    [
+      "${open ? 'Hide log' : 'Show log'}",
+      "${open ? 'Ocultar registro' : 'Mostrar registro'}"
+    ],
+    [
+      "label: 'Customize the dashboard'",
+      "label: 'Personalizar painel'"
+    ],
+    [
+      "parts.push('checked ' + new Date",
+      "parts.push('verificado às ' + new Date"
+    ],
+    [
+      "${icon('sync')}Check for updates",
+      "${icon('sync')}Verificar atualizações"
+    ],
+    [
+      "title: `Clear ${x.name}'s data?`",
+      "title: `Limpar dados de ${x.name}?`"
+    ],
+    [
+      "title=\"Customize the dashboard\"",
+      "title=\"Personalizar painel\""
+    ],
+    [
+      "aria-label=\"Model download URL\"",
+      "aria-label=\"URL do modelo\""
+    ],
+    [
+      "aria-label=\"Customize sections\"",
+      "aria-label=\"Personalizar seções\""
+    ],
+    [
+      "aria-label=\"Open the page menu\"",
+      "aria-label=\"Abrir menu da página\""
+    ],
+    [
+      "throw new Error('Log in first')",
+      "throw new Error('Entre primeiro')"
+    ],
+    [
+      ">Wait for the build to finish<",
+      ">Aguardar compilação<"
+    ],
+    [
+      ">No cloud services connected.<",
+      ">Nenhum serviço na nuvem conectado.<"
+    ],
+    [
+      "aria-label=\"Run iperf3 server\"",
+      "aria-label=\"Ativar servidor iperf3\""
+    ],
+    [
+      "aria-label=\"Pages and actions\"",
+      "aria-label=\"Páginas e ações\""
+    ],
+    [
+      "aria-label=\"${esc(x.name)} on\"",
+      "aria-label=\"Ativar ou desativar ${esc(x.name)}\""
+    ],
+    [
+      "aria-label=\"Close navigation\"",
+      "aria-label=\"Fechar navegação\""
+    ],
+    [
+      "aria-label=\"Collapse sidebar\"",
+      "aria-label=\"Recolher menu lateral\""
+    ],
+    [
+      "aria-label=\"Update available\"",
+      "aria-label=\"Atualização disponível\""
+    ],
+    [
+      "aria-label=\"Live camera view\"",
+      "aria-label=\"Câmera ao vivo\""
+    ],
+    [
+      "aria-label=\"Address or range\"",
+      "aria-label=\"Endereço ou faixa\""
+    ],
+    [
+      "return 'Checking for updates'",
+      "return 'Verificando atualizações'"
+    ],
+    [
+      "${icon('port')}Port ${x.port}",
+      "${icon('port')}Porta ${x.port}"
+    ],
+    [
+      ">Load-balance across phones<",
+      ">Balancear entre celulares<"
+    ],
+    [
+      "aria-label=\"Main navigation\"",
+      "aria-label=\"Navegação principal\""
+    ],
+    [
+      "aria-label=\"Phone to manage\"",
+      "aria-label=\"Selecionar celular\""
+    ],
+    [
+      "title=\"A phone asks to join\"",
+      "title=\"Solicitação de pareamento\""
+    ],
+    [
+      "aria-label=\"Open navigation\"",
+      "aria-label=\"Abrir navegação\""
+    ],
+    [
+      "aria-label=\"Address to test\"",
+      "aria-label=\"Endereço para testar\""
+    ],
+    [
+      ">Use the phone as a webcam<",
+      ">Usar celular como webcam<"
+    ],
+    [
+      "title=\"Desktop & MacroPads\"",
+      "title=\"Desktop e MacroPads\""
+    ],
+    [
+      "aria-label=\"Live inspector\"",
+      "aria-label=\"Monitor em tempo real\""
+    ],
+    [
+      "placeholder=\"Ask anything…\"",
+      "placeholder=\"Faça uma pergunta…\""
+    ],
+    [
+      "${icon('memory')}Memory <b>",
+      "${icon('memory')}Memória <b>"
+    ],
+    [
+      "`Clearing ${x.name}'s data`",
+      "`Limpando dados de ${x.name}`"
+    ],
+    [
+      ">Search pages and actions<",
+      ">Buscar páginas e ações<"
+    ],
+    [
+      ">No other phone available<",
+      ">Nenhum outro celular disponível<"
+    ],
+    [
+      "title=\"Terminal &amp; SSH\"",
+      "title=\"Terminal e SSH\""
+    ],
+    [
+      "title: `Remove ${x.name}?`",
+      "title: `Remover ${x.name}?`"
+    ],
+    [
+      ">Desktop &amp; MacroPads<",
+      ">Desktop e MacroPads<"
+    ],
+    [
+      ">Devices on this network<",
+      ">Dispositivos na rede<"
+    ],
+    [
+      ">Theme, layout and fonts<",
+      ">Tema, layout e fontes<"
+    ],
+    [
+      ">Loading SSH connection…<",
+      ">Carregando conexão SSH…<"
+    ],
+    [
+      "aria-label=\"Auto-refresh\"",
+      "aria-label=\"Atualização automática\""
+    ],
+    [
+      "return 'Update available'",
+      "return 'Atualização disponível'"
+    ],
+    [
+      ">Drop your project here<",
+      ">Arraste o projeto aqui<"
+    ],
+    [
+      "title=\"A job is running\"",
+      "title=\"Operação em andamento\""
+    ],
+    [
+      "title=\"Update available\"",
+      "title=\"Atualização disponível\""
+    ],
+    [
+      "aria-label=\"Colour mode\"",
+      "aria-label=\"Modo de cor\""
+    ],
+    [
+      "label: 'Pair a computer'",
+      "label: 'Parear computador'"
+    ],
+    [
+      ">Phones in the cluster<",
+      ">Celulares no cluster<"
+    ],
+    [
+      ">ntfy token (optional)<",
+      ">Token ntfy (opcional)<"
+    ],
+    [
+      ">Enable Desktop webcam<",
+      ">Ativar webcam<"
+    ],
+    [
+      ">Check every (seconds)<",
+      ">Intervalo (segundos)<"
+    ],
+    [
+      ">Environment variables<",
+      ">Variáveis de ambiente<"
+    ],
+    [
+      ">Replace the variables<",
+      ">Substituir variáveis<"
+    ],
+    [
+      "aria-label=\"Dashboards\"",
+      "aria-label=\"Painéis\""
+    ],
+    [
+      "placeholder=\"Automatic\"",
+      "placeholder=\"Automático\""
+    ],
+    [
+      "title=\"Upload a folder\"",
+      "title=\"Enviar pasta\""
+    ],
+    [
+      "aria-label=\"Applies to\"",
+      "aria-label=\"Aplica-se a\""
+    ],
+    [
+      "label: 'New deployment'",
+      "label: 'Nova publicação'"
+    ],
+    [
+      "title: 'New deployment'",
+      "title: 'Nova publicação'"
+    ],
+    [
+      "title: 'New collection'",
+      "title: 'Nova coleção'"
+    ],
+    [
+      ">Network &amp; Access<",
+      ">Rede e acesso<"
+    ],
+    [
+      ">This phone's network<",
+      ">Rede deste celular<"
+    ],
+    [
+      ">Confirm new password<",
+      ">Confirmar nova senha<"
+    ],
+    [
+      ">Starting the camera…<",
+      ">Iniciando câmera…<"
+    ],
+    [
+      ">No steps in settings<",
+      ">Nenhuma etapa configurada<"
+    ],
+    [
+      ">Or enter its address<",
+      ">Ou informe o endereço<"
+    ],
+    [
+      ">Install from a file…<",
+      ">Instalar de um arquivo…<"
+    ],
+    [
+      ">Overview arrangement<",
+      ">Organização da visão geral<"
+    ],
+    [
+      "title=\"Wi-Fi repeater\"",
+      "title=\"Repetidor Wi-Fi\""
+    ],
+    [
+      "aria-label=\"Font size\"",
+      "aria-label=\"Tamanho da fonte\""
+    ],
+    [
+      "confirm: 'Add account'",
+      "confirm: 'Adicionar conta'"
+    ],
+    [
+      ">Apps &amp; Services<",
+      ">Apps e serviços<"
+    ],
+    [
+      ">Use from other apps<",
+      ">Usar em outros apps<"
+    ],
+    [
+      ">Installed font name<",
+      ">Nome da fonte instalada<"
+    ],
+    [
+      "aria-label=\"Sections\"",
+      "aria-label=\"Seções\""
+    ],
+    [
+      "aria-label=\"Location\"",
+      "aria-label=\"Local\""
+    ],
+    [
+      "aria-label=\"Key name\"",
+      "aria-label=\"Nome da chave\""
+    ],
+    [
+      "aria-label=\"How many\"",
+      "aria-label=\"Quantidade\""
+    ],
+    [
+      "aria-label=\"Download\"",
+      "aria-label=\"Baixar\""
+    ],
+    [
+      "label: 'Add a widget'",
+      "label: 'Adicionar widget'"
+    ],
+    [
+      "label: 'Add a domain'",
+      "label: 'Adicionar domínio'"
+    ],
+    [
+      "confirm: 'Clear data'",
+      "confirm: 'Limpar dados'"
+    ],
+    [
+      "confirm: 'Disconnect'",
+      "confirm: 'Desconectar'"
+    ],
+    [
+      ">Terminal &amp; SSH<",
+      ">Terminal e SSH<"
+    ],
+    [
+      ">Telegram bot token<",
+      ">Token do bot Telegram<"
+    ],
+    [
+      ">Dashboard password<",
+      ">Senha do painel<"
+    ],
+    [
+      ">Save storage limit<",
+      ">Salvar limite<"
+    ],
+    [
+      ">On your computer: <",
+      ">No computador: <"
+    ],
+    [
+      ">Broadcast address <",
+      ">Endereço de broadcast <"
+    ],
+    [
+      "title=\"Request logs\"",
+      "title=\"Registros de acesso\""
+    ],
+    [
+      "aria-label=\"Message\"",
+      "aria-label=\"Mensagem\""
+    ],
+    [
+      "aria-label=\"History\"",
+      "aria-label=\"Histórico\""
+    ],
+    [
+      "aria-label=\"Presets\"",
+      "aria-label=\"Predefinições\""
+    ],
+    [
+      "aria-label=\"Dismiss\"",
+      "aria-label=\"Dispensar\""
+    ],
+    [
+      "aria-label=\"Restart\"",
+      "aria-label=\"Reiniciar\""
+    ],
+    [
+      "label: 'Add a phone'",
+      "label: 'Adicionar celular'"
+    ],
+    [
+      "confirm: 'New token'",
+      "confirm: 'Novo token'"
+    ],
+    [
+      "`Removing ${x.name}`",
+      "`Removendo ${x.name}`"
+    ],
+    [
+      ">Leave the cluster<",
+      ">Sair do cluster<"
+    ],
+    [
+      ">Look back (hours)<",
+      ">Período (horas)<"
+    ],
+    [
+      ">Record microphone<",
+      ">Gravar áudio<"
+    ],
+    [
+      ">Health check path<",
+      ">Caminho de verificação<"
+    ],
+    [
+      ">Upload an archive<",
+      ">Enviar arquivo compactado<"
+    ],
+    [
+      "title=\"Deployments\"",
+      "title=\"Publicações\""
+    ],
+    [
+      "title=\"Dynamic DNS\"",
+      "title=\"DNS dinâmico\""
+    ],
+    [
+      "title=\"All cameras\"",
+      "title=\"Todas as câmeras\""
+    ],
+    [
+      "placeholder=\"My PC\"",
+      "placeholder=\"Meu computador\""
+    ],
+    [
+      "aria-label=\"Remove\"",
+      "aria-label=\"Remover\""
+    ],
+    [
+      "aria-label=\"Delete\"",
+      "aria-label=\"Excluir\""
+    ],
+    [
+      "aria-label=\"Rename\"",
+      "aria-label=\"Renomear\""
+    ],
+    [
+      "aria-label=\"Action\"",
+      "aria-label=\"Ação\""
+    ],
+    [
+      "aria-label=\"Camera\"",
+      "aria-label=\"Câmera\""
+    ],
+    [
+      "title: 'New folder'",
+      "title: 'Nova pasta'"
+    ],
+    [
+      ">Files &amp; Data<",
+      ">Arquivos e dados<"
+    ],
+    [
+      ">Telegram chat id<",
+      ">ID da conversa no Telegram<"
+    ],
+    [
+      ">Current password<",
+      ">Senha atual<"
+    ],
+    [
+      ">Add a public key<",
+      ">Adicionar chave pública<"
+    ],
+    [
+      ">Address or range<",
+      ">Endereço ou faixa<"
+    ],
+    [
+      ">Server addresses<",
+      ">Endereços do servidor<"
+    ],
+    [
+      ">Connect a client<",
+      ">Conectar cliente<"
+    ],
+    [
+      ">General settings<",
+      ">Configurações gerais<"
+    ],
+    [
+      ">No sessions yet.<",
+      ">Nenhuma sessão.<"
+    ],
+    [
+      ">No commands yet.<",
+      ">Nenhum comando.<"
+    ],
+    [
+      ">Reset to default<",
+      ">Restaurar padrão<"
+    ],
+    [
+      "aria-label=\"Model\"",
+      "aria-label=\"Modelo\""
+    ],
+    [
+      "title=\"New folder\"",
+      "title=\"Nova pasta\""
+    ],
+    [
+      "aria-label=\"Shell\"",
+      "aria-label=\"Terminal\""
+    ],
+    [
+      "aria-label=\"Close\"",
+      "aria-label=\"Fechar\""
+    ],
+    [
+      "aria-label=\"Pages\"",
+      "aria-label=\"Páginas\""
+    ],
+    [
+      "aria-label=\"Table\"",
+      "aria-label=\"Tabela\""
+    ],
+    [
+      "confirm: 'Turn on'",
+      "confirm: 'Ativar'"
+    ],
+    [
+      "confirm: 'Log out'",
+      "confirm: 'Sair'"
+    ],
+    [
+      "confirm: 'New key'",
+      "confirm: 'Nova chave'"
+    ],
+    [
+      ">Skip to content<",
+      ">Ir para o conteúdo<"
+    ],
+    [
+      ">Models are kept<",
+      ">Armazenamento dos modelos<"
+    ],
+    [
+      ">Latest captures<",
+      ">Capturas recentes<"
+    ],
+    [
+      ">App DNS servers<",
+      ">Servidores DNS dos apps<"
+    ],
+    [
+      ">Camera settings<",
+      ">Configurações da câmera<"
+    ],
+    [
+      ">Capture storage<",
+      ">Armazenamento de capturas<"
+    ],
+    [
+      ">Stop microphone<",
+      ">Desativar microfone<"
+    ],
+    [
+      ">Pair a computer<",
+      ">Parear computador<"
+    ],
+    [
+      ">Every few hours<",
+      ">A cada algumas horas<"
+    ],
+    [
+      ">Dashboard title<",
+      ">Título do painel<"
+    ],
+    [
+      "}Pair a computer<",
+      "}Parear computador<"
+    ],
+    [
+      "title=\"Databases\"",
+      "title=\"Bancos de dados\""
+    ],
+    [
+      "title=\"Documents\"",
+      "title=\"Documentos\""
+    ],
+    [
+      "aria-label=\"Edit\"",
+      "aria-label=\"Editar\""
+    ],
+    [
+      "aria-label=\"Logs\"",
+      "aria-label=\"Registros\""
+    ],
+    [
+      "aria-label=\"Open\"",
+      "aria-label=\"Abrir\""
+    ],
+    [
+      "aria-label=\"Copy\"",
+      "aria-label=\"Copiar\""
+    ],
+    [
+      "aria-label=\"Port\"",
+      "aria-label=\"Porta\""
+    ],
+    [
+      "aria-label=\"Note\"",
+      "aria-label=\"Nota\""
+    ],
+    [
+      "confirm: 'Remove'",
+      "confirm: 'Remover'"
+    ],
+    [
+      "confirm: 'Delete'",
+      "confirm: 'Excluir'"
+    ],
+    [
+      "confirm: 'Rename'",
+      "confirm: 'Renomear'"
+    ],
+    [
+      "confirm: 'Import'",
+      "confirm: 'Importar'"
+    ],
+    [
+      "label: 'Starting'",
+      "label: 'Iniciando'"
+    ],
+    [
+      ">Wi-Fi repeater<",
+      ">Repetidor Wi-Fi<"
+    ],
+    [
+      ">Manage modules<",
+      ">Gerenciar módulos<"
+    ],
+    [
+      ">Where apps run<",
+      ">Distribuição dos apps<"
+    ],
+    [
+      ">Auto (fastest)<",
+      ">Automático (mais rápido)<"
+    ],
+    [
+      ">Cloud services<",
+      ">Serviços na nuvem<"
+    ],
+    [
+      ">Open TCP ports<",
+      ">Portas TCP abertas<"
+    ],
+    [
+      ">Saved captures<",
+      ">Capturas salvas<"
+    ],
+    [
+      ">New deployment<",
+      ">Nova publicação<"
+    ],
+    [
+      ">New collection<",
+      ">Nova coleção<"
+    ],
+    [
+      ">Try an address<",
+      ">Testar endereço<"
+    ],
+    [
+      ">+ Home network<",
+      ">+ Rede local<"
+    ],
+    [
+      ">Your computers<",
+      ">Seus computadores<"
+    ],
+    [
+      ">MacroPads deck<",
+      ">Painel MacroPads<"
+    ],
+    [
+      ">Status unknown<",
+      ">Status desconhecido<"
+    ],
+    [
+      "}New deployment<",
+      "}Nova publicação<"
+    ],
+    [
+      ">Pipeline steps<",
+      ">Etapas do pipeline<"
+    ],
+    [
+      ">Repository URL<",
+      ">URL do repositório<"
+    ],
+    [
+      "}New collection<",
+      "}Nova coleção<"
+    ],
+    [
+      ">Stop recording<",
+      ">Parar gravação<"
+    ],
+    [
+      "title=\"Overview\"",
+      "title=\"Visão geral\""
+    ],
+    [
+      "title=\"Settings\"",
+      "title=\"Configurações\""
+    ],
+    [
+      "aria-label=\"App\"",
+      "aria-label=\"Aplicativo\""
+    ],
+    [
+      "title=\"Download\"",
+      "title=\"Baixar\""
+    ],
+    [
+      "label: 'Log out'",
+      "label: 'Sair'"
+    ],
+    [
+      "confirm: 'Clear'",
+      "confirm: 'Limpar'"
+    ],
+    [
+      "confirm: 'Reset'",
+      "confirm: 'Redefinir'"
+    ],
+    [
+      "label: 'New key'",
+      "label: 'Nova chave'"
+    ],
+    [
+      "label: 'Running'",
+      "label: 'Em execução'"
+    ],
+    [
+      ">Email address<",
+      ">Endereço de e-mail<"
+    ],
+    [
+      ">On this phone<",
+      ">Neste celular<"
+    ],
+    [
+      ">Save settings<",
+      ">Salvar configurações<"
+    ],
+    [
+      ">Upload folder<",
+      ">Enviar pasta<"
+    ],
+    [
+      ">Not connected<",
+      ">Desconectado<"
+    ],
+    [
+      ">Not installed<",
+      ">Não instalado<"
+    ],
+    [
+      ">Not answering<",
+      ">Sem resposta<"
+    ],
+    [
+      ">Not built yet<",
+      ">Ainda não compilado<"
+    ],
+    [
+      ">Balancer port<",
+      ">Porta do balanceador<"
+    ],
+    [
+      ">Build command<",
+      ">Comando de compilação<"
+    ],
+    [
+      ">Start command<",
+      ">Comando de inicialização<"
+    ],
+    [
+      ">Choose a file<",
+      ">Escolher arquivo<"
+    ],
+    [
+      ">Up one folder<",
+      ">Pasta anterior<"
+    ],
+    [
+      ">Every (hours)<",
+      ">Intervalo (horas)<"
+    ],
+    [
+      ">No models yet<",
+      ">Nenhum modelo<"
+    ],
+    [
+      ">Content width<",
+      ">Largura do conteúdo<"
+    ],
+    [
+      ">Accent colour<",
+      ">Cor de destaque<"
+    ],
+    [
+      "title=\"Modules\"",
+      "title=\"Módulos\""
+    ],
+    [
+      "title=\"Network\"",
+      "title=\"Rede\""
+    ],
+    [
+      "title=\"Domains\"",
+      "title=\"Domínios\""
+    ],
+    [
+      "title=\"Restart\"",
+      "title=\"Reiniciar\""
+    ],
+    [
+      "title: 'Log in'",
+      "title: 'Entrar'"
+    ],
+    [
+      "confirm: 'Save'",
+      "confirm: 'Salvar'"
+    ],
+    [
+      "confirm: 'Done'",
+      "confirm: 'Concluído'"
+    ],
+    [
+      ">Request logs<",
+      ">Registros de acesso<"
+    ],
+    [
+      ">Intelligence<",
+      ">Inteligência<"
+    ],
+    [
+      ">Add a device<",
+      ">Adicionar dispositivo<"
+    ],
+    [
+      ">App password<",
+      ">Senha de aplicativo<"
+    ],
+    [
+      ">Model to run<",
+      ">Modelo<"
+    ],
+    [
+      ">New password<",
+      ">Nova senha<"
+    ],
+    [
+      ">Add a domain<",
+      ">Adicionar domínio<"
+    ],
+    [
+      ">Auto-refresh<",
+      ">Atualização automática<"
+    ],
+    [
+      ">Add an entry<",
+      ">Adicionar registro<"
+    ],
+    [
+      ">Your address<",
+      ">Seu endereço<"
+    ],
+    [
+      ">+ My address<",
+      ">+ Meu endereço<"
+    ],
+    [
+      ">Add a widget<",
+      ">Adicionar widget<"
+    ],
+    [
+      "}Add a device<",
+      "}Adicionar dispositivo<"
+    ],
+    [
+      ">Upload files<",
+      ">Enviar arquivos<"
+    ],
+    [
+      ">No locations<",
+      ">Nenhum local<"
+    ],
+    [
+      ">Turn them on<",
+      ">Ativar<"
+    ],
+    [
+      "}Add a widget<",
+      "}Adicionar widget<"
+    ],
+    [
+      "}New document<",
+      "}Novo documento<"
+    ],
+    [
+      "}Add a domain<",
+      "}Adicionar domínio<"
+    ],
+    [
+      "}Add an entry<",
+      "}Adicionar registro<"
+    ],
+    [
+      "title=\"Remove\"",
+      "title=\"Remover\""
+    ],
+    [
+      "title=\"Delete\"",
+      "title=\"Excluir\""
+    ],
+    [
+      ">Deployments<",
+      ">Publicações<"
+    ],
+    [
+      ">Dynamic DNS<",
+      ">DNS dinâmico<"
+    ],
+    [
+      ">All cameras<",
+      ">Todas as câmeras<"
+    ],
+    [
+      ">Live status<",
+      ">Status em tempo real<"
+    ],
+    [
+      ">Add a phone<",
+      ">Adicionar celular<"
+    ],
+    [
+      ">New routine<",
+      ">Nova rotina<"
+    ],
+    [
+      ">IMAP server<",
+      ">Servidor IMAP<"
+    ],
+    [
+      ">ntfy server<",
+      ">Servidor ntfy<"
+    ],
+    [
+      ">CPU threads<",
+      ">Threads da CPU<"
+    ],
+    [
+      ">API address<",
+      ">Endereço da API<"
+    ],
+    [
+      ">Connections<",
+      ">Conexões<"
+    ],
+    [
+      ">Colour mode<",
+      ">Modo de cor<"
+    ],
+    [
+      ">App updates<",
+      ">Atualizações do app<"
+    ],
+    [
+      ">Phone shell<",
+      ">Terminal do celular<"
+    ],
+    [
+      ">Video guide<",
+      ">Guia em vídeo<"
+    ],
+    [
+      "}Setup guide<",
+      "}Guia de configuração<"
+    ],
+    [
+      ">Device name<",
+      ">Nome do dispositivo<"
+    ],
+    [
+      ">Web hosting<",
+      ">Hospedagem web<"
+    ],
+    [
+      ">Deploy hook<",
+      ">Gatilho de publicação<"
+    ],
+    [
+      ">Upload hook<",
+      ">Gatilho de envio<"
+    ],
+    [
+      ">Recent runs<",
+      ">Execuções recentes<"
+    ],
+    [
+      "}Add a phone<",
+      "}Adicionar celular<"
+    ],
+    [
+      "}New routine<",
+      "}Nova rotina<"
+    ],
+    [
+      ">Quick links<",
+      ">Atalhos<"
+    ],
+    [
+      ">Temperature<",
+      ">Temperatura<"
+    ],
+    [
+      "title=\"Files\"",
+      "title=\"Arquivos\""
+    ],
+    [
+      "label: 'Name'",
+      "label: 'Nome'"
+    ],
+    [
+      ">Workspace <",
+      ">Área de trabalho <"
+    ],
+    [
+      ">This phone<",
+      ">Este celular<"
+    ],
+    [
+      ">ntfy topic<",
+      ">Tópico ntfy<"
+    ],
+    [
+      ">Appearance<",
+      ">Aparência<"
+    ],
+    [
+      ">Customize…<",
+      ">Personalizar…<"
+    ],
+    [
+      ">Microphone<",
+      ">Microfone<"
+    ],
+    [
+      ">New folder<",
+      ">Nova pasta<"
+    ],
+    [
+      ">Disconnect<",
+      ">Desconectar<"
+    ],
+    [
+      ">Applies to<",
+      ">Aplica-se a<"
+    ],
+    [
+      ">Allow rule<",
+      ">Permitir acesso<"
+    ],
+    [
+      ">Save rules<",
+      ">Salvar regras<"
+    ],
+    [
+      "}Up to date<",
+      "}Atualizado<"
+    ],
+    [
+      "}Open IPCam<",
+      "}Abrir IPCam<"
+    ],
+    [
+      ">Clear data<",
+      ">Limpar dados<"
+    ],
+    [
+      "}Replicated<",
+      "}Replicado<"
+    ],
+    [
+      ">Replicated<",
+      ">Replicado<"
+    ],
+    [
+      ">Turn on AI<",
+      ">Ativar IA<"
+    ],
+    [
+      ">Dashboards<",
+      ">Painéis<"
+    ],
+    [
+      "}Add widget<",
+      "}Adicionar widget<"
+    ],
+    [
+      ">Menu items<",
+      ">Itens do menu<"
+    ],
+    [
+      ">Up to date<",
+      ">Atualizado<"
+    ],
+    [
+      ">Take photo<",
+      ">Tirar foto<"
+    ],
+    [
+      "}Take photo<",
+      "}Tirar foto<"
+    ],
+    [
+      "title=\"Mail\"",
+      "title=\"E-mail\""
+    ],
+    [
+      "title=\"Edit\"",
+      "title=\"Editar\""
+    ],
+    [
+      "title=\"Logs\"",
+      "title=\"Registros\""
+    ],
+    [
+      "title=\"Copy\"",
+      "title=\"Copiar\""
+    ],
+    [
+      "label: 'Off'",
+      "label: 'Desativado'"
+    ],
+    [
+      ">Databases<",
+      ">Bancos de dados<"
+    ],
+    [
+      ">Documents<",
+      ">Documentos<"
+    ],
+    [
+      ">AI models<",
+      ">Modelos de IA<"
+    ],
+    [
+      ">IP / name<",
+      ">IP / nome<"
+    ],
+    [
+      ">Last seen<",
+      ">Última atividade<"
+    ],
+    [
+      ">All hosts<",
+      ">Todos os hosts<"
+    ],
+    [
+      ">Last 1000<",
+      ">Últimos 1000<"
+    ],
+    [
+      ">Deny rule<",
+      ">Bloquear acesso<"
+    ],
+    [
+      ">Dashboard<",
+      ">Painel<"
+    ],
+    [
+      ">Web sites<",
+      ">Sites<"
+    ],
+    [
+      ">Audit log<",
+      ">Registro de auditoria<"
+    ],
+    [
+      ">Customize<",
+      ">Personalizar<"
+    ],
+    [
+      ">Checking…<",
+      ">Verificando…<"
+    ],
+    [
+      ">Connected<",
+      ">Conectado<"
+    ],
+    [
+      ">Every day<",
+      ">Todos os dias<"
+    ],
+    [
+      ">OLED care<",
+      ">Proteção OLED<"
+    ],
+    [
+      ">Password<",
+      ">Senha<"
+    ],
+    [
+      ">Overview<",
+      ">Visão geral<"
+    ],
+    [
+      ">Settings<",
+      ">Configurações<"
+    ],
+    [
+      ">Jump to…<",
+      ">Ir para…<"
+    ],
+    [
+      ">Services<",
+      ">Serviços<"
+    ],
+    [
+      ">Turn on <",
+      ">Ativar <"
+    ],
+    [
+      ">New chat<",
+      ">Nova conversa<"
+    ],
+    [
+      ">Routines<",
+      ">Rotinas<"
+    ],
+    [
+      ">Download<",
+      ">Baixar<"
+    ],
+    [
+      ">Discover<",
+      ">Buscar<"
+    ],
+    [
+      ">Found by<",
+      ">Detectado por<"
+    ],
+    [
+      ">Built-in<",
+      ">Integrados<"
+    ],
+    [
+      ">SSH port<",
+      ">Porta SSH<"
+    ],
+    [
+      ">Announce<",
+      ">Anunciar<"
+    ],
+    [
+      ">Modified<",
+      ">Modificado<"
+    ],
+    [
+      ">SSH keys<",
+      ">Chaves SSH<"
+    ],
+    [
+      ">Sessions<",
+      ">Sessões<"
+    ],
+    [
+      ">Last 100<",
+      ">Últimos 100<"
+    ],
+    [
+      ">Last 250<",
+      ">Últimos 250<"
+    ],
+    [
+      ">Last 500<",
+      ">Últimos 500<"
+    ],
+    [
+      "}Settings<",
+      "}Configurações<"
+    ],
+    [
+      ">Address <",
+      ">Endereço <"
+    ],
+    [
+      ">From Git<",
+      ">Via Git<"
+    ],
+    [
+      ">Location<",
+      ">Local<"
+    ],
+    [
+      ">Loading…<",
+      ">Carregando…<"
+    ],
+    [
+      ">Show log<",
+      ">Mostrar registro<"
+    ],
+    [
+      "}Download<",
+      "}Baixar<"
+    ],
+    [
+      ">Base URL<",
+      ">URL base<"
+    ],
+    [
+      ">Copy key<",
+      ">Copiar chave<"
+    ],
+    [
+      ">Weekdays<",
+      ">Dias úteis<"
+    ],
+    [
+      "}Previous<",
+      "}Anterior<"
+    ],
+    [
+      ">Disabled<",
+      ">Desativado<"
+    ],
+    [
+      "title=\"AI\"",
+      "title=\"IA\""
+    ],
+    [
+      ">Modules<",
+      ">Módulos<"
+    ],
+    [
+      ">Network<",
+      ">Rede<"
+    ],
+    [
+      ">Domains<",
+      ">Domínios<"
+    ],
+    [
+      ">Devices<",
+      ">Dispositivos<"
+    ],
+    [
+      ">Log out<",
+      ">Sair<"
+    ],
+    [
+      ">Context<",
+      ">Contexto<"
+    ],
+    [
+      ">Service<",
+      ">Serviço<"
+    ],
+    [
+      ">API key<",
+      ">Chave da API<"
+    ],
+    [
+      ">Connect<",
+      ">Conectar<"
+    ],
+    [
+      ">Message<",
+      ">Mensagem<"
+    ],
+    [
+      ">Actions<",
+      ">Ações<"
+    ],
+    [
+      ">Add key<",
+      ">Adicionar chave<"
+    ],
+    [
+      ">History<",
+      ">Histórico<"
+    ],
+    [
+      ">Refresh<",
+      ">Atualizar<"
+    ],
+    [
+      "}Open AI<",
+      "}Abrir IA<"
+    ],
+    [
+      "}Memory <",
+      "}Memória <"
+    ],
+    [
+      ">Turn on<",
+      ">Ativar<"
+    ],
+    [
+      ">Runtime<",
+      ">Ambiente de execução<"
+    ],
+    [
+      ">Dismiss<",
+      ">Dispensar<"
+    ],
+    [
+      "}Approve<",
+      "}Aprovar<"
+    ],
+    [
+      ">Approve<",
+      ">Aprovar<"
+    ],
+    [
+      ">Install<",
+      ">Instalar<"
+    ],
+    [
+      "}Refresh<",
+      "}Atualizar<"
+    ],
+    [
+      ">New key<",
+      ">Nova chave<"
+    ],
+    [
+      ">Run now<",
+      ">Executar agora<"
+    ],
+    [
+      ">Look up<",
+      ">Consultar<"
+    ],
+    [
+      ">Sidebar<",
+      ">Menu lateral<"
+    ],
+    [
+      ">Display<",
+      ">Tela<"
+    ],
+    [
+      ">Default<",
+      ">Padrão<"
+    ],
+    [
+      ">Columns<",
+      ">Colunas<"
+    ],
+    [
+      ">Account<",
+      ">Conta<"
+    ],
+    [
+      ">Address<",
+      ">Endereço<"
+    ],
+    [
+      ">Preview<",
+      ">Prévia<"
+    ],
+    [
+      "}Preview<",
+      "}Prévia<"
+    ],
+    [
+      ">Log in<",
+      ">Entrar<"
+    ],
+    [
+      ">System<",
+      ">Sistema<"
+    ],
+    [
+      ">Briefs<",
+      ">Resumos<"
+    ],
+    [
+      ">Run on<",
+      ">Executar em<"
+    ],
+    [
+      ">Cancel<",
+      ">Cancelar<"
+    ],
+    [
+      ">Listen<",
+      ">Ouvir<"
+    ],
+    [
+      ">Upload<",
+      ">Enviar<"
+    ],
+    [
+      ">Action<",
+      ">Ação<"
+    ],
+    [
+      ">Revert<",
+      ">Desfazer<"
+    ],
+    [
+      ">Export<",
+      ">Exportar<"
+    ],
+    [
+      ">Import<",
+      ">Importar<"
+    ],
+    [
+      "}Update<",
+      "}Atualizar<"
+    ],
+    [
+      "}Remove<",
+      "}Remover<"
+    ],
+    [
+      "}Manage<",
+      "}Gerenciar<"
+    ],
+    [
+      "}Delete<",
+      "}Excluir<"
+    ],
+    [
+      ">Policy<",
+      ">Política<"
+    ],
+    [
+      ">Folder<",
+      ">Pasta<"
+    ],
+    [
+      ">Reject<",
+      ">Recusar<"
+    ],
+    [
+      "}Rename<",
+      "}Renomear<"
+    ],
+    [
+      ">Update<",
+      ">Atualizar<"
+    ],
+    [
+      ">Pinned<",
+      ">Fixados<"
+    ],
+    [
+      ">Themes<",
+      ">Temas<"
+    ],
+    [
+      ">Tables<",
+      ">Tabelas<"
+    ],
+    [
+      ">Client<",
+      ">Cliente<"
+    ],
+    [
+      ">Result<",
+      ">Resultado<"
+    ],
+    [
+      "}Import<",
+      "}Importar<"
+    ],
+    [
+      "}Export<",
+      "}Exportar<"
+    ],
+    [
+      ">Device<",
+      ">Dispositivo<"
+    ],
+    [
+      ">Phone<",
+      ">Celular<"
+    ],
+    [
+      ">Files<",
+      ">Arquivos<"
+    ],
+    [
+      ">Clear<",
+      ">Limpar<"
+    ],
+    [
+      ">Tools<",
+      ">Ferramentas<"
+    ],
+    [
+      ">Light<",
+      ">Claro<"
+    ],
+    [
+      ">Close<",
+      ">Fechar<"
+    ],
+    [
+      ">Type <",
+      ">Tipo <"
+    ],
+    [
+      ">Allow<",
+      ">Permitir<"
+    ],
+    [
+      ">Rules<",
+      ">Regras<"
+    ],
+    [
+      ">Agent<",
+      ">Agente<"
+    ],
+    [
+      ">Guide<",
+      ">Guia<"
+    ],
+    [
+      ">Reset<",
+      ">Redefinir<"
+    ],
+    [
+      ">Retry<",
+      ">Tentar novamente<"
+    ],
+    [
+      ">Open <",
+      ">Abrir <"
+    ],
+    [
+      ">Users<",
+      ">Usuários<"
+    ],
+    [
+      ">Model<",
+      ">Modelo<"
+    ],
+    [
+      ">Style<",
+      ">Estilo<"
+    ],
+    [
+      ">Names<",
+      ">Nomes<"
+    ],
+    [
+      "}Query<",
+      "}Consulta<"
+    ],
+    [
+      ">Error<",
+      ">Erro<"
+    ],
+    [
+      ">Mail<",
+      ">E-mail<"
+    ],
+    [
+      ">Auto<",
+      ">Automático<"
+    ],
+    [
+      ">Send<",
+      ">Enviar<"
+    ],
+    [
+      ">Port<",
+      ">Porta<"
+    ],
+    [
+      ">Save<",
+      ">Salvar<"
+    ],
+    [
+      ">Name<",
+      ">Nome<"
+    ],
+    [
+      ">Dark<",
+      ">Escuro<"
+    ],
+    [
+      ">Live<",
+      ">Ao vivo<"
+    ],
+    [
+      ">Size<",
+      ">Tamanho<"
+    ],
+    [
+      ">Deny<",
+      ">Bloquear<"
+    ],
+    [
+      ">Note<",
+      ">Nota<"
+    ],
+    [
+      ">Back<",
+      ">Voltar<"
+    ],
+    [
+      ">Next<",
+      ">Avançar<"
+    ],
+    [
+      "}Open<",
+      "}Abrir<"
+    ],
+    [
+      "}Logs<",
+      "}Registros<"
+    ],
+    [
+      ">Open<",
+      ">Abrir<"
+    ],
+    [
+      ">None<",
+      ">Nenhum<"
+    ],
+    [
+      ">From<",
+      ">De<"
+    ],
+    [
+      "}Pair<",
+      "}Parear<"
+    ],
+    [
+      "}Edit<",
+      "}Editar<"
+    ],
+    [
+      ">When<",
+      ">Quando<"
+    ],
+    [
+      ">Read<",
+      ">Ler<"
+    ],
+    [
+      ">Then<",
+      ">Depois<"
+    ],
+    [
+      ">Mode<",
+      ">Modo<"
+    ],
+    [
+      ">Text<",
+      ">Texto<"
+    ],
+    [
+      "}Done<",
+      "}Concluído<"
+    ],
+    [
+      ">Type<",
+      ">Tipo<"
+    ],
+    [
+      ">Time<",
+      ">Hora<"
+    ],
+    [
+      "}Copy<",
+      "}Copiar<"
+    ],
+    [
+      ">Done<",
+      ">Concluído<"
+    ],
+    [
+      ">Rows<",
+      ">Linhas<"
+    ],
+    [
+      "}Test<",
+      "}Testar<"
+    ],
+    [
+      ">Font<",
+      ">Fonte<"
+    ],
+    [
+      ">All<",
+      ">Todos<"
+    ],
+    [
+      ">off<",
+      ">Desativado<"
+    ],
+    [
+      ">Off<",
+      ">Desativado<"
+    ],
+    [
+      ">Add<",
+      ">Adicionar<"
+    ],
+    [
+      ">App<",
+      ">Aplicativo<"
+    ],
+    [
+      "}New<",
+      "}Novo<"
+    ],
+    [
+      ">AI<",
+      ">IA<"
+    ],
+    [
+      ">On<",
+      ">Ativado<"
+    ],
+    [
+      ">At<",
+      ">Às<"
+    ]
+  ]
+}
