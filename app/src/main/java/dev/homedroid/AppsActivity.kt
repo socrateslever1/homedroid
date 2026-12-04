@@ -367,6 +367,7 @@ class AppsActivity : MobileActivity() {
             design.snackbar("Wait for the current job to finish")
             return
         }
+        ServerService.checkCapitalFlow()
         val started = AppUpdates.maybeCheckAsync(this, force = true)
         design.snackbar(if (started) "Checking for updates…" else "Install an app first")
         refresh()
@@ -414,6 +415,15 @@ class AppsActivity : MobileActivity() {
             setDisabled(app, !on)
         }
         g.item(run.view)
+        if (app.id == CapitalFlowUpdates.ID) {
+            g.item(design.switchRow(Icon.Refresh,
+                tr("Atualização automática", "Automatic updates"),
+                tr("Recebe versões estáveis assinadas sem atualizar o APK.", "Receives signed stable versions independently of the APK."),
+                cfg.capitalFlowAutoUpdate) { on ->
+                cfg.capitalFlowAutoUpdate = on
+                if (on) ServerService.checkCapitalFlow()
+            }.view)
+        }
         val upd = AppUpdates.statusFor(this, apps, alpine, app)
         val (updTitle, updSub, updEnabled) = when (upd?.status) {
             AppUpdatesCore.STATUS_OUTDATED -> Triple(

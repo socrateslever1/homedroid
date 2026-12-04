@@ -65,6 +65,8 @@ class ServerService : Service() {
         /** Brings [app] to the newest version: its Alpine packages, images and install script. Data is kept. */
         fun update(ctx: Context, app: AppDef) = startJob(ctx, ACTION_UPDATE, app)
 
+        fun checkCapitalFlow() { current?.queueCapitalFlowCheck(true) }
+
         /** Updates each app in [ids] sequentially inside a single batched server restart. */
         fun updateAll(ctx: Context, ids: List<String>) {
             if (ids.isEmpty()) return
@@ -133,6 +135,7 @@ class ServerService : Service() {
     private val installer = Executors.newSingleThreadExecutor()
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
     private val storeMonitor = Executors.newSingleThreadScheduledExecutor()
+    private val capitalFlowPending = java.util.concurrent.atomic.AtomicBoolean(false)
     private val diagnostics by lazy { ServerDiagnostics(applicationContext) }
     private var dashboard: Dashboard? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -183,6 +186,7 @@ class ServerService : Service() {
         // Phones joining or leaving change the balancer's upstreams.
         scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         scheduler.scheduleWithFixedDelay({ Updater.checkAvailabilityAsync(applicationContext) }, 5, 15 * 60L, TimeUnit.SECONDS)
+        scheduler.scheduleWithFixedDelay({ queueCapitalFlowCheck(false) }, 2, 15, TimeUnit.MINUTES)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
     }
@@ -314,11 +318,37 @@ class ServerService : Service() {
         }
     }
 
+    private fun queueCapitalFlowCheck(manual: Boolean) {
+        if (!active || !capitalFlowPending.compareAndSet(false, true)) return
+        try {
+            installer.execute {
+                try {
+                    val paths = Paths(this)
+                    val apps = Apps(this, paths)
+                    val app = apps.catalog.firstOrNull { it.id == CapitalFlowUpdates.ID } ?: return@execute
+                    if (!active || !apps.isInstalled(app) || Config(this).isDisabled(app.id)) return@execute
+                    val auto = Config(this).capitalFlowAutoUpdate
+                    if (!manual && !auto) return@execute
+                    val error = CapitalFlowUpdates.sync(this, Alpine(this, paths), auto)
+                    if (error != null) Jobs.line("CapitalFlow update: " + error)
+                } finally { capitalFlowPending.set(false) }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) { capitalFlowPending.set(false) }
+    }
+
     private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean) {
         val paths = Paths(this)
         val apps = Apps(this, paths)
         val app = apps.catalog.firstOrNull { it.id == id } ?: return
         val alpine = Alpine(this, paths)
+        if (action == ACTION_UPDATE && app.id == CapitalFlowUpdates.ID) {
+            if (!apps.isInstalled(app)) return
+            Jobs.begin("Atualizando CapitalFlow Cloud")
+            try { Jobs.finish(CapitalFlowUpdates.sync(this, alpine, true)) }
+            catch (e: Exception) { Jobs.finish(e.message ?: "CapitalFlow update failed") }
+            return
+        }
+        if (app.id == CapitalFlowUpdates.ID) CapitalFlowUpdates.reset()
         val install = action == ACTION_INSTALL
         if (install && apps.isInstalled(app)) return // duplicate queued install is a no-op
         Jobs.begin(
@@ -412,7 +442,8 @@ class ServerService : Service() {
         val paths = Paths(this)
         val apps = Apps(this, paths)
         val requested = requestedIds.toSet()
-        val targets = apps.installed().filter { it.id in requested }
+        if (CapitalFlowUpdates.ID in requested) runJob(CapitalFlowUpdates.ID, ACTION_UPDATE, false, false)
+        val targets = apps.installed().filter { it.id in requested && it.id != CapitalFlowUpdates.ID }
         if (targets.isEmpty()) return
         val alpine = Alpine(this, paths)
         Jobs.begin("Updating ${targets.size} app${if (targets.size == 1) "" else "s"}")

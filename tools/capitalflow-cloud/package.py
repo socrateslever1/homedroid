@@ -8,6 +8,7 @@ for p in src.rglob("*"):
     assert not p.is_symlink(), f"Unexpected symlink {p}"
     assert p.is_file() or p.is_dir(), f"Unexpected file type {p}"
     assert not any(part.startswith(".env") or part == ".git" for part in p.relative_to(src).parts), p
+assert sum(p.stat().st_size for p in src.rglob("*") if p.is_file()) < 512*1024*1024, "Uncompressed bundle exceeds 512 MiB"
 with tarfile.open(out,"w:gz") as tar:
     for p in sorted(src.iterdir()):
         tar.add(p, arcname=p.name)

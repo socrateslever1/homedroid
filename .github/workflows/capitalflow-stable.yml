@@ -1,0 +1,139 @@
+name: CapitalFlow stable channel
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/capitalflow-stable.yml'
+      - 'tools/capitalflow-cloud/**'
+permissions:
+  contents: read
+concurrency:
+  group: capitalflow-cloud-stable
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'socrateslever1/homedroid' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      commit: ${{ steps.resolve.outputs.commit }}
+      build: ${{ steps.resolve.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: resolve
+        name: Resolve the deployed CapitalFlow version and require green quality gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          build=$(curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 30 -H 'Cache-Control: no-cache' https://capflow.pages.dev/version.json | jq -er .buildId)
+          [[ "$build" =~ ^[0-9a-f]{12}-[a-z0-9]{1,24}-[0-9a-f]{8}$ ]]
+          if gh release download capitalflow-cloud-stable --repo "$GITHUB_REPOSITORY" -p manifest.json -D "$RUNNER_TEMP" 2>/dev/null; then
+            published=$(jq -r '.payload | @base64d | fromjson | .productionBuildId' "$RUNNER_TEMP/manifest.json" || true)
+            if [ "$published" = "$build" ]; then exit 0; fi
+          fi
+          commit=$(gh api "repos/socrateslever1/CapitalFlow/commits/${build%%-*}" --jq .sha)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ && "$commit" == "${build%%-*}"* ]]
+          relation=$(gh api "repos/socrateslever1/CapitalFlow/compare/$commit...main" --jq .status)
+          [[ "$relation" == identical || "$relation" == ahead ]]
+          ok=$(gh api "repos/socrateslever1/CapitalFlow/actions/workflows/quality-gates.yml/runs?head_sha=$commit&branch=main&status=success&per_page=10" --jq '[.workflow_runs[] | select(.conclusion=="success" and .event=="push")] | length')
+          if [ "$ok" -eq 0 ]; then echo "Production commit does not yet have green quality gates"; exit 0; fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.resolve.outputs.commit != ''
+        with:
+          repository: socrateslever1/CapitalFlow
+          ref: ${{ steps.resolve.outputs.commit }}
+          path: capitalflow-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.resolve.outputs.commit != ''
+        with:
+          node-version: 24
+      - name: Build exact deployed source without signing credentials
+        if: steps.resolve.outputs.commit != ''
+        working-directory: capitalflow-source
+        env:
+          GITHUB_SHA: ${{ steps.resolve.outputs.commit }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Validate and package the real Alpine installation
+        if: steps.resolve.outputs.commit != ''
+        run: |
+          set -euo pipefail
+          python3 tools/capitalflow-cloud/package.py capitalflow-source/dist "$RUNNER_TEMP/bundle.tar.gz"
+          python3 tools/capitalflow-cloud/smoke.py "$RUNNER_TEMP/bundle.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: steps.resolve.outputs.commit != ''
+        with:
+          name: stable-capitalflow
+          path: ${{ runner.temp }}/bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: package
+    if: needs.package.outputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      COMMIT: ${{ needs.package.outputs.commit }}
+      BUILD: ${{ needs.package.outputs.build }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v4
+        with:
+          name: stable-capitalflow
+          path: ${{ runner.temp }}/stable
+      - name: Verify production has not changed and sign the package manifest
+        env:
+          HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
+          HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
+          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
+          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/stable-key"' EXIT
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$BUILD" =~ ^[0-9a-f]{12}-[a-z0-9]{1,24}-[0-9a-f]{8}$ && "$BUILD" == "${COMMIT:0:12}"-* ]]
+          current=$(curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 30 -H 'Cache-Control: no-cache' https://capflow.pages.dev/version.json | jq -er .buildId)
+          test "$current" = "$BUILD"
+          cd "$RUNNER_TEMP/stable"
+          digest=$(sha256sum bundle.tar.gz | cut -d' ' -f1)
+          size=$(wc -c < bundle.tar.gz)
+          test "$size" -gt 0 && test "$size" -le 157286400
+          jq -n --arg commit "$COMMIT" --arg build "$BUILD" --arg digest "$digest" --argjson size "$size" '{schema:1,commit:$commit,productionBuildId:$build,sha256:$digest,size:$size}' > payload.json
+          : "${HOMEDROID_KEYSTORE_B64:?missing production signing key}"
+          printf '%s' "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stable-key"
+          java "$GITHUB_WORKSPACE/tools/capitalflow-cloud/SignManifest.java" "$RUNNER_TEMP/stable-key" payload.json manifest.json
+          mv bundle.tar.gz "capitalflow-$digest.tar.gz"
+      - name: Publish the immutable package before advancing the signed manifest
+        run: |
+          set -euo pipefail
+          tag=capitalflow-cloud-stable
+          cd "$RUNNER_TEMP/stable"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "CapitalFlow Cloud — stable update channel" --notes "Signed independent frontend packages; not an Android APK release."
+          fi
+          asset=$(basename capitalflow-*.tar.gz)
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+            gh release upload "$tag" "$asset" --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release upload "$tag" manifest.json --clobber --repo "$GITHUB_REPOSITORY"

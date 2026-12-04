@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.9.9.6",
+    "pt": {
+      "title": "CapitalFlow: atualização independente",
+      "notes": [
+        "Verificação automática de versões estáveis do CapitalFlow em produção.",
+        "Pacotes assinados, validação SHA-256 e troca atômica com recuperação em caso de falha.",
+        "Atualização manual ou automática pela loja, sem novo APK para cada versão do CapitalFlow.",
+        "Banco de dados original preservado; validação em aparelhos reais ainda necessária."
+      ]
+    },
+    "en": {
+      "title": "CapitalFlow: independent updates",
+      "notes": [
+        "Checks published stable CapitalFlow builds automatically.",
+        "Signed packages, SHA-256 integrity and atomic switch with rollback on failure.",
+        "Manual or automatic store updates independent of the Android APK.",
+        "Original cloud database preserved; physical-device validation still required."
+      ]
+    }
+  },
+  {
     "version": "0.9.9.5",
     "pt": {
       "title": "Central de diagnóstico e proteção",

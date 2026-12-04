@@ -3,6 +3,14 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 0.9.9.6 — edição brasileira
+
+- CapitalFlow Cloud: canal independente de atualizações assinadas, com validação da versão em produção, teste de integridade, troca atômica e recuperação da versão anterior se a verificação HTTP falhar.
+- Atualização automática opcional na loja enquanto o servidor está ativo, além da atualização manual.
+- Site e histórico de versões atualizados. Testes em aparelho real continuam necessários.
+
+[Notas da versão](docs/releases/v0.9.9.6.md).
+
 ## 0.9.9.5 — edição brasileira (em preparação)
 
 - Central de diagnóstico, alertas opcionais de bateria, temperatura, RAM e armazenamento.

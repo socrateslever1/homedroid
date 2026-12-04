@@ -41,6 +41,11 @@ class Config(ctx: Context) {
         get() = prefs.getInt("standby_minutes", BurnIn.DEFAULT_MINUTES).coerceIn(1, 60)
         set(v) = prefs.edit().putInt("standby_minutes", v.coerceIn(1, 60)).apply()
 
+    /** Automatic signed CapitalFlow frontend updates, while the local service runs. */
+    var capitalFlowAutoUpdate: Boolean
+        get() = prefs.getBoolean("capitalflow_auto_update", true)
+        set(v) = prefs.edit().putBoolean("capitalflow_auto_update", v).apply()
+
     var healthAlerts: Boolean
         get() = prefs.getBoolean("health_alerts", false)
         set(v) = prefs.edit().putBoolean("health_alerts", v).apply()
