@@ -58,7 +58,7 @@ function localize(html, faq = false) {
   if (!faq) {
     const released = release?.version === brand.technicalVersion;
     const edition = brand.edition + ' ' + brand.editionVersion + (released ? '' : ' · em preparação');
-    s = s.replace('</main>', '<section class="wrap section"><h2>ServerDroid — '+edition+'</h2><p>Um servidor no Android.</p><p>Em homenagem a '+brand.edition+'.</p></section></main>');
+    s = s.replace('</main>', '<section class="wrap section"><h2>ServerDroid — '+edition+'</h2><p>Um servidor no Android.</p><p>Versão '+edition+'</p></section></main>');
     if (released) s = s.replace('<h2>ServerDroid '+release.version+'</h2>', '<h2>ServerDroid — '+edition+'</h2><p>Versão técnica '+release.version+'</p>');
   }
   return s;

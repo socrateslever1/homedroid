@@ -24,7 +24,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-**Heitor 1.0** é a primeira edição com a nova marca, em homenagem a Heitor. A série vai de Heitor 1.0 a Heitor 5.0; a próxima terá nome definido pelo mantenedor. A numeração técnica e a assinatura seguem contínuas.
+**Versão Heitor 1.0** é a primeira edição com a nova marca. A série vai de Heitor 1.0 a Heitor 5.0; a próxima terá nome definido pelo mantenedor. A numeração técnica e a assinatura seguem contínuas.
 
 ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 

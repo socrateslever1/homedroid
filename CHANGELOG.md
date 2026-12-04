@@ -3,6 +3,12 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 1.0.1 — ServerDroid · Versão Heitor 1.0 (em preparação)
+
+- Diagnóstico do canal de atualização CapitalFlow e publicação independente.
+- Mensagens da loja e indicadores de recursos em português.
+- Identificação simplificada da edição.
+
 ## 1.0.0 — ServerDroid · Heitor 1.0 (em preparação)
 
 - Nova marca, ícone vetorial, painel web, interface Desktop, ícones principais e homenagem a Heitor. Identificador Android e processo de assinatura preservados.
