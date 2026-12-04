@@ -60,12 +60,14 @@ jobs:
         if: steps.resolve.outputs.commit != ''
         working-directory: capitalflow-source
         env:
-          GITHUB_SHA: ${{ steps.resolve.outputs.commit }}
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.commit }}
+          CF_PAGES_COMMIT_SHA: ${{ steps.resolve.outputs.commit }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
           npm ci --no-audit --no-fund
           npm run build
+          node -e 'const b=JSON.parse(require("node:fs").readFileSync("dist/version.json","utf8")).buildId; if (!b.startsWith(process.env.SOURCE_COMMIT.slice(0,12)+"-")) process.exit(1);'
       - name: Validate and package the real Alpine installation
         if: steps.resolve.outputs.commit != ''
         run: |
