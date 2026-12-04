@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selectAndroidRelease } from './android-release.mjs';
+import { renderLanding } from './serverdroid-landing.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const repo = 'socrateslever1/homedroid';
@@ -70,13 +71,13 @@ if (out === root || out.startsWith(path.join(root, 'site') + path.sep) || out ==
 fs.mkdirSync(path.join(out, 'faq'), { recursive: true });
 const site = path.join(root, 'site');
 for (const [from, to, faq] of [['pt-br/index.html', 'index.html', false], ['pt-br/faq/index.html', 'faq/index.html', true]]) {
-  const html = localize(fs.readFileSync(path.join(site, from), 'utf8'), faq);
+  const html = faq ? localize(fs.readFileSync(path.join(site, from), 'utf8'), true) : renderLanding(brand, release);
   if (!html.includes('<html lang="pt-BR">') || !html.includes(origin) || html.includes('github.com/sudiptacmd/homedroid/releases/download/') || html.includes('github.com/sudiptacmd/homedroid')) throw new Error('Invalid fork page: ' + from);
   if (!html.includes('Desenvolvimento e manutenção da edição brasileira:') || !html.includes('Sócrates Lever') || !html.includes('Sudipta Goswami')) throw new Error('Missing fork or original attribution: ' + from);
   if (!faq && !html.includes('id="edicao-brasileira"')) throw new Error('Missing fork differences');
   fs.writeFileSync(path.join(out, to), html);
 }
-for (const file of ['styles.css', 'img/homedroid-mark.svg', 'img/social-preview.png', 'img/serverdroid-social.svg', 'media/dashboard-desktop.webp', 'media/phone-overview-light.webp']) {
+for (const file of ['styles.css', 'serverdroid.css', 'img/homedroid-mark.svg', 'img/social-preview.png', 'img/serverdroid-social.svg', 'media/dashboard-desktop.webp', 'media/phone-overview-light.webp']) {
   const target = path.join(out, file);
   fs.mkdirSync(path.dirname(target), {recursive: true});
   fs.copyFileSync(path.join(site, file), target);
