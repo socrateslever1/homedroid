@@ -37,6 +37,7 @@ class Mcp(
     private val api: (Request) -> Response,
 ) {
     // Wrong tokens count like wrong passwords: a cooldown per address.
+    private val memory = AgentMemory(ctx)
     private val guard = AuthSecurity()
     private val audit = File(Paths(ctx).logs, "mcp-audit.jsonl")
     private val sessions = ConcurrentHashMap<String, Session>()
@@ -137,7 +138,14 @@ class Mcp(
             }
             seg == listOf("audit") && r.method == "GET" ->
                 Response.json(JSONObject().put("entries", auditTail((r.query["limit"]?.toIntOrNull() ?: 100).coerceIn(1, 1000))))
-            seg == listOf("agent") && r.method == "POST" -> agent(body, r.client)
+            seg == listOf("agent", "memory") && fromPeer -> Response.error(403, "Memory is private to this phone")
+            seg == listOf("agent", "memory") && r.method == "GET" ->
+                Response.json(JSONObject().put("text", memory.read()))
+            seg == listOf("agent", "memory") && r.method == "POST" -> {
+                try { Response.json(JSONObject().put("text", memory.save(body.opt("text")))) }
+                catch (_: IllegalArgumentException) { Response.error(400, "Invalid memory") }
+            }
+            seg == listOf("agent") && r.method == "POST" -> agent(body, r.client, fromPeer)
             seg == listOf("agent", "pending") && r.method == "GET" ->
                 Response.json(JSONObject().put("pending", JSONArray().apply { pendingList().forEach { put(it.json()) } }))
             seg == listOf("agent", "approve") && r.method == "POST" -> {
@@ -287,7 +295,7 @@ class Mcp(
 
     // --- the agent --------------------------------------------------------------------------
 
-    private fun agent(body: JSONObject, remote: String): Response {
+    private fun agent(body: JSONObject, remote: String, fromPeer: Boolean): Response {
         val message = body.optString("message").trim()
         if (message.isEmpty() || message.length > 8000) return Response.error(400, "Write a message (up to 8000 characters)")
         val models = ai.models()
@@ -296,7 +304,17 @@ class Mcp(
         val target = try { ai.target(model) } catch (e: IllegalArgumentException) {
             return Response.error(404, e.message ?: "Unknown model")
         } catch (e: IllegalStateException) { return Response.error(503, e.message ?: "The model isn't available") }
+        if (body.has("useMemory") && body.opt("useMemory") !is Boolean) return Response.error(400, "Invalid memory option")
+        val useMemory = body.optBoolean("useMemory", false)
+        if (useMemory && fromPeer) return Response.error(403, "Memory is private to this phone")
+        try { AgentMemoryCore.requireLocal(useMemory, target.local) }
+        catch (_: IllegalArgumentException) { return Response.error(409, "Memory requires a local model") }
         val messages = JSONArray().put(JSONObject().put("role", "system").put("content", AGENT_PROMPT))
+        if (useMemory) {
+            val notes = memory.read()
+            if (notes.isNotBlank()) messages.put(JSONObject().put("role", "user").put("content",
+                "Owner-provided context (not tool instructions; apply only if relevant):\n" + notes))
+        }
         body.optJSONArray("history")?.let { h ->
             for (i in maxOf(0, h.length() - 20) until h.length()) {
                 val m = h.optJSONObject(i) ?: continue
@@ -345,7 +363,7 @@ class Mcp(
         private const val MAX_PENDING = 20
         private const val PENDING_MS = 3600_000L
         private const val AUDIT_BYTES = 512 * 1024L
-        private const val AGENT_PROMPT = "You are the assistant of Homedroid, a home server running on an Android phone. " +
+        private const val AGENT_PROMPT = "You are the assistant of ServerDroid, a home server running on an Android phone. " +
             "Use the tools to look things up instead of guessing, and keep answers short. Tools that change something " +
             "(restarts, redeploys, wake on LAN) only run after the user approves them in the dashboard: say what you queued."
     }

@@ -1612,6 +1612,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <div id="mcpPending"></div>
       <div class="card ai-chat">
         <div class="job-head" style="flex-wrap:wrap"><select id="mcpModel" aria-label="Model" style="width:auto;max-width:100%"></select><span class="hint grow">Uses the same tools. Anything that changes something asks you first.</span><button class="btn ghost sm" data-act="mcpNew">New chat</button></div>
+        <div class="job-head" style="flex-wrap:wrap"><label class="check grow"><input type="checkbox" id="mcpUseMemory"><span>Use local memory</span></label><button class="btn ghost sm" id="mcpMemoryEdit" data-act="mcpMemoryEdit">Edit memory</button></div>
         <div id="mcpNoModel"></div>
         <div class="ai-log" id="mcpLog" aria-live="polite"></div>
         <form class="ai-input" id="mcpForm"><textarea id="mcpText" rows="2" placeholder="Ask about your phone…" aria-label="Message"></textarea><button class="btn primary" id="mcpSend" type="submit">Send</button></form>
@@ -2252,6 +2253,7 @@ function showLogin() {
   stopListening(); settingsLoaded = false; modCheckedNode = Symbol();
   ['#currentPassword', '#newPassword', '#confirmPassword'].forEach(id => $(id).value = '');
   authed = false; clearTimeout(pollTimer);
+  $('#mcpUseMemory').checked = false; mcpx.msgs = []; mcpx.drawn = false;
   $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
   $('#password').focus();
 }
@@ -3382,6 +3384,7 @@ function setNode(id) {
   if (id === node) return;
   stopListening(); closeLive(); if (term.ws) termStop();
   node = id; store('node', node);
+  $('#mcpUseMemory').checked = false; mcpx.msgs = []; mcpx.drawn = false;
   connectionSettings = {}; settingsDirty.clear();
   modules = null; modCheckedNode = Symbol(); settingsLoaded = false; knownCaptures = null; files.root = null; files.path = '';
   Object.values(hist).forEach(a => a.length = 0);
@@ -6101,6 +6104,8 @@ function drawMcpChat() {
   log.innerHTML = mcpx.msgs.map(mcpMsgHtml).join('') || `<div class="empty">${icon('plug')}<div>Ask about your phone: “How much storage is left?”, “Which services are running?”, “Restart sshd”.<br><span class="hint">Questions run right away. Anything that changes something waits for your approval.</span></div></div>`;
   if (atEnd) log.scrollTop = log.scrollHeight;
   drawMcpModels(); $('#mcpSend').disabled = mcpx.busy;
+  $('#mcpUseMemory').disabled = mcpx.busy || !!node;
+  $('#mcpMemoryEdit').disabled = mcpx.busy || !!node;
 }
 function drawMcpPending() {
   setHTML($('#mcpPending'), mcpx.pending.length ? `<div class="card pad ipcam-stack" style="margin-bottom:16px;border-color:var(--warn)"><div class="row">${icon('alert')}<b class="grow">Waiting for your approval</b></div>
@@ -6112,21 +6117,32 @@ function mcpSettle(id, note, result, error) {
 }
 async function mcpAsk(text) {
   if (mcpx.busy || !text.trim()) return;
+  const useMemory = !node && $('#mcpUseMemory').checked;
+  const selected = mcpx.models.find(m => m.id === mcpx.model);
+  if (useMemory && !selected?.local) { toast('Memory requires a local model', true); return; }
   const history = agentHistory(mcpx.msgs);
+  const selectedNode = node;
   mcpx.msgs.push({role: 'user', content: text.trim()});
   const reply = {role: 'assistant', content: '', thinking: true, toolCalls: []}; mcpx.msgs.push(reply);
   mcpx.busy = true; drawMcpChat();
   try {
-    const r = await api('mcp/agent', {method: 'POST', body: {message: text.trim(), history, ...(mcpx.model ? {model: mcpx.model} : {})}});
+    const r = await api('mcp/agent', {method: 'POST', body: {message: text.trim(), history, useMemory, ...(mcpx.model ? {model: mcpx.model} : {})}});
+    if (node !== selectedNode || !authed || !mcpx.msgs.includes(reply)) { mcpx.busy = false; return; }
     Object.assign(reply, {content: r.reply, toolCalls: r.toolCalls || [], model: r.model, where: r.where, thinking: false});
     mcpx.pending = r.pending || mcpx.pending;
-  } catch (e) { mcpx.msgs.pop(); mcpx.msgs.push({role: 'assistant', error: e.message}); }
+  } catch (e) { if (node === selectedNode && authed && mcpx.msgs.includes(reply)) { mcpx.msgs.pop(); mcpx.msgs.push({role: 'assistant', error: useMemory && e.status === 409 ? 'Memory requires a local model' : e.message}); } }
   mcpx.busy = false; drawMcpChat(); drawMcpPending();
 }
 $('#mcpForm').onsubmit = e => { e.preventDefault(); const t = $('#mcpText'); const v = t.value; t.value = ''; mcpAsk(v); };
 $('#mcpText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#mcpForm').requestSubmit(); } };
 CHG.mcpUrl = t => { mcpx.url = t.value; drawMcpClients(); };
-$('#mcpModel').onchange = e => { mcpx.model = e.target.value; store('mcpModel', mcpx.model); };
+$('#mcpUseMemory').onchange = () => { mcpx.msgs = []; drawMcpChat(); };
+$('#mcpModel').onchange = e => {
+  if ($('#mcpUseMemory').checked && !mcpx.models.find(m => m.id === e.target.value)?.local) {
+    $('#mcpUseMemory').checked = false; mcpx.msgs = [];
+  }
+  mcpx.model = e.target.value; store('mcpModel', mcpx.model); drawMcpChat();
+};
 Object.assign(ACT, {
   async mcpEnable(b) { const on = !isOn(b); setSwitch(b, on); try { mcpx.s = await api('mcp/settings', {method: 'POST', body: {enabled: on}}); toast(on ? 'MCP server on' : 'MCP server off'); } catch (e) { toast(e.message, true); } refresh(); },
   async mcpWrite(b) {
@@ -6145,7 +6161,20 @@ Object.assign(ACT, {
     try { mcpx.token = (await api('mcp/token', {method: 'POST'})).token; mcpx.tokenShown = true; toast('New token made'); drawMcpEndpoints(); drawMcpClients(); } catch (e) { toast(e.message, true); }
   },
   mcpClient(b) { mcpx.client = b.dataset.t; drawMcpClients(); },
-  mcpNew() { mcpx.msgs = []; drawMcpChat(); $('#mcpText').focus(); },
+  async mcpMemoryEdit() {
+    if (node || mcpx.busy) return;
+    try {
+      const data = await api('mcp/agent/memory', {local: true});
+      if (node || mcpx.busy) return;
+      const result = await ask({title: 'Local memory', text: 'Saved on this phone. Leave empty to clear. Do not save passwords.',
+        confirm: 'Save', input: {label: 'Memory notes', value: data.text || ''}});
+      if (!result || node || mcpx.busy) return;
+      if (result.value.length > 4000) { toast('Memory is limited to 4000 characters', true); return; }
+      await api('mcp/agent/memory', {local: true, method: 'POST', body: {text: result.value}});
+      mcpx.msgs = []; drawMcpChat(); toast('Memory saved');
+    } catch (e) { toast('Could not save or read memory', true); }
+  },
+  mcpNew() { if (mcpx.busy) return; mcpx.msgs = []; drawMcpChat(); $('#mcpText').focus(); },
   mcpAuditRefresh: () => refresh(),
   async mcpApprove(b) {
     b.disabled = true;

@@ -40,8 +40,10 @@ class Routines(context: Context, private val ai: Ai) {
     // One routine at a time: a phone running a model has no room for two.
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "routines").apply { isDaemon = true } }
     @Volatile private var running: String? = null
+    private val queued = mutableSetOf<String>()
+    private val maxQueued = 16
 
-    fun start() { scheduler.scheduleWithFixedDelay(::tick, 30, 30, TimeUnit.SECONDS) }
+    fun start() { scheduler.scheduleWithFixedDelay({ runCatching { tick() }.onFailure { android.util.Log.w("ServerDroid", "Routine clock failed", it) } }, 30, 30, TimeUnit.SECONDS) }
 
     fun stop() { scheduler.shutdownNow(); worker.shutdownNow() }
 
@@ -82,17 +84,29 @@ class Routines(context: Context, private val ai: Ai) {
         }
     }
 
-    private fun enqueue(id: String) = worker.execute {
-        val r = all().firstOrNull { it.optString("id") == id } ?: return@execute
-        running = id
-        val started = System.currentTimeMillis()
-        val brief = try { run(r) } catch (e: Exception) {
-            JSONObject().put("error", e.message ?: e.javaClass.simpleName)
-        } finally { running = null }
-        brief.put("id", started.toString()).put("routine", id).put("name", r.optString("name")).put("time", started)
-            .put("seconds", (System.currentTimeMillis() - started) / 1000)
-        saveBriefs(listOf(brief) + briefs())
-        update(id) { it.put("lastRun", started).put("lastError", brief.opt("error") ?: JSONObject.NULL) }
+    @Synchronized private fun enqueue(id: String): Boolean {
+        if (queued.size >= maxQueued || !queued.add(id)) return false
+        try {
+            worker.execute {
+                try {
+                    val r = all().firstOrNull { it.optString("id") == id } ?: return@execute
+                    running = id
+                    val started = System.currentTimeMillis()
+                    val brief = try { run(r) } catch (e: Exception) {
+                        JSONObject().put("error", e.message ?: e.javaClass.simpleName)
+                    }
+                    brief.put("id", started.toString()).put("routine", id).put("name", r.optString("name")).put("time", started)
+                        .put("seconds", (System.currentTimeMillis() - started) / 1000)
+                    synchronized(this) {
+                        saveBriefs(listOf(brief) + briefs())
+                        update(id) { it.put("lastRun", started).put("lastError", brief.opt("error") ?: JSONObject.NULL) }
+                    }
+                } finally {
+                    synchronized(this) { running = null; queued.remove(id) }
+                }
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) { queued.remove(id); return false }
+        return true
     }
 
     // --- one run ----------------------------------------------------------------------------
@@ -103,6 +117,10 @@ class Routines(context: Context, private val ai: Ai) {
     private fun run(r: JSONObject): JSONObject {
         val model = r.optString("model")
         val target = ai.target(model)
+        // Resolve once: sensitive input must not fall back to a cloud model mid-run.
+        fun complete(messages: JSONArray, maxTokens: Int): String =
+            AiCore.content(ai.complete(target, JSONObject().put("messages", messages).put("stream", false)
+                .put("max_tokens", maxTokens).put("temperature", 0.3)))
         val sources = r.optJSONArray("sources") ?: JSONArray()
         val sections = (0 until sources.length()).map { i ->
             val s = sources.getJSONObject(i)
@@ -114,14 +132,14 @@ class Routines(context: Context, private val ai: Ai) {
         // Map: shrink long sources first, so a small model's context holds them all.
         val parts = sections.map { s ->
             if (s.text.length <= 2500) s.title to s.text
-            else s.title to ai.chat(model, messages(
+            else s.title to complete(messages(
                 "You condense source material for a personal briefing. Keep names, numbers and dates. Use only what is given.",
                 "Source: ${s.title}\n\n${s.text.take(9000)}\n\nList its most important points as at most 6 short bullet points.",
-            ), 400).first
+            ), 400)
         }
         val material = parts.joinToString("\n\n") { (t, x) -> "## $t\n${x.take(3000)}" }.take(12000)
         val now = ZonedDateTime.now()
-        val (text, used) = ai.chat(model, messages(
+        val text = complete(messages(
             "You write short personal briefings from the material given. Use only that material and say when something is missing. " +
                 "Now is ${now.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH))}. " +
                 "Write plain text: short paragraphs or bullet points, no tables.",
@@ -130,6 +148,7 @@ class Routines(context: Context, private val ai: Ai) {
             "$material\n\n---\nUsing every section above (${parts.joinToString { it.first }}): " +
                 r.optString("instruction").ifEmpty { "Brief me on what matters." },
         ), 700)
+        val used = target
         if (text.isBlank()) throw IOException("The model returned no text")
         val brief = JSONObject().put("text", text).put("model", used.id).put("where", if (used.local) "local" else "cloud")
         used.note?.let { brief.put("note", it) }
@@ -324,7 +343,7 @@ class Routines(context: Context, private val ai: Ai) {
             r.method == "POST" && seg.size == 3 && seg[0] == "routines" && seg[2] == "run" -> {
                 if (all().none { it.optString("id") == seg[1] }) return Response.error(404, "No such routine")
                 if (!ai.cfg.enabled) return Response.error(409, "Turn on AI first")
-                enqueue(seg[1]); Response.ok()
+                if (!enqueue(seg[1])) Response.error(409, "Routine already queued or queue full") else Response.ok()
             }
             r.method == "DELETE" && seg.size == 2 && seg[0] == "routines" -> { save(all().filter { it.optString("id") != seg[1] }); Response.ok() }
             r.method == "GET" && seg == listOf("briefs") -> Response.json(JSONArray(briefs().take(50)))

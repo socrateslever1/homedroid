@@ -2364,6 +2364,42 @@
     [
       ">At<",
       ">Às<"
+    ],
+    [
+      ">Use local memory<",
+      ">Usar memória local<"
+    ],
+    [
+      ">Edit memory<",
+      ">Editar memória<"
+    ],
+    [
+      "'Memory requires a local model'",
+      "'A memória exige um modelo local'"
+    ],
+    [
+      "title: 'Local memory'",
+      "title: 'Memória local'"
+    ],
+    [
+      "'Saved on this phone. Leave empty to clear. Do not save passwords.'",
+      "'Salva no celular. Deixe vazio para apagar. Não salve senhas.'"
+    ],
+    [
+      "label: 'Memory notes'",
+      "label: 'Anotações'"
+    ],
+    [
+      "'Memory is limited to 4000 characters'",
+      "'Limite de 4.000 caracteres'"
+    ],
+    [
+      "'Memory saved'",
+      "'Memória salva'"
+    ],
+    [
+      "'Could not save or read memory'",
+      "'Não foi possível acessar a memória'"
     ]
   ]
 }
