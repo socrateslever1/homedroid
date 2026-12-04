@@ -367,8 +367,8 @@ class AppsActivity : MobileActivity() {
             design.snackbar("Wait for the current job to finish")
             return
         }
-        ServerService.checkCapitalFlow()
-        val started = AppUpdates.maybeCheckAsync(this, force = true)
+        val capitalFlowStarted = apps.installed().any { it.id == CapitalFlowUpdates.ID } && ServerService.checkCapitalFlow()
+        val started = AppUpdates.maybeCheckAsync(this, force = true) || capitalFlowStarted
         design.snackbar(if (started) "Checking for updates…" else "Install an app first")
         refresh()
     }
@@ -389,7 +389,8 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmUpdate(app: AppDef) {
-        design.confirm("Update ${app.name}?", "Downloads the newest version. Its settings and data are kept; it restarts when the update is done.",
+        val message = if (app.id == CapitalFlowUpdates.ID) tr("Baixa a versão estável assinada. Os dados são mantidos; recarregue abas abertas depois da atualização.", "Downloads the signed stable version. Data is kept; reload open tabs after updating.") else "Downloads the newest version. Its settings and data are kept; it restarts when the update is done."
+        design.confirm("Update ${app.name}?", message,
             "Update") {
             ServerService.update(this, app)
             design.snackbar("Updating ${app.name}…")

@@ -65,7 +65,7 @@ class ServerService : Service() {
         /** Brings [app] to the newest version: its Alpine packages, images and install script. Data is kept. */
         fun update(ctx: Context, app: AppDef) = startJob(ctx, ACTION_UPDATE, app)
 
-        fun checkCapitalFlow() { current?.queueCapitalFlowCheck(true) }
+        fun checkCapitalFlow(): Boolean = current?.queueCapitalFlowCheck(true) ?: false
 
         /** Updates each app in [ids] sequentially inside a single batched server restart. */
         fun updateAll(ctx: Context, ids: List<String>) {
@@ -318,8 +318,8 @@ class ServerService : Service() {
         }
     }
 
-    private fun queueCapitalFlowCheck(manual: Boolean) {
-        if (!active || !capitalFlowPending.compareAndSet(false, true)) return
+    private fun queueCapitalFlowCheck(manual: Boolean): Boolean {
+        if (!active || !capitalFlowPending.compareAndSet(false, true)) return false
         try {
             installer.execute {
                 try {
@@ -333,7 +333,8 @@ class ServerService : Service() {
                     if (error != null) Jobs.line("CapitalFlow update: " + error)
                 } finally { capitalFlowPending.set(false) }
             }
-        } catch (_: java.util.concurrent.RejectedExecutionException) { capitalFlowPending.set(false) }
+            return true
+        } catch (_: java.util.concurrent.RejectedExecutionException) { capitalFlowPending.set(false); return false }
     }
 
     private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean) {
@@ -442,13 +443,22 @@ class ServerService : Service() {
         val paths = Paths(this)
         val apps = Apps(this, paths)
         val requested = requestedIds.toSet()
-        if (CapitalFlowUpdates.ID in requested) runJob(CapitalFlowUpdates.ID, ACTION_UPDATE, false, false)
+        val capitalFlow = apps.installed().firstOrNull { it.id == CapitalFlowUpdates.ID && it.id in requested }
         val targets = apps.installed().filter { it.id in requested && it.id != CapitalFlowUpdates.ID }
-        if (targets.isEmpty()) return
+        if (targets.isEmpty()) {
+            if (capitalFlow != null) runJob(capitalFlow.id, ACTION_UPDATE, false, false)
+            return
+        }
         val alpine = Alpine(this, paths)
-        Jobs.begin("Updating ${targets.size} app${if (targets.size == 1) "" else "s"}")
+        val total = targets.size + if (capitalFlow != null) 1 else 0
+        Jobs.begin("Updating ${total} app${if (total == 1) "" else "s"}")
         val succeeded = mutableListOf<String>()
         val failed = mutableListOf<Pair<String, String>>()
+        if (capitalFlow != null) {
+            Jobs.step("Updating " + capitalFlow.name)
+            val err = CapitalFlowUpdates.sync(this, alpine, true)
+            if (err == null) succeeded += capitalFlow.name else failed += capitalFlow.name to err
+        }
         for (app in targets) apps.markInstalled(app, false)
         try {
             worker.submit { shutdown(); launch() }.get()
@@ -492,7 +502,7 @@ class ServerService : Service() {
         } finally {
             for (app in targets) apps.markInstalled(app, true)
         }
-        Jobs.finish(AppUpdatesCore.formatBatchSummary(targets.size, succeeded, failed))
+        Jobs.finish(AppUpdatesCore.formatBatchSummary(total, succeeded, failed))
         worker.execute { shutdown(); launch() }
         AppUpdates.invalidate()
         AppUpdates.maybeCheckAsync(this, force = true)

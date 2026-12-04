@@ -78,6 +78,7 @@ object CapitalFlowUpdates {
         val installed = readStamp(alpine)
         val now = System.currentTimeMillis() / 1000
         last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CHECKING, installed, checkedAt = now)
+        var ownsJob = false
         return try {
             val build = production()
             val manifest = CapitalFlowUpdateCore.verify(fetch(CHANNEL + "manifest.json", releaseHosts, 32768), signer(ctx), build)
@@ -99,6 +100,7 @@ object CapitalFlowUpdates {
                 require(local.responseCode == 200) { "Start CapitalFlow before updating" }
             } finally { local.disconnect() }
             val script = ctx.assets.open("capitalflow-update.sh").bufferedReader().use { it.readText() }
+            if (!Jobs.running) { Jobs.begin("Atualizando CapitalFlow Cloud"); ownsJob = true }
             Jobs.line("CapitalFlow: installing signed production build " + manifest.commit.take(12))
             val rc = alpine.run(script, Jobs::line, mapOf(
                 "CF_DIGEST" to manifest.digest, "CF_COMMIT" to manifest.commit,
@@ -106,10 +108,12 @@ object CapitalFlowUpdates {
             ))
             if (rc != 0) throw IOException("CapitalFlow update failed ($rc); previous version preserved if switch failed")
             last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, manifest.commit.take(12), manifest.commit.take(12), checkedAt = now)
+            if (ownsJob) Jobs.finish(null)
             null
         } catch (e: Exception) {
             val message = e.message ?: "CapitalFlow update failed"
             last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_ERROR, installed, error = message, checkedAt = now)
+            if (ownsJob) Jobs.finish(message)
             message
         }
     }

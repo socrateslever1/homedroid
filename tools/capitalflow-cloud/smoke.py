@@ -1,5 +1,5 @@
 """Execute the store recipe and verify static serving; no financial account or cloud writes."""
-import hashlib,json,pathlib,shutil,subprocess,sys,tempfile
+import hashlib,io,json,pathlib,shutil,subprocess,sys,tarfile,tempfile
 archive=pathlib.Path(sys.argv[1]).resolve()
 with archive.open("rb") as f:
     digest=hashlib.file_digest(f,"sha256").hexdigest()
@@ -18,7 +18,28 @@ with tempfile.TemporaryDirectory() as tmp:
     (root/"install.sh").write_text(script)
     (root/"corrupt.sh").write_text(script.replace(digest,"0"*64,1))
     (root/"run.json").write_text(json.dumps(app["run"]))
-    (root/"guest.py").write_text('''import json, pathlib, subprocess, time, urllib.request, urllib.error
+    # Exercise the independent updater with a distinct, valid package. Replace only transport;
+    # the production script still verifies size, digest, Caddy config and the live HTTP response.
+    update = pathlib.Path("app/src/main/assets/capitalflow-update.sh").read_text()
+    update_lines = update.splitlines()
+    download = [i for i,line in enumerate(update_lines) if line.startswith("curl --fail --silent --show-error --location")]
+    assert len(download) == 1
+    update_lines[download[0]] = 'cp /recipe/update.tar.gz "$archive"'
+    update = "\n".join(update_lines)
+    (root/"update.sh").write_text(update)
+    (root/"rollback.sh").write_text(update.replace('cmp -s "$stage/served-version" "$stage/site/version.json"', 'false'))
+    version = json.dumps({"buildId":"test-distinct-build"}).encode()
+    with tarfile.open(archive, "r:gz") as src, tarfile.open(root/"update.tar.gz", "w:gz") as dst:
+        for member in src:
+            if member.name == "version.json":
+                member.size = len(version)
+                dst.addfile(member, io.BytesIO(version))
+            else:
+                dst.addfile(member, src.extractfile(member) if member.isfile() else None)
+    with (root/"update.tar.gz").open("rb") as f:
+        update_digest = hashlib.file_digest(f, "sha256").hexdigest()
+    (root/"update-env.json").write_text(json.dumps({"CF_DIGEST":update_digest, "CF_SIZE":str((root/"update.tar.gz").stat().st_size), "CF_COMMIT":"a"*40, "CF_BUILD":"aaaaaaaaaaaa-test-12345678"}))
+    (root/"guest.py").write_text('''import json, os, pathlib, subprocess, time, urllib.request, urllib.error
 subprocess.run(["sh","-euc",pathlib.Path("/recipe/install.sh").read_text()],check=True)
 base=pathlib.Path("/opt/capitalflow-cloud")
 old=(base/"current").resolve()
@@ -48,7 +69,19 @@ try:
         raise AssertionError("Unexpected local financial API")
     except urllib.error.HTTPError as e:
         assert e.code==404
-    print("CapitalFlow Cloud: package install, checksum rejection, atomic preservation, Caddy, build marker, SPA and API isolation passed")
+    current=(base/"current").resolve()
+    env={**os.environ,**json.loads(pathlib.Path("/recipe/update-env.json").read_text())}
+    corrupt={**env,"CF_DIGEST":"0"*64}
+    assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/update.sh").read_text()],env=corrupt).returncode != 0
+    assert (base/"current").resolve()==current
+    assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/rollback.sh").read_text()],env=env).returncode != 0
+    assert (base/"current").resolve()==current
+    subprocess.run(["sh","-euc",pathlib.Path("/recipe/update.sh").read_text()],env=env,check=True)
+    assert (base/"current").resolve()!=current and current.is_dir()
+    assert (base/"current/production-build").read_text().strip()==env["CF_BUILD"]
+    with urllib.request.urlopen("http://127.0.0.1:3005/version.json",timeout=3) as response:
+        assert json.load(response)["buildId"]=="test-distinct-build"
+    print("CapitalFlow Cloud: bootstrap, signed-channel package integrity, live update, rollback and HTTP checks passed")
 finally:
     proc.terminate()
     proc.wait(timeout=15)

@@ -133,7 +133,11 @@ jobs:
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "CapitalFlow Cloud — stable update channel" --notes "Signed independent frontend packages; not an Android APK release."
           fi
           asset=$(basename capitalflow-*.tar.gz)
-          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx "$asset" >/dev/null; then
             gh release upload "$tag" "$asset" --repo "$GITHUB_REPOSITORY"
           fi
           gh release upload "$tag" manifest.json --clobber --repo "$GITHUB_REPOSITORY"
+          # Keep the newest ten immutable bundles plus the current one; never prune the manifest.
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets | map(select(.name | test("^capitalflow-[0-9a-f]{64}\\.tar\\.gz$"))) | sort_by(.created_at) | reverse | .[10:][] | .name' | while read -r old; do
+            [ "$old" = "$asset" ] || gh release delete-asset "$tag" "$old" --repo "$GITHUB_REPOSITORY" --yes
+          done
