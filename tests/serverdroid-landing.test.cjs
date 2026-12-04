@@ -11,6 +11,8 @@ test('new landing page distinguishes published APKs from planned edition',async(
  assert.ok(html.includes('HomeDroid '+release.version));
  for(const a of release.apk) assert.ok(html.includes(a.url));
  assert.doesNotMatch(html,/\/releases\/download\/v1\.0\.0\//);
+ assert.match(html,/<details class="other-apks"><summary>Outras arquiteturas<\/summary>/);
+ assert.ok(html.indexOf(release.apk.find(a=>a.abi==='arm64-v8a').url)<html.indexOf('<details class="other-apks">'));
  assert.match(html,/Sudipta Goswami/);
  assert.match(html,/Sócrates Lever/);
  assert.match(html,/\/homedroid\/serverdroid\.css/);
