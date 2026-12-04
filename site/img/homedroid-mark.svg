@@ -1,26 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Homedroid">
-  <title>Homedroid</title>
-  <!-- Phone -->
-  <rect x="58" y="14" width="140" height="228" rx="30" fill="#1b222c"/>
-  <rect x="58" y="14" width="140" height="228" rx="30" fill="none" stroke="#7ee787" stroke-width="6"/>
-  <rect x="70" y="36" width="116" height="184" rx="14" fill="#0d1117"/>
-  <rect x="112" y="23" width="32" height="5" rx="2.5" fill="#3a4454"/>
-  <!-- Serving: signal arcs over the roof -->
-  <path d="M110 66 a26 26 0 0 1 36 0" fill="none" stroke="#7ee787" stroke-width="6" stroke-linecap="round" opacity=".55"/>
-  <path d="M118 76 a14 14 0 0 1 20 0" fill="none" stroke="#7ee787" stroke-width="6" stroke-linecap="round"/>
-  <!-- Home: roof -->
-  <path d="M86 126 L128 92 L170 126" fill="none" stroke="#7ee787" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Home: walls made of two server units -->
-  <g fill="#7ee787">
-    <rect x="94" y="130" width="68" height="30" rx="6"/>
-    <rect x="94" y="166" width="68" height="30" rx="6"/>
-  </g>
-  <g fill="#0d1117">
-    <circle cx="106" cy="145" r="4"/>
-    <circle cx="118" cy="145" r="4"/>
-    <rect x="128" y="142" width="24" height="6" rx="3"/>
-    <circle cx="106" cy="181" r="4"/>
-    <circle cx="118" cy="181" r="4"/>
-    <rect x="128" y="178" width="24" height="6" rx="3"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ServerDroid"><title>ServerDroid</title>
+<rect x="2" y="2" width="124" height="124" rx="29" fill="#081721" stroke="#53CC25" stroke-width="2"/>
+<path d="M46 13 H82 Q94 13 94 25 V103 Q94 115 82 115 H46 Q34 115 34 103 V25 Q34 13 46 13 Z" fill="#0A1A25" stroke="#D7EAF3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 34 Q64 22 77 34 M56 40 Q64 33 72 40" fill="none" stroke="#A2F72A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46 62 A18 18 0 0 1 82 62 Z" fill="#91EF22"/>
+<path d="M52 48 L48 42 M76 48 L80 42" fill="none" stroke="#91EF22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54 55 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M70 55 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0" fill="#081721"/>
+<path d="M44 68 H84 Q87 68 87 71 V76 Q87 79 84 79 H44 Q41 79 41 76 V71 Q41 68 44 68 Z" fill="#24495A" stroke="#B4D0DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 73.5 H59" fill="none" stroke="#92F129" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 73.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M81 73.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0" fill="#92F129"/>
+<path d="M44 81 H84 Q87 81 87 84 V89 Q87 92 84 92 H44 Q41 92 41 89 V84 Q41 81 44 81 Z" fill="#24495A" stroke="#B4D0DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 86.5 H59" fill="none" stroke="#92F129" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 86.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M81 86.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0" fill="#92F129"/>
+<path d="M44 94 H84 Q87 94 87 97 V102 Q87 105 84 105 H44 Q41 105 41 102 V97 Q41 94 44 94 Z" fill="#24495A" stroke="#B4D0DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 99.5 H59" fill="none" stroke="#92F129" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 99.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M81 99.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0" fill="#92F129"/>
+<path d="M95 48 C118 48 124 60 107 77 C89 95 43 107 24 100 C8 94 17 80 33 69 C20 84 24 89 42 88 C72 86 110 65 108 56 C107 51 101 49 95 48 Z" fill="#82E91B"/>
 </svg>

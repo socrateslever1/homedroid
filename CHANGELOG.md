@@ -3,6 +3,11 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 1.0.0 — ServerDroid · Heitor 1.0 (em preparação)
+
+- Nova marca, ícone vetorial e homenagem a Heitor. Identificador Android e processo de assinatura preservados.
+- [Notas da versão](docs/releases/v1.0.0.md).
+
 ## 0.9.9.6 — edição brasileira
 
 - Idioma: descrição curta, português inicial coerente, tradução incremental do painel e da loja, preferência compartilhada e cache separado por idioma.

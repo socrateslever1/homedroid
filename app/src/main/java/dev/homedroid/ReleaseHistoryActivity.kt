@@ -16,7 +16,8 @@ class ReleaseHistoryActivity : MobileActivity() {
         val installed = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         val summary = design.card()
         summary.addView(design.text(getString(R.string.release_history_installed), TypeStyle.BodySmall, design.p.onSurfaceVariant))
-        summary.addView(design.text(installed, TypeStyle.TitleLarge), design.lp(top = Space.XS))
+        summary.addView(design.text(getString(R.string.brand_edition), TypeStyle.TitleLarge), design.lp(top = Space.XS))
+        summary.addView(design.text(installed, TypeStyle.BodySmall, design.p.onSurfaceVariant), design.lp(top = Space.XS))
         page.addView(summary)
         if (improvements) {
             EditionAbout.addImprovements(design, page)

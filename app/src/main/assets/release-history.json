@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.0.0",
+    "pt": {
+      "title": "ServerDroid — Heitor 1.0",
+      "notes": [
+        "Primeira edição em homenagem a Heitor.",
+        "Nova identidade visual e ícone do aplicativo.",
+        "Identificador Android e processo de assinatura preservados."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 1.0",
+      "notes": [
+        "First edition in honor of Heitor.",
+        "New visual identity and application icon.",
+        "Android package identity and signing process preserved."
+      ]
+    }
+  },
+  {
     "version": "0.9.9.6",
     "pt": {
       "title": "CapitalFlow: atualização independente",
