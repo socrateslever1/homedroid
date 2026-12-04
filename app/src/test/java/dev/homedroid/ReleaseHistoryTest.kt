@@ -11,8 +11,13 @@ class ReleaseHistoryTest {
         val en = ReleaseHistory.parse(file.readText(), false)
         assertEquals(pt.map { it.version }, en.map { it.version })
         assertTrue(pt.size >= 3)
-        assertNotEquals(pt.first().title, en.first().title)
-        assertTrue(pt.all { it.notes.isNotEmpty() })
+        // Product and edition names are locale-independent; release descriptions are not.
+        assertTrue(pt.all { it.title.isNotBlank() && it.notes.isNotEmpty() })
+        assertTrue(en.all { it.title.isNotBlank() && it.notes.isNotEmpty() })
+        assertTrue(pt.zip(en).any { (p, e) -> p.notes != e.notes })
+        assertEquals("ServerDroid — Heitor 1.0", pt.first { it.version == "1.0.0" }.title)
+        assertEquals("ServerDroid — Heitor 1.0", en.first { it.version == "1.0.0" }.title)
+        assertNotEquals(pt.first { it.version == "1.0.0" }.notes, en.first { it.version == "1.0.0" }.notes)
     }
     @Test fun rejectsDuplicateAndUnsortedVersions() {
         val a = """{"version":"0.9.7-beta","pt":{"title":"A","notes":["a"]}}"""
