@@ -68,7 +68,7 @@ class AppsActivity : MobileActivity() {
         alpine = Alpine(this, paths)
         cfg = Config(this)
 
-        val page = design.page(AppsActivity::class.java, "HomeDroid Store", " ")
+        val page = design.page(AppsActivity::class.java, "ServerDroid Store", " ")
         subtitle = page.findViewWithTag("subtitle")
         design.topAction(Icon.Refresh, tr("Verificar atualizações", "Check for updates")) { checkUpdates() }
         design.topAction(Icon.Logs, tr("Histórico de operações", "Installation activity")) { activitySheet() }
@@ -478,7 +478,7 @@ class AppsActivity : MobileActivity() {
         val volumes = Storage.volumes(this)
         val current = cfg.storageDir(app)
         val options = listOf<Pair<String, String?>>(tr("No aplicativo", "Inside the app") to tr("Padrão · sem permissão adicional", "Default · no permission needed")) +
-            volumes.map { it.label to tr("${formatSize(it.free)} livres", "${formatSize(it.free)} free") + if (it.appDirOnly) tr(" · excluído ao desinstalar", " · deleted if Homedroid is uninstalled") else "" }
+            volumes.map { it.label to tr("${formatSize(it.free)} livres", "${formatSize(it.free)} free") + if (it.appDirOnly) tr(" · excluído ao desinstalar", " · deleted if ServerDroid is uninstalled") else "" }
         val selected = if (current == null) 0 else volumes.indexOfFirst { Storage.folderOn(it, app).path == current }.let { if (it < 0) -1 else it + 1 }
         design.choose(tr("Local de armazenamento", "${app.storageLabel} location"), options, selected, tr("Os arquivos existentes não serão movidos.", "Existing files are not moved.")) { i ->
             if (i == 0) { setStorage(app, null); return@choose }

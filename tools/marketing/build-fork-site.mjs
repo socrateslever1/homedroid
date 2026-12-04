@@ -14,6 +14,7 @@ const releases = 'https://github.com/' + repo + '/releases';
 
 const releaseFile = process.argv[3];
 const release = selectAndroidRelease(JSON.parse(fs.readFileSync(releaseFile || path.join(root,'tools/marketing/published-android.json'),'utf8')));
+const brand = JSON.parse(fs.readFileSync(path.join(root,'app/src/main/assets/brand-release.json'),'utf8'));
 function localize(html, faq = false) {
   let s = html
     .replaceAll(original + '/pt-br/', origin + '/')
@@ -48,8 +49,16 @@ function localize(html, faq = false) {
     if (start < 0 || end < 0) throw new Error('Missing download section');
     const labels = {'arm64-v8a':'ARM64 · celulares modernos','armeabi-v7a':'ARM de 32 bits','x86_64':'x86_64 · emuladores','universal':'Universal'};
     const downloads = release.apk.map(a => '<a class="button '+(a.abi==='arm64-v8a'?'primary':'')+'" href="'+a.url+'">Baixar APK · '+labels[a.abi]+'</a>').join('\n');
-    s = s.slice(0,start) + section + '<span class="eyebrow">ANDROID 9+ · APK ASSINADO</span><h2>HomeDroid '+release.version+'</h2><p>'+(release.apk.length===4 && ['0.9.9.4','0.9.9.5','0.9.9.6'].includes(release.version)?'18 serviços, incluindo CapitalFlow Cloud.':'17 serviços na HomeDroid Store.')+' Instale por cima da edição brasileira anterior, sem desinstalar.</p><div class="actions">'+downloads+'</div><p class="fine"><a href="'+release.checksums+'">Verificação SHA-256</a> · <a href="'+releases+'/tag/'+release.tag+'">Notas da versão</a> · <a href="'+releases+'">Todas as versões</a></p><p class="fine">CapitalFlow Server integral em desenvolvimento. Desktop tem distribuição independente.</p></div>\n' + s.slice(end);
+    s = s.slice(0,start) + section + '<span class="eyebrow">ANDROID 9+ · APK ASSINADO</span><h2>HomeDroid '+release.version+'</h2><p>'+(release.apk.length===4 && (['0.9.9.4','0.9.9.5','0.9.9.6'].includes(release.version) || Number(release.version.split('.')[0]) >= 1)?'18 serviços, incluindo CapitalFlow Cloud.':'17 serviços na HomeDroid Store.')+' Instale por cima da edição brasileira anterior, sem desinstalar.</p><div class="actions">'+downloads+'</div><p class="fine"><a href="'+release.checksums+'">Verificação SHA-256</a> · <a href="'+releases+'/tag/'+release.tag+'">Notas da versão</a> · <a href="'+releases+'">Todas as versões</a></p><p class="fine">CapitalFlow Server integral em desenvolvimento. Desktop tem distribuição independente.</p></div>\n' + s.slice(end);
     s = s.replace('Edição brasileira',release.version+' · Android 9+');
+  }
+  s = s.replace(/(?<![A-Za-z0-9_/-])(?:HomeDroid BR|Homedroid BR|HomeDroid|Homedroid|HOMEDROID BR|HOMEDROID)(?![A-Za-z0-9_./-])/g, 'ServerDroid');
+  s = s.replace('base livre do ServerDroid', 'base livre do HomeDroid');
+  if (!faq) {
+    const released = release?.version === brand.technicalVersion;
+    const edition = brand.edition + ' ' + brand.editionVersion + (released ? '' : ' · em preparação');
+    s = s.replace('</main>', '<section class="wrap section"><h2>ServerDroid — '+edition+'</h2><p>Um servidor no Android.</p><p>Em homenagem a '+brand.edition+'.</p></section></main>');
+    if (released) s = s.replace('<h2>ServerDroid '+release.version+'</h2>', '<h2>ServerDroid — '+edition+'</h2><p>Versão técnica '+release.version+'</p>');
   }
   return s;
 }

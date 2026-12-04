@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Homedroid</title>
+<title>ServerDroid</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script data-theme-init>/* Paint the saved theme before first render; the Appearance script applies everything else. */
 try {
@@ -1060,8 +1060,8 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3M9 21h6"/></symbol>
   <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/></symbol>
-  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
-  <symbol id="i-modules" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><rect x="6" y="6" width="12" height="4" rx="1.5"/><rect x="6" y="14" width="12" height="4" rx="1.5"/><path d="M9 8h.1M9 16h.1" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-modules" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/><path d="M7 6.5h.1M12 6.5h.1M17 6.5h.1M7 12h.1M12 12h.1M17 12h.1M7 16h.1M12 16h.1M17 16h.1" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-deploy" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9c0 5-7 4-11 8.5"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
@@ -1098,7 +1098,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
   <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></symbol>
-  <symbol id="i-net" viewBox="0 0 24 24"><path d="M7 4v14M3 14l4 4 4-4"/><path d="M17 20V6M13 10l4-4 4 4"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 10.8 16.7 6.2M7.3 13.2 16.7 17.8"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 11h6"/></symbol>
@@ -1112,7 +1112,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 7 3 3v2H6v-2l3-3z"/></symbol>
   <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.2 6.7C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4-.9"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
-  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-4l2 2"/><path d="M20 4v4h-4"/><path d="M20 14a8 8 0 0 1-14 4l-2-2"/><path d="M4 20v-4h4"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-14-2L3 9m0-6v6h6M4 16a8 8 0 0 0 14 2l3-3m0 6v-6h-6"/></symbol>
   <symbol id="i-db" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
   <symbol id="i-docs" viewBox="0 0 24 24"><path d="M8 4c-2 0-3 1-3 3v2c0 1-1 3-2 3 1 0 2 2 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1 1 3 2 3-1 0-2 2-2 3v2c0 2-1 3-3 3"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
@@ -1133,8 +1133,8 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
 
 <div id="loginView" class="login hidden">
   <form class="card" id="loginForm">
-    <div class="brand"><img src="/favicon.svg" alt="">Homedroid</div>
-    <div class="muted">Enter the dashboard password shown in the Homedroid app on your phone.</div>
+    <div class="brand"><img src="/favicon.svg" alt="">ServerDroid</div>
+    <div class="muted">Enter the dashboard password shown in the ServerDroid app on your phone.</div>
     <label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
     <div id="loginError" class="hint" style="color:var(--bad)"></div>
     <button class="btn primary" type="submit" style="height:38px">Log in</button>
@@ -1144,7 +1144,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
 <div id="appView" class="shell hidden">
   <button id="navBackdrop" class="nav-backdrop" aria-label="Close navigation" tabindex="-1" hidden></button>
   <aside class="side" id="sidebar" aria-label="Main navigation" tabindex="-1">
-    <div class="brand"><img src="/favicon.svg" alt=""><span class="brand-name">Homedroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="brand"><img src="/favicon.svg" alt=""><span class="brand-name">ServerDroid</span><button class="btn ghost icon side-close" id="navClose" aria-label="Close navigation"><svg class="i"><use href="#i-x"/></svg></button></div>
     <label class="nodesel hidden" data-nodewrap><span class="sr">Phone</span><select data-nodesel aria-label="Phone to manage"></select></label>
     <nav class="nav" aria-label="Sections">
       <!-- How to add a page, step 2: put one <a data-tab> inside the .ng-items of the right group (or add a new .ng group).
@@ -1199,7 +1199,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
   </aside>
   <header class="top">
     <button class="btn ghost icon" id="navToggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
-    <div class="brand"><img src="/favicon.svg" alt="">Homedroid</div>
+    <div class="brand"><img src="/favicon.svg" alt="">ServerDroid</div>
     <button class="btn ghost icon" id="sidebarCollapse" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar"><svg class="i"><use href="#i-menu"/></svg></button>
     <span class="context-label">Workspace <b>/</b></span>
     <label class="nodesel hidden" data-nodewrap><select data-nodesel aria-label="Phone to manage"></select></label>
@@ -1377,7 +1377,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <h2 style="margin-top:0">Built-in</h2>
       <div class="grid" id="modCore"></div>
       <div class="section-head">
-        <h2>HomeDroid Store</h2>
+        <h2>ServerDroid Store</h2>
         <div class="acts" id="modAppsActs"></div>
       </div>
       <label for="storeQuery">Pesquisar serviços</label><input id="storeQuery" type="search" placeholder="Nome ou categoria" style="margin:8px 0 12px;width:100%" oninput="renderStoreCards()">
@@ -1627,7 +1627,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <h2 style="margin-top:0">Your computers</h2>
       <div id="dkComputers"><div class="card pad"><div class="skeleton" style="width:50%"></div></div></div>
       <div class="card pad" style="margin-top:16px"><div class="row" style="align-items:flex-start;gap:12px"><svg class="i" style="margin-top:3px;color:var(--accent)"><use href="#i-camera"/></svg><div><b>Use the phone as a webcam</b>
-        <div class="hint" style="margin-top:4px">Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in Homedroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.</div></div></div></div>
+        <div class="hint" style="margin-top:4px">Pair a computer, then on the phone open <b>MacroPads</b> → <b>Your computers</b> and choose <b>Enable Desktop webcam</b> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in ServerDroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.</div></div></div></div>
       <h2>MacroPads deck</h2>
       <div id="mpEditor"><div class="card pad"><div class="skeleton" style="height:240px"></div></div></div>
     </section>
@@ -1824,8 +1824,8 @@ addEventListener('scroll', closeMenu, true);
 // tests/dashboard-prefs.test.cjs can run it on its own. Rendering is in "Appearance" below.
 const PREFS_V = 1, PREFS_MAX_BYTES = 256 * 1024;
 const SKINS = [
-  {id: 'homedroid-dark', name: 'Homedroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
-  {id: 'homedroid-light', name: 'Homedroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
+  {id: 'homedroid-dark', name: 'ServerDroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
+  {id: 'homedroid-light', name: 'ServerDroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
   {id: 'oled', name: 'OLED Black', dark: true, bg: '#000000', surface: '#0b0b0d', text: '#e8e9ee', accent: '#8cb4ff'},
   {id: 'midnight', name: 'Midnight Blue', dark: true, bg: '#0a0f1f', surface: '#111a33', text: '#e9eeff', accent: '#7fa6ff'},
   {id: 'forest', name: 'Forest', dark: true, bg: '#0d1411', surface: '#141f1a', text: '#e8f2ec', accent: '#6fdc9a'},
@@ -2579,7 +2579,7 @@ const GUIDES = {
       <li>Copy the command and keep only the long part after <span class="mono">--token</span>. It starts with <span class="mono">eyJ</span>.</li>
       <li>Leave the page open; you'll come back to add hostnames.</li></ol>
       <p class="hint">The token works like a password for the tunnel. If it leaks, open the tunnel in Cloudflare and refresh its token.</p>`},
-    {title: 'Turn it on in Homedroid', img: 'tunnel-on.png', html: () => `
+    {title: 'Turn it on in ServerDroid', img: 'tunnel-on.png', html: () => `
       <p>In <b>Modules</b>, switch on <b>Cloudflare Tunnel</b>, paste the token and click <b>Turn on</b>.</p>
       <p>Within a few seconds the module shows <b>running</b>, and in Cloudflare the connector appears and the tunnel turns <b>Healthy</b>. Click <b>Next</b> there.</p>`},
     {title: 'Publish an app', html: () => `
@@ -2597,19 +2597,19 @@ const GUIDES = {
     {title: 'What you get', html: () => `
       <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://homedroid:&lt;port&gt;</span> and SSH to <span class="mono">homedroid</span>, from anywhere, without publishing anything on the internet.</p>
       <ul><li>No port forwarding; works on mobile data and behind CGNAT.</li>
-      <li>Homedroid runs Tailscale in userspace mode: it needs no root and doesn't take the phone's VPN slot, so other VPN apps keep working.</li>
+      <li>ServerDroid runs Tailscale in userspace mode: it needs no root and doesn't take the phone's VPN slot, so other VPN apps keep working.</li>
       <li>The free Personal plan is enough.</li></ul>`},
     {title: 'Install Tailscale on your other devices', html: () => `
       <ol><li>Create an account at ${ext('https://login.tailscale.com/start', 'tailscale.com')} (Google, Microsoft, GitHub or Apple login).</li>
       <li>Install ${ext('https://tailscale.com/download', 'Tailscale')} on the computers and phones you'll connect <i>from</i>, and sign in with the same account.</li></ol>
-      <p class="hint">You don't need the Tailscale app on the Homedroid phone; Homedroid brings its own.</p>`},
+      <p class="hint">You don't need the Tailscale app on the ServerDroid phone; ServerDroid brings its own.</p>`},
     {title: 'Choose how the phone logs in', html: () => `
-      <p><b>Log-in link (easiest):</b> leave the auth key empty. Homedroid shows a <b>Log in to Tailscale</b> button; open it, sign in and click <b>Connect</b>.</p>
+      <p><b>Log-in link (easiest):</b> leave the auth key empty. ServerDroid shows a <b>Log in to Tailscale</b> button; open it, sign in and click <b>Connect</b>.</p>
       <p><b>Auth key (no clicking, good for rebuilding the phone):</b></p>
       <ol><li>In the ${ext('https://login.tailscale.com/admin/settings/keys', 'admin console, Settings → Keys')}, click <b>Generate auth key</b>.</li>
       <li>Leave <b>Reusable</b> and <b>Ephemeral</b> off. Turn on <b>Pre-approved</b> if your tailnet requires device approval.</li>
       <li>Copy the key (<span class="mono">tskey-auth-…</span>). It is only shown once.</li></ol>`},
-    {title: 'Turn it on in Homedroid', img: 'tailscale-settings.png', html: () => `
+    {title: 'Turn it on in ServerDroid', img: 'tailscale-settings.png', html: () => `
       <p>In <b>Modules</b>, switch on <b>Tailscale</b>. Pick a device name (it becomes the phone's address), paste the auth key or leave it empty, and click <b>Turn on</b>. Other options can wait; you can change them any time under <b>Settings</b>.</p>`},
     {title: 'Log in', img: 'tailscale-login.png', html: () => `
       <p>Without an auth key, the card shows <b>Log in to Tailscale</b>. Open it, sign in, and click <b>Connect</b>. A few seconds later the card shows <b>Connected</b> with the phone's <span class="mono">100.x.y.z</span> address and its name.</p>
@@ -2639,7 +2639,7 @@ const GUIDES = {
       <ol><li>Turn on the <b>Tailscale</b> module and connect the phone.</li>
       <li>In the ${ext('https://login.tailscale.com/admin/dns', 'Tailscale admin console, DNS')}, under <b>Nameservers</b> choose <b>Add nameserver → Custom</b> and enter the phone's Tailscale address${tsIp() ? `: <span class="mono">${esc(tsIp())}</span>` : ' (100.x.y.z, shown on the Tailscale card)'}.</li>
       <li>Turn on <b>Override DNS servers</b>.</li></ol>
-      <p>Every device with Tailscale on now blocks ads. Homedroid's Tailscale passes port 53 on to AdGuard Home's 1053, so nothing else needs a port. The query log shows these devices as <span class="mono">127.0.0.1</span>.</p>`},
+      <p>Every device with Tailscale on now blocks ads. ServerDroid's Tailscale passes port 53 on to AdGuard Home's 1053, so nothing else needs a port. The query log shows these devices as <span class="mono">127.0.0.1</span>.</p>`},
     {title: 'Your whole home network', html: () => `
       <p>This needs a router that can send DNS to another server <b>and port</b>. Most ISP routers only take an address, which always means port 53 and won't work.</p>
       <ul><li><b>OpenWrt</b> or anything with dnsmasq: <span class="mono">server=${esc(lanIp())}#1053</span> and <span class="mono">no-resolv</span>.</li>
@@ -2657,7 +2657,7 @@ const GUIDES = {
       <p>Vaultwarden listens on loopback (<span class="mono">127.0.0.1:8000</span>) so passwords and admin logins never travel over unencrypted LAN HTTP. Bitwarden Web Vault (<span class="mono">2026.10.1</span>) and all Bitwarden apps strictly require <span class="mono">https://</span> — even <span class="mono">http://localhost:8000</span> is rejected with <i>Insecure URL not allowed</i>.</p>
       <ul><li><b>Option A — Cloudflare Tunnel (recommended):</b> persistent, trusted <span class="mono">https://vault.example.com</span> for Bitwarden mobile, desktop, browser extensions and web vault anywhere.</li>
       <li><b>Option B — Tailscale Serve (private, no domain needed):</b> private tailnet <span class="mono">https://</span> address.</li>
-      <li><b>Option C — Loopback HTTPS test with Homedroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 -p ${sshPort()} ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
+      <li><b>Option C — Loopback HTTPS test with ServerDroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 -p ${sshPort()} ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
     {title: 'Option A: HTTPS with Cloudflare Tunnel', html: () => `
       <p>This gives official Bitwarden apps on iOS, Android, desktop and browsers a trusted certificate without self-signed warnings:</p>
       <ol><li>Set up and turn on <b>Cloudflare Tunnel</b> in <b>Modules</b> (see its setup guide).</li>
@@ -2670,7 +2670,7 @@ const GUIDES = {
       <li>In the ${ext('https://login.tailscale.com/admin/dns', 'Tailscale admin console, DNS')}, enable both <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
       <li>Over SSH or terminal, expose loopback port 8000 over HTTPS:<pre class="mono">tailscale serve --bg --https=8443 http://127.0.0.1:8000</pre></li></ol>
       <p>Your vault is now at <span class="mono">https://${esc(tsDns() || 'homedroid.<tailnet>.ts.net')}:8443</span> for devices on your tailnet.</p>
-      <p class="hint">When Tailscale's <i>HTTPS address for this dashboard</i> is <b>Off</b> or <b>Tailnet</b>, Homedroid runs <span class="mono">serve reset</span> / <span class="mono">funnel reset</span> on server restarts or app installs and restores only the dashboard route, clearing port <span class="mono">8443</span>. After a restart, re-run <span class="mono">tailscale serve --bg --https=8443 http://127.0.0.1:8000</span> (do not run a reset command), or use Cloudflare Tunnel for persistent HTTPS.</p>`},
+      <p class="hint">When Tailscale's <i>HTTPS address for this dashboard</i> is <b>Off</b> or <b>Tailnet</b>, ServerDroid runs <span class="mono">serve reset</span> / <span class="mono">funnel reset</span> on server restarts or app installs and restores only the dashboard route, clearing port <span class="mono">8443</span>. After a restart, re-run <span class="mono">tailscale serve --bg --https=8443 http://127.0.0.1:8000</span> (do not run a reset command), or use Cloudflare Tunnel for persistent HTTPS.</p>`},
     {title: 'Create your account and lock down signups', html: () => `
       <ol><li>Open your private (or Access-protected) <span class="mono">https://...</span> Vaultwarden URL and click <b>Create account</b> with a strong master password.</li>
       <li>Connect over <b>SSH</b> (<span class="mono">ssh -p ${sshPort()} ${esc(lanIp())}</span>, then <span class="mono">alpine</span>), <b>ADB</b>, or an <b>HTTPS dashboard</b> — avoid the default <span class="mono">http://</span> web terminal, because <span class="mono">ws://</span> sends terminal output over the LAN unencrypted — and read your initial admin token:<pre class="mono">cat /var/lib/vaultwarden/.admin-token</pre></li>
@@ -2685,7 +2685,7 @@ const GUIDES = {
     {title: 'Backups and good to know', html: () => `
       <ul><li>All vault data lives in <span class="mono">/var/lib/vaultwarden</span> inside Alpine (<span class="mono">db.sqlite3</span>, <span class="mono">rsa_key.pem</span>, <span class="mono">attachments</span>, <span class="mono">config.json</span>). Use <b>Tools → Export vault</b> (password-protected JSON) regularly and keep a copy off the phone.</li>
       <li>No email server is configured by default, so password hints and email verification stay off unless you add SMTP settings in <span class="mono">/admin</span>.</li>
-      <li>Remember your master password: neither Vaultwarden nor Homedroid can reset it without losing your encrypted vault.</li>
+      <li>Remember your master password: neither Vaultwarden nor ServerDroid can reset it without losing your encrypted vault.</li>
       <li>Once you have saved the initial admin token safely, delete <span class="mono">/var/lib/vaultwarden/.admin-token</span> inside <span class="mono">alpine</span> (<span class="mono">rm -f /var/lib/vaultwarden/.admin-token</span>). More in ${ext('https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/vaultwarden.md', 'the Vaultwarden guide')}.</li></ul>`},
   ]},
 };
@@ -3407,7 +3407,7 @@ function memberCard(m) {
     <div class="mod-head"><div class="avatar" style="background:#334155">${icon('cluster')}</div>
       <div class="grow"><div class="title ellipsis">${esc(m.name)}</div>
         <span class="badge ${m.online ? 'running' : 'backoff'}">${m.online ? 'online' : 'offline'}</span></div></div>
-    <div class="hint">${esc(m.model)} · <span class="mono">${esc(m.address || 'address unknown')}</span>${s ? ` · Homedroid ${esc(s.version)}` : ''}</div>
+    <div class="hint">${esc(m.model)} · <span class="mono">${esc(m.address || 'address unknown')}</span>${s ? ` · ServerDroid ${esc(s.version)}` : ''}</div>
     ${stats}
     ${mismatch ? `<div class="notice">${icon('alert')}<span>Runs a different version than this phone (${esc(cluster.self.version)}). Update both to keep everything working.</span></div>` : ''}
     <div class="mod-foot">
@@ -3437,10 +3437,10 @@ async function renderCluster() {
   setHTML($('#clRequests'), requests.join(''));
   setHTML($('#clSelf'), `<div class="row" style="flex-wrap:wrap;gap:6px 14px">
       <div class="grow"><div class="ipcam-title">${esc(self.name)}</div>
-        <div class="hint">${esc(self.model)} · Homedroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono">${esc(ip)}</span>`).join(', ') || 'no network'} · certificate <span class="mono">${esc(self.fingerprint)}…</span></div></div>
+        <div class="hint">${esc(self.model)} · ServerDroid ${esc(self.version)} · ${self.ips.map(ip => `<span class="mono">${esc(ip)}</span>`).join(', ') || 'no network'} · certificate <span class="mono">${esc(self.fingerprint)}…</span></div></div>
       <button class="btn sm" data-act="renameNode">${icon('edit')}Rename</button></div>`);
   setHTML($('#clMembers'), c.members.map(memberCard).join('') || `<div class="card empty" style="grid-column:1/-1">${icon('cluster')}
-      <div>No other phones yet. Install Homedroid on another phone on this network and add it here.</div>
+      <div>No other phones yet. Install ServerDroid on another phone on this network and add it here.</div>
       <div style="margin-top:12px"><button class="btn primary" data-act="addPhone">${icon('plus')}Add a phone</button></div></div>`);
   $('#clLeave').classList.toggle('hidden', !c.members.length);
   await renderPlacement(c);
@@ -3531,7 +3531,7 @@ function addPhone() {
   const dlg = $('#modal'), form = $('#modalForm');
   form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">Add a phone</h3></div>
     <div class="dlg-body">
-      <div class="hint">On the other phone, install Homedroid and start its server. Keep both phones on the same network (or the same tailnet).</div>
+      <div class="hint">On the other phone, install ServerDroid and start its server. Keep both phones on the same network (or the same tailnet).</div>
       <div class="found" id="foundList"></div>
       <label class="field">Or enter its address<input name="value" placeholder="192.168.1.20" autocomplete="off" spellcheck="false"></label>
       <div class="notice">${icon('alert')}<span>Phones in a cluster fully control each other. Anyone who can log in to one phone's dashboard can manage all of them, so give every phone a strong password.</span></div>
@@ -3541,7 +3541,7 @@ function addPhone() {
     const list = (cluster?.discovered || []).filter(f => !f.member);
     setHTML($('#foundList'), list.map(f => `<button type="button" data-act="pairFound" data-address="${esc(f.address.includes(':') ? `[${f.address}]` : f.address)}:${f.port}">
         <span class="ficon">${icon('cluster')}</span><span class="grow"><b>${esc(f.name)}</b><br><span class="hint mono">${esc(f.address)}</span></span>${icon('plus')}</button>`).join('')
-      || `<div class="row hint">${cluster?.discovering ? '<span class="spinner"></span>Looking for phones on this network…' : 'No other phones found automatically. Enter the address shown in its Homedroid app.'}</div>`);
+      || `<div class="row hint">${cluster?.discovering ? '<span class="spinner"></span>Looking for phones on this network…' : 'No other phones found automatically. Enter the address shown in its ServerDroid app.'}</div>`);
   };
   draw();
   const timer = setInterval(() => loadCluster().then(draw), 2500);
@@ -3657,7 +3657,7 @@ async function renderAi() {
     ? `<div class="notice">${icon('alert')}<span>Models can't run on this phone's CPU in this build. Connect a cloud service below; everything else works.</span></div>`
     : !s.runtimeInstalled
       ? `<div class="notice info wrap">${icon('download')}<span>Install llama.cpp to run models on this phone, on its GPU where it can (a ${bytes(s.runtimeBytes)} download).</span><button class="btn primary sm" data-act="aiRuntime">Install</button>${fromFile}</div>`
-      : `${s.runtimeOutdated ? `<div class="notice info wrap" style="margin-bottom:10px">${icon('sparkle')}<span>This Homedroid version comes with a newer llama.cpp.</span><button class="btn primary sm" data-act="aiRuntime">Update</button>${fromFile}</div>` : ''}
+      : `${s.runtimeOutdated ? `<div class="notice info wrap" style="margin-bottom:10px">${icon('sparkle')}<span>This ServerDroid version comes with a newer llama.cpp.</span><button class="btn primary sm" data-act="aiRuntime">Update</button>${fromFile}</div>` : ''}
         <div class="row" style="flex-wrap:wrap"><span class="badge ${st[0]}">${esc(st[1])}</span><span class="hint grow">${s.localModel ? esc(s.localModel) : ''} · runs on ${esc(where)} · ${s.effectiveThreads} threads · ${Math.round(s.ramTotalMb / 1024)} GB RAM</span>
         <button class="btn ghost sm" data-act="aiBenchmark" ${s.localModel ? '' : 'disabled'}>${icon('pulse')}Benchmark</button>
         <button class="btn ghost sm" data-act="logs" data-svc="ai-llama" data-name="AI model">${icon('logs')}Logs</button></div>
@@ -4084,7 +4084,7 @@ const systemDark = matchMedia('(prefers-color-scheme: dark)');
 function cachedPrefs() { let raw = null; try { raw = JSON.parse(stored(PREFS_KEY)); } catch (e) {} return migratePrefs(raw, stored('theme')); }
 let prefs = cachedPrefs();
 let prefsRemote = null, prefsTimer = 0, prefsWarned = false; // prefsRemote: null = not asked yet, false = older phone (cache only)
-const dashTitle = () => prefs.nav.title || 'Homedroid';
+const dashTitle = () => prefs.nav.title || 'ServerDroid';
 const nodeLabel = (id, name) => prefs.nav.names[id || 'self'] || name;
 const getPref = path => path.split('.').reduce((o, k) => o?.[k], prefs);
 function setPref(path, value) {
@@ -4366,10 +4366,10 @@ function custTheme() {
 function custFonts() {
   const f = prefs.font, FN = {system: 'System', humanist: 'Humanist', geometric: 'Geometric', rounded: 'Rounded', serif: 'Classic serif', mono: 'Monospace', custom: 'Custom…'};
   const fam = (key, list, label, extra = {}) => {
-    const sample = f[key] === 'custom' ? '' : `<div class="fontprev" ${key === 'ui' ? `data-font-ui="${f.ui}" style="font-family:var(--font-sans)"` : key === 'head' ? `data-font-ui="${f.head === 'inherit' ? f.ui : f.head}" style="font-family:var(--font-sans);font-weight:var(--hw)"` : `style="font-family:var(--font-mono)"`}>Homedroid runs your home server. 0123456789</div>`;
+    const sample = f[key] === 'custom' ? '' : `<div class="fontprev" ${key === 'ui' ? `data-font-ui="${f.ui}" style="font-family:var(--font-sans)"` : key === 'head' ? `data-font-ui="${f.head === 'inherit' ? f.ui : f.head}" style="font-family:var(--font-sans);font-weight:var(--hw)"` : `style="font-family:var(--font-mono)"`}>ServerDroid runs your home server. 0123456789</div>`;
     const customName = f[key + 'Custom'];
     return `<div class="sec"><h4>${label}</h4>${sel('font.' + key, list.map(v => [v, extra[v] || FN[v]]), label)}
-      ${f[key] === 'custom' ? `<label class="field">Installed font name<input data-pref="font.${key}Custom" value="${esc(customName)}" placeholder="e.g. Inter, Fira Sans, Cascadia Code" spellcheck="false" autocomplete="off"><span class="hint">Used if it is installed on this device; otherwise the system font shows.</span></label><div class="fontprev" style="font-family:${customName ? `&quot;${esc(customName)}&quot;, ` : ''}var(--ff-${key === 'mono' ? 'mono' : 'system'})">Homedroid runs your home server. 0123456789</div>` : sample}</div>`;
+      ${f[key] === 'custom' ? `<label class="field">Installed font name<input data-pref="font.${key}Custom" value="${esc(customName)}" placeholder="e.g. Inter, Fira Sans, Cascadia Code" spellcheck="false" autocomplete="off"><span class="hint">Used if it is installed on this device; otherwise the system font shows.</span></label><div class="fontprev" style="font-family:${customName ? `&quot;${esc(customName)}&quot;, ` : ''}var(--ff-${key === 'mono' ? 'mono' : 'system'})">ServerDroid runs your home server. 0123456789</div>` : sample}</div>`;
   };
   return `${fam('ui', FONT_UI, 'Interface font')}${fam('head', FONT_HEAD, 'Heading font', {inherit: 'Same as interface'})}${fam('mono', FONT_MONO, 'Code and terminal font', {jetbrains: 'JetBrains Mono (bundled)', system: 'System monospace'})}
   <div class="sec"><h4>Text</h4>
@@ -4405,7 +4405,7 @@ function custNav() {
     <button type="button" class="btn ghost sm icon" data-act="navHide" data-id="${id}" aria-label="${n.hidden.includes(id) ? 'Show' : 'Hide'} ${esc(label(id))}" title="${locked(id) ? 'Always shown' : 'Hide from the menu'}" ${locked(id) ? 'disabled' : ''}>${icon(n.hidden.includes(id) ? 'eyeoff' : 'eye')}</button></div>`;
   const names = [['self', cluster?.self?.name || 'This phone'], ...(cluster?.members || []).map(m => [m.id, m.name])];
   return `<div class="sec"><h4>Names</h4>
-    <label class="field">Dashboard title<input data-pref="nav.title" value="${esc(n.title)}" maxlength="40" placeholder="Homedroid" autocomplete="off"></label>
+    <label class="field">Dashboard title<input data-pref="nav.title" value="${esc(n.title)}" maxlength="40" placeholder="ServerDroid" autocomplete="off"></label>
     ${names.map(([id, name]) => `<label class="field">Display name for ${esc(name)}<input data-navname="${esc(id)}" value="${esc(n.names[id] || '')}" maxlength="40" placeholder="${esc(name)}" autocomplete="off"></label>`).join('')}</div>
   <div class="sec"><h4>Menu items</h4><div class="hint">Reorder within a group, pin favourites to the top, or hide pages you do not use. Hidden pages stay reachable with Ctrl+K.</div>
     ${groups.map(g => `<div class="hint" style="margin-top:6px;font-weight:600">${esc(pages.find(p => p.group === g).groupLabel)}</div>${members.get(g).map((id, i, a) => row(id, g, i, a.length)).join('')}`).join('')}
@@ -4507,7 +4507,7 @@ function paintVitals(el, d) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
   const hot = s.hot || ['hot', 'throttling', 'critical'].includes(mt.thermal), temp = mt.cpuTemp ?? s.batteryTemp;
   const tiles = [
-    stat('cpu', 'CPU load', `${mt.cpu.toFixed(mt.cpu < 10 ? 1 : 0)}<small>%</small>`, `Homedroid's servers · ${mt.cores} cores`, 0, '', spark([hist.cpu], 10)),
+    stat('cpu', 'CPU load', `${mt.cpu.toFixed(mt.cpu < 10 ? 1 : 0)}<small>%</small>`, `ServerDroid's servers · ${mt.cores} cores`, 0, '', spark([hist.cpu], 10)),
     stat('temp', 'Temperature', formatTemp(temp, prefs.units.temp),
       `${mt.cpuTemp != null ? `CPU · battery ${formatTemp(s.batteryTemp, prefs.units.temp).replace(/<[^>]+>/g, '')}` : 'Battery'} · ${hot ? `<b style="color:var(--bad)">${esc(mt.thermal === 'normal' ? 'too hot' : mt.thermal)}</b>` : esc(mt.thermal)}`,
       Math.min(100, Math.max(0, (temp - 20) * 2.5)), hot ? 'bad' : temp >= 40 ? 'warn' : 'ok'),
@@ -4745,7 +4745,7 @@ $('#custFile').onchange = async e => {
   try {
     if (file.size > PREFS_MAX_BYTES) throw new Error('That file is too large');
     prefs = migratePrefs(JSON.parse(await file.text())); savePrefs(); renderDash(true); toast('Customization imported');
-  } catch (err) { toast('Could not import: ' + (err.message || 'not a Homedroid customization file'), true); }
+  } catch (err) { toast('Could not import: ' + (err.message || 'not a ServerDroid customization file'), true); }
 };
 const newId = name => slug(name, 'dash') + '-' + Date.now().toString(36).slice(-4);
 Object.assign(ACT, {
@@ -5040,7 +5040,7 @@ const hookUrl = (origin, path) => origin + path;
 function ghActionsYaml(d, origin) {
   const upload = d.source === 'upload';
   const url = hookUrl(origin, upload ? d.hooks.artifact : d.hooks.deploy) + '?wait=1';
-  return `name: Deploy to Homedroid
+  return `name: Deploy to ServerDroid
 on:
   push:
     branches: [${d.branch || 'main'}]
@@ -5050,12 +5050,12 @@ jobs:
     steps:
 ${upload ? `      - uses: actions/checkout@v4
       - run: zip -r site.zip . -x ".git/*"
-      - name: Upload to Homedroid
+      - name: Upload to ServerDroid
         run: |
           curl --fail-with-body -X POST "${url}" \\
             -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}" \\
             -H "Content-Type: application/octet-stream" \\
-            --data-binary @site.zip` : `      - name: Trigger a deploy on Homedroid
+            --data-binary @site.zip` : `      - name: Trigger a deploy on ServerDroid
         run: |
           curl --fail-with-body -X POST "${url}" \\
             -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}"`}
@@ -5071,7 +5071,7 @@ function mcpSnippets(url, token) {
     claude: `claude mcp add --transport http homedroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
     desktop: JSON.stringify({mcpServers: {homedroid: {command: 'npx', args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization: Bearer ${HOMEDROID_MCP_TOKEN}'], env: {HOMEDROID_MCP_TOKEN: t}}}}, null, 2),
     cursor: JSON.stringify({mcpServers: {homedroid: {url, headers: {Authorization: 'Bearer ' + t}}}}, null, 2),
-    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'Homedroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
+    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'ServerDroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
   };
 }
 /** The last turns of a chat as the agent wants them: plain user and assistant text only. */
@@ -6264,8 +6264,8 @@ function drawPair() {
   const p = mp.pair, el = $('#dkPair'); clearInterval(mp.timer);
   if (!p) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="card pad stack"><div class="paircode" aria-live="polite"><span class="pair-code big">${esc(fmtCode(p.code))}</span><span class="hint" id="dkCount"></span></div>
-    <p style="margin:0">On the computer, install <b>Homedroid Desktop</b>, open a terminal and run:</p>${copyLine(pairCommand(dkHostPort(), p.code), 'Command copied')}
-    <div class="row" style="flex-wrap:wrap"><a class="btn" href="https://github.com/socrateslever1/homedroid/releases" target="_blank" rel="noopener">${icon('download')}Download Homedroid Desktop</a>
+    <p style="margin:0">On the computer, install <b>ServerDroid Desktop</b>, open a terminal and run:</p>${copyLine(pairCommand(dkHostPort(), p.code), 'Command copied')}
+    <div class="row" style="flex-wrap:wrap"><a class="btn" href="https://github.com/socrateslever1/homedroid/releases" target="_blank" rel="noopener">${icon('download')}Download ServerDroid Desktop</a>
       <button class="btn ghost" data-act="dkPair">New code</button><button class="btn ghost" data-act="dkPairClose">Done</button></div>
     <div class="hint">The code works once and expires after 5 minutes. The computer connects to this address, so it must be able to reach the phone (same Wi-Fi, Tailscale, or a tunnel).</div></div>`;
   const tick = () => { const left = Math.max(0, Math.round((p.expires - Date.now()) / 1000)), c = $('#dkCount'); if (!c) return clearInterval(mp.timer);
@@ -6340,7 +6340,7 @@ function mpActionForm(a, path, depth = 0) {
     case 'open': return `<label class="field">URL, file or folder${mpIn(f('target'), a.target, 'https://example.com or C:\\Users\\me\\notes.txt')}<span class="hint">Opens with the computer’s default app.</span></label>`;
     case 'launch': return `<label class="field">Program${mpIn(f('path'), a.path, 'C:\\Program Files\\App\\app.exe or /usr/bin/firefox')}</label>
       <label class="field">Arguments, one per line<textarea rows="2" class="mono" data-input="mpField" data-list data-f="${f('args')}" spellcheck="false">${esc((a.args || []).join('\n'))}</textarea></label>`;
-    case 'command': return `${notice('', '<b>Runs on your computer.</b> Homedroid Desktop refuses commands unless you turned on “Allow commands” in its settings. Only run commands you trust.')}
+    case 'command': return `${notice('', '<b>Runs on your computer.</b> ServerDroid Desktop refuses commands unless you turned on “Allow commands” in its settings. Only run commands you trust.')}
       <label class="field">Command<textarea rows="3" class="mono" data-input="mpField" data-f="${f('command')}" spellcheck="false">${esc(a.command)}</textarea></label>
       <label class="check"><input type="checkbox" data-change="mpField" data-f="${f('shell')}" ${a.shell ? 'checked' : ''}><span>Run through the shell<br><span class="hint">Needed for pipes, redirects and built-in commands.</span></span></label>`;
     case 'mouse': return `<label class="field">Action${mpSel('Mouse action', f('action'), [['click', 'Click'], ['right_click', 'Right click'], ['move', 'Move the pointer'], ['scroll', 'Scroll']], a.action)}</label>
@@ -7296,10 +7296,10 @@ function drawRepeater() {
 function rpHeadHtml(s) {
   const st = REPEATER_STATES[s.state] || {badge: '', label: s.state, tone: ''}, label = s.permission?.label || 'Nearby devices';
   const detail = {
-    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono">${esc(s.permission?.name || '')}</span>) for Homedroid. Homedroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open Homedroid, go to <b>Settings → Wi-Fi repeater</b> and allow it, then turn the switch on here.`,
+    needs_permission: `<b>Android needs your permission first.</b> A phone can only create a Wi-Fi network after you allow “${esc(label)}” (<span class="mono">${esc(s.permission?.name || '')}</span>) for ServerDroid. ServerDroid doesn’t use your location for this. The dashboard can’t ask for it: on the phone, open ServerDroid, go to <b>Settings → Wi-Fi repeater</b> and allow it, then turn the switch on here.`,
     unsupported: `<b>This phone can’t do it.</b> ${esc(s.message)} The repeater needs Wi-Fi Direct; there is nothing to set up on this phone.`,
     error: `<b>The network didn’t start.</b> ${esc(s.message)} Turn the switch off and on to try again.`,
-    waiting: `<b>Waiting to start again.</b> ${esc(s.message || 'Android closed the network.')} Homedroid tries again every few seconds, then less often, up to once a minute.`,
+    waiting: `<b>Waiting to start again.</b> ${esc(s.message || 'Android closed the network.')} ServerDroid tries again every few seconds, then less often, up to once a minute.`,
     starting: `<b>Starting.</b> ${esc(s.message || 'The phone is creating the network.')} This takes a few seconds.`,
   }[s.state];
   const c = s.concurrent;
@@ -7456,7 +7456,7 @@ async function renderUpdate(refresh = false) {
   updateVersion ??= u.version;
   showUpdatePill(u);
   const lines = [`<div class="row" style="flex-wrap:wrap;gap:6px 14px">
-    <div class="grow"><div class="ipcam-title">${u.available ? `Homedroid ${esc(l.version)} is available` : 'Homedroid is up to date'}</div>
+    <div class="grow"><div class="ipcam-title">${u.available ? `ServerDroid ${esc(l.version)} is available` : 'ServerDroid is up to date'}</div>
     <div class="hint">Installed: ${esc(u.version)}${l ? ` · Latest release: ${esc(l.version)}${l.published ? `, ${new Date(l.published).toLocaleDateString()}` : ''}` : ''}${u.checkedAt ? ` · Checked ${new Date(u.checkedAt * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}` : ''}</div></div>
     <button class="btn sm" data-act="updCheck" ${busy ? 'disabled' : ''}>${icon('sync')}Check now</button></div>`];
   if (u.checkError) lines.push(`<div class="notice">${icon('alert')}<span>${esc(u.checkError)}</span></div>`);
@@ -7466,7 +7466,7 @@ async function renderUpdate(refresh = false) {
   } else if (u.state === 'installing') {
     lines.push(`<div class="notice info"><span class="spinner"></span><span>Handing the update to Android…</span></div>`);
   } else if (u.state === 'confirm') {
-    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm on the phone:</b> tap the “Homedroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
+    lines.push(`<div class="notice info">${icon('alert')}<span><b>Confirm on the phone:</b> tap the “ServerDroid update ready” notification, then <b>Update</b>. This page reloads when the new version is running.</span></div>`);
   } else if (u.state === 'failed') {
     lines.push(`<div class="notice">${icon('alert')}<span>The update didn't install: ${esc(u.error)}</span></div>`);
   }
@@ -7475,7 +7475,7 @@ async function renderUpdate(refresh = false) {
     ${u.available && l.apk ? `<button class="btn primary" data-act="updInstall" ${busy ? 'disabled' : ''}>${icon('download')}Download and install ${esc(l.version)}${l.size ? ` (${bytes(l.size)})` : ''}</button>` : ''}
     <button class="btn" data-act="updUpload" ${busy ? 'disabled' : ''}>${icon('upload')}Install an APK file…</button></div>`);
   lines.push(`<div class="hint">${u.silent ? 'Updates install without a prompt on this phone.' : 'Android asks you to confirm each update on the phone.'}
-    ${u.allowed ? '' : ' The first time, Android also asks you to allow Homedroid to install apps: turn on <b>Allow from this source</b>, then go back.'}
+    ${u.allowed ? '' : ' The first time, Android also asks you to allow ServerDroid to install apps: turn on <b>Allow from this source</b>, then go back.'}
     The server restarts on the new version by itself; settings, apps and data are kept.</div>`);
   setHTML(box, lines.join(''));
   if (busy) updateTimer = setTimeout(() => tab === 'settings' && renderUpdate(), 1500);
@@ -7558,7 +7558,7 @@ $('#cameraStorage').onsubmit = async e => {
 async function renderCamera() {
   try {
     const state = await api('camera'); cameraState = state;
-    $('#cameraStatus').textContent = !state.armed ? 'Open Homedroid on the phone and tap Enable IPCam camera and microphone access.'
+    $('#cameraStatus').textContent = !state.armed ? 'Open ServerDroid on the phone and tap Enable IPCam camera and microphone access.'
       : state.error || (state.monitor?.recording ? 'Motion detected · saving video…' : state.monitor?.id ? 'Continuous monitoring active' : state.recording ? 'Recording video…' : state.busy ? 'Capturing…' : 'IPCam ready');
     const controls = state.cameras.map(c => {
       const disabled = !state.armed || state.busy || state.recording || !!state.monitor?.id;
@@ -7715,7 +7715,7 @@ async function renderWall() {
       const key = x.id || '';
       const cams = x.s?.cameras || [];
       const why = x.error ? (/enable/i.test(x.error) ? 'IPCam is off on this phone. Turn it on in its Modules.' : x.error)
-        : !x.s.armed ? 'Enable IPCam access in the Homedroid app on this phone.' : !cams.length ? 'No cameras on this phone.' : '';
+        : !x.s.armed ? 'Enable IPCam access in the ServerDroid app on this phone.' : !cams.length ? 'No cameras on this phone.' : '';
       return `<div class="card live" data-tile="${esc(key)}">
         <div class="job-head"><div class="grow ellipsis" style="font-weight:600">${esc(x.name)}</div>
           ${why ? '' : `<select data-wallcam aria-label="Camera">${cams.map(cam => `<option value="${esc(cam.id)}">${esc(cam.name)}</option>`).join('')}</select>`}</div>

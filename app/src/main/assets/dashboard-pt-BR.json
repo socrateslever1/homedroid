@@ -2,8 +2,8 @@
   "schema": 1,
   "patches": [
     [
-      "> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in Homedroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.<",
-      "> (autorize a câmera no celular; uma notificação ficará ativa). Selecione o celular como câmera no HomeDroid Desktop. Pare a IPCam primeiro. A webcam só pode ser ativada no próprio celular.<"
+      "> (it asks for camera permission and keeps a notification while it is ready). Then pick the phone as the camera in ServerDroid Desktop. Stop IPCam capture first: only one of them can use the camera at a time. The webcam can’t be turned on from this dashboard because the phone has to grant camera access itself.<",
+      "> (autorize a câmera no celular; uma notificação ficará ativa). Selecione o celular como câmera no ServerDroid Desktop. Pare a IPCam primeiro. A webcam só pode ser ativada no próprio celular.<"
     ],
     [
       ">Settings are saved on the phone separately for each camera. One camera can monitor continuously at a time, even with this page closed. Stop monitoring before taking a manual photo or video. Supported hardware sizes and frame rates may differ from your preset.<",
@@ -210,7 +210,7 @@
       ">Nenhuma publicação. Envie um projeto ou use Git.<"
     ],
     [
-      ">Enter the dashboard password shown in the Homedroid app on your phone.<",
+      ">Enter the dashboard password shown in the ServerDroid app on your phone.<",
       ">Informe a senha do painel, disponível no app.<"
     ],
     [

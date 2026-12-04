@@ -70,8 +70,8 @@ enum class Icon {
                 Heart -> { p.moveTo(12f, 21f); p.cubicTo(-5f, 9f, 6f, -2f, 12f, 7f); p.cubicTo(18f, -2f, 29f, 9f, 12f, 21f) }
                 Search -> { circle(10f, 10f, 7f); line(15f, 15f, 21f, 21f) }
                 Minus -> line(5f, 12f, 19f, 12f)
-                Home -> { line(3f, 11f, 12f, 3.5f, 21f, 11f); line(5.5f, 9.5f, 5.5f, 20.5f, 18.5f, 20.5f, 18.5f, 9.5f); line(10f, 20.5f, 10f, 14.5f, 14f, 14.5f, 14f, 20.5f) }
-                Apps -> for (x in listOf(3.5f, 13.5f)) for (y in listOf(3.5f, 13.5f)) rr(x, y, x + 7f, y + 7f, 2f)
+                Home -> { rr(3f, 3f, 21f, 21f, 4f); rr(6f, 6f, 18f, 10f, 1.5f); rr(6f, 14f, 18f, 18f, 1.5f); dot(9f, 8f, 0.7f); dot(9f, 16f, 0.7f) }
+                Apps -> { rr(3f, 4f, 21f, 20f, 3f); line(3f, 9f, 21f, 9f); for (x in listOf(7f, 12f, 17f)) dot(x, 6.5f, 0.65f); for (x in listOf(7f, 12f, 17f)) for (y in listOf(12f, 16f)) dot(x, y, 1f) }
                 Tune -> {
                     for (y in listOf(6f, 12f, 18f)) line(3.5f, y, 20.5f, y)
                     dot(9f, 6f, 2.4f); dot(15f, 12f, 2.4f); dot(8f, 18f, 2.4f)
@@ -106,7 +106,7 @@ enum class Icon {
                     line(5f, 5.5f, 5f, 18.5f); line(19f, 5.5f, 19f, 18.5f)
                     p.addArc(oval(5f, 16f, 19f, 21f), 0f, 180f); p.addArc(oval(5f, 9.5f, 19f, 14.5f), 0f, 180f)
                 }
-                Network -> { line(8f, 20f, 8f, 4f); line(4.5f, 7.5f, 8f, 4f, 11.5f, 7.5f); line(16f, 4f, 16f, 20f); line(12.5f, 16.5f, 16f, 20f, 19.5f, 16.5f) }
+                Network -> { circle(5f, 12f, 2.5f); circle(19f, 5f, 2.5f); circle(19f, 19f, 2.5f); line(7.3f, 10.8f, 16.7f, 6.2f); line(7.3f, 13.2f, 16.7f, 17.8f) }
                 Wifi -> {
                     for (rad in listOf(4f, 8f, 12f)) p.addArc(oval(12f - rad, 19f - rad, 12f + rad, 19f + rad), 225f, 90f)
                     dot(12f, 19f, 1.3f)
@@ -194,7 +194,7 @@ enum class Icon {
                     line(12f, 9.5f, 12f, 14f); dot(12f, 17f)
                 }
                 Alert -> { circle(12f, 12f, 9f); line(12f, 7.5f, 12f, 13f); dot(12f, 16.4f) }
-                Server -> { rr(3f, 4f, 21f, 10.5f, 2f); rr(3f, 13.5f, 21f, 20f, 2f); dot(7f, 7.25f); dot(7f, 16.75f); line(11f, 7.25f, 17f, 7.25f); line(11f, 16.75f, 17f, 16.75f) }
+                Server -> { for (y in listOf(3f, 10f, 17f)) { rr(3f, y, 21f, y + 4f, 1.5f); line(6f, y + 2f, 12f, y + 2f); dot(17f, y + 2f, 0.8f) } }
                 Plug -> {
                     line(9f, 3f, 9f, 7f); line(15f, 3f, 15f, 7f)
                     p.moveTo(6f, 7f); p.lineTo(18f, 7f); p.lineTo(18f, 11f); p.quadTo(18f, 16f, 12f, 16f); p.quadTo(6f, 16f, 6f, 11f); p.close()

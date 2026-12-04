@@ -123,3 +123,7 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
   ```sh
   source tools/dev.sh && ./gradlew testDebugUnitTest compileDebugKotlin
   ```
+
+## ServerDroid — identidade e edições
+
+Antes de mudar marca, ícones ou versões, leia `docs/BRAND_STANDARD.md` e `.agents/skills/serverdroid-brand/SKILL.md`. Não renomeie identificadores internos nem URLs por substituição global. Preserve créditos e compatibilidade. Atualize metadados, histórico e publicação no mesmo commit.

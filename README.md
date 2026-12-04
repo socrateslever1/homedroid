@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo/homedroid-logo-dark.svg">
-    <img src="docs/logo/homedroid-logo-light.svg" alt="Homedroid — transforme seu Android em um servidor doméstico" width="520">
+    <img src="docs/logo/homedroid-logo-light.svg" alt="ServerDroid — Um servidor no Android." width="520">
   </picture>
 </p>
 
-# HomeDroid — edição brasileira
+# ServerDroid — Heitor 1.0
 
 Transforme um celular Android antigo em um servidor doméstico, sem root e sem Termux. Hospede arquivos, serviços, aplicações web, mídia e inteligência artificial na sua própria rede.
 
@@ -24,7 +24,9 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-Este é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
+**Heitor 1.0** é a primeira edição com a nova marca, em homenagem a Heitor. A série vai de Heitor 1.0 a Heitor 5.0; a próxima terá nome definido pelo mantenedor. A numeração técnica e a assinatura seguem contínuas.
+
+ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 
 - Português brasileiro como idioma inicial; inglês e idioma do sistema continuam disponíveis nas configurações.
 - Atualizador interno direcionado ao repositório desta edição, incluindo versões beta.
