@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#081721"/><path d="M0 0 H1200 V16 H0 Z" fill="#91EF22"/><g transform="translate(84 130) scale(2.7)"><rect x="2" y="2" width="124" height="124" rx="29" fill="#081721" stroke="#53CC25" stroke-width="2"/>
+<path d="M46 13 H82 Q94 13 94 25 V103 Q94 115 82 115 H46 Q34 115 34 103 V25 Q34 13 46 13 Z" fill="#0A1A25" stroke="#D7EAF3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 34 Q64 22 77 34 M56 40 Q64 33 72 40" fill="none" stroke="#A2F72A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M46 62 A18 18 0 0 1 82 62 Z" fill="#91EF22"/>
+<path d="M52 48 L48 42 M76 48 L80 42" fill="none" stroke="#91EF22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54 55 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M70 55 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0" fill="#081721"/>
+<path d="M44 68 H84 Q87 68 87 71 V76 Q87 79 84 79 H44 Q41 79 41 76 V71 Q41 68 44 68 Z" fill="#24495A" stroke="#B4D0DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 73.5 H59" fill="none" stroke="#92F129" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 73.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M81 73.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0" fill="#92F129"/>
+<path d="M44 81 H84 Q87 81 87 84 V89 Q87 92 84 92 H44 Q41 92 41 89 V84 Q41 81 44 81 Z" fill="#24495A" stroke="#B4D0DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 86.5 H59" fill="none" stroke="#92F129" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 86.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M81 86.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0" fill="#92F129"/>
+<path d="M44 94 H84 Q87 94 87 97 V102 Q87 105 84 105 H44 Q41 105 41 102 V97 Q41 94 44 94 Z" fill="#24495A" stroke="#B4D0DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 99.5 H59" fill="none" stroke="#92F129" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 99.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 M81 99.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0" fill="#92F129"/>
+<path d="M95 48 C118 48 124 60 107 77 C89 95 43 107 24 100 C8 94 17 80 33 69 C20 84 24 89 42 88 C72 86 110 65 108 56 C107 51 101 49 95 48 Z" fill="#82E91B"/>
+</g><text x="480" y="260" font-family="DejaVu Sans,sans-serif" font-size="80" font-weight="bold" fill="#F0F7FB">Server<tspan fill="#91EF22">Droid</tspan></text><text x="485" y="325" font-family="DejaVu Sans,sans-serif" font-size="36" fill="#D7EAF3">Um servidor no Android.</text><text x="485" y="404" font-family="DejaVu Sans,sans-serif" font-size="40" fill="#91EF22">Heitor 1.0</text></svg>

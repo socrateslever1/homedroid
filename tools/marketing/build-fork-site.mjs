@@ -76,7 +76,7 @@ for (const [from, to, faq] of [['pt-br/index.html', 'index.html', false], ['pt-b
   if (!faq && !html.includes('id="edicao-brasileira"')) throw new Error('Missing fork differences');
   fs.writeFileSync(path.join(out, to), html);
 }
-for (const file of ['styles.css', 'img/homedroid-mark.svg', 'img/social-preview.png', 'media/dashboard-desktop.webp', 'media/phone-overview-light.webp']) {
+for (const file of ['styles.css', 'img/homedroid-mark.svg', 'img/social-preview.png', 'img/serverdroid-social.svg', 'media/dashboard-desktop.webp', 'media/phone-overview-light.webp']) {
   const target = path.join(out, file);
   fs.mkdirSync(path.dirname(target), {recursive: true});
   fs.copyFileSync(path.join(site, file), target);
