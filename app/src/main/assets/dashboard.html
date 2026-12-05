@@ -1612,7 +1612,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <div id="mcpPending"></div>
       <div class="card ai-chat">
         <div class="job-head" style="flex-wrap:wrap"><select id="mcpModel" aria-label="Model" style="width:auto;max-width:100%"></select><span class="hint grow">Uses the same tools. Anything that changes something asks you first.</span><button class="btn ghost sm" data-act="mcpNew">New chat</button></div>
-        <div class="job-head" style="flex-wrap:wrap"><label class="check grow"><input type="checkbox" id="mcpUseMemory"><span>Use local memory</span></label><label class="check"><input type="checkbox" id="mcpLocalOnly" checked><span>Offline only</span></label><label class="check"><input type="checkbox" id="mcpSimpleChat"><span>Lightweight chat</span></label><button class="btn ghost sm" id="mcpMemoryEdit" data-act="mcpMemoryEdit">Edit memory</button></div>
+        <div class="job-head" style="flex-wrap:wrap"><label class="check grow"><input type="checkbox" id="mcpUseMemory"><span>Use local memory</span></label><label class="check"><input type="checkbox" id="mcpLocalOnly" checked><span>Offline only</span></label><label class="check"><input type="checkbox" id="mcpSimpleChat"><span>Lightweight chat</span></label><button class="btn ghost sm" id="mcpMemoryEdit" data-act="mcpMemoryEdit">Edit memory</button><button class="btn ghost sm" id="mcpHermes" data-act="mcpHermes">Connect Hermes</button></div>
         <div id="mcpNoModel"></div>
         <div class="ai-log" id="mcpLog" aria-live="polite"></div>
         <form class="ai-input" id="mcpForm"><textarea id="mcpText" rows="2" placeholder="Ask about your phone…" aria-label="Message"></textarea><button class="btn primary" id="mcpSend" type="submit">Send</button></form>
@@ -6111,6 +6111,7 @@ function drawMcpChat() {
   $('#mcpSimpleChat').disabled = mcpx.busy;
   $('#mcpUseMemory').disabled = mcpx.busy || !!node;
   $('#mcpMemoryEdit').disabled = mcpx.busy || !!node;
+  $('#mcpHermes').disabled = mcpx.busy || !!node;
 }
 function drawMcpPending() {
   setHTML($('#mcpPending'), mcpx.pending.length ? `<div class="card pad ipcam-stack" style="margin-bottom:16px;border-color:var(--warn)"><div class="row">${icon('alert')}<b class="grow">Waiting for your approval</b></div>
@@ -6171,6 +6172,31 @@ Object.assign(ACT, {
     try { mcpx.token = (await api('mcp/token', {method: 'POST'})).token; mcpx.tokenShown = true; toast('New token made'); drawMcpEndpoints(); drawMcpClients(); } catch (e) { toast(e.message, true); }
   },
   mcpClient(b) { mcpx.client = b.dataset.t; drawMcpClients(); },
+  async mcpHermes(b) {
+    if (node || mcpx.busy) return;
+    b.disabled = true;
+    try {
+      const endpoint = 'mcp/agent/hermes';
+      let state = await api(endpoint, {local: true});
+      if (node || !authed) return;
+      if (!state.enabled || !state.running) {
+        if (!await ask({title: 'Connect Hermes', text: 'Enable a private local AI connection. Hermes must be installed separately.', confirm: 'Enable'})) return;
+        if (node || !authed) return;
+        state = await api(endpoint, {local: true, method: 'POST', body: {action:'enable'}});
+      }
+      if (node || !authed) return;
+      const details = {base_url:state.url,model:state.model,api_key:state.key};
+      const result = await ask({title:'Hermes connection', text:'Use a custom endpoint in Hermes. Keep the key private. Model compatibility is not guaranteed.',
+        html:'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(details,null,2))+'</pre>',
+        confirm:'Copy settings', checks:[{label:'Rotate key instead'},{label:'Disable connection instead'}]});
+      if (!result || node || !authed) return;
+      if (result.checks[1] || result.checks[0]) {
+        await api(endpoint,{local:true,method:'POST',body:{action:result.checks[1]?'disable':'rotate'}});
+        toast('Hermes connection updated');
+      } else await copyText(JSON.stringify(details,null,2),'Hermes settings copied');
+    } catch (e) { toast('Hermes connection unavailable. Enable a local model in AI.',true); }
+    finally { b.disabled = !!node || mcpx.busy; }
+  },
   async mcpMemoryEdit() {
     if (node || mcpx.busy) return;
     try {

@@ -2420,6 +2420,50 @@
     [
       "'Local AI unavailable. Check temperature, memory and model.'",
       "'IA local indisponível. Verifique temperatura, memória e modelo.'"
+    ],
+    [
+      ">Connect Hermes<",
+      ">Conectar Hermes<"
+    ],
+    [
+      "title: 'Connect Hermes'",
+      "title: 'Conectar Hermes'"
+    ],
+    [
+      "'Enable a private local AI connection. Hermes must be installed separately.'",
+      "'Ative a conexão privada. Instale o Hermes separadamente.'"
+    ],
+    [
+      "title:'Hermes connection'",
+      "title:'Conexão Hermes'"
+    ],
+    [
+      "'Use a custom endpoint in Hermes. Keep the key private. Model compatibility is not guaranteed.'",
+      "'Use um endereço personalizado no Hermes. Proteja a chave. A compatibilidade depende do modelo.'"
+    ],
+    [
+      "confirm:'Copy settings'",
+      "confirm:'Copiar configuração'"
+    ],
+    [
+      "'Rotate key instead'",
+      "'Gerar nova chave'"
+    ],
+    [
+      "'Disable connection instead'",
+      "'Desativar conexão'"
+    ],
+    [
+      "'Hermes connection updated'",
+      "'Conexão Hermes atualizada'"
+    ],
+    [
+      "'Hermes settings copied'",
+      "'Configuração Hermes copiada'"
+    ],
+    [
+      "'Hermes connection unavailable. Enable a local model in AI.'",
+      "'Conexão Hermes indisponível. Ative um modelo local em IA.'"
     ]
   ]
 }

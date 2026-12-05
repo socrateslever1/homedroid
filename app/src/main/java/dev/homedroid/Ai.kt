@@ -27,6 +27,10 @@ class AiConfig(ctx: Context) {
         get() = prefs.getString("key", null) ?: newKey().also { key = it }
         set(v) { prefs.edit().putString("key", v).commit() }
 
+    var hermesKey: String
+        get() = prefs.getString("hermes_local_key", "").orEmpty()
+        set(v) { check(prefs.edit().putString("hermes_local_key", v).commit()) }
+
     var providers: List<Provider>
         get() = try {
             JSONArray(prefs.getString("providers", "[]")).let { a -> (0 until a.length()).map { Provider.from(a.getJSONObject(it)) } }
@@ -76,6 +80,8 @@ class Ai(context: Context) {
     private val paths = Paths(ctx)
     private val llama = LlamaRuntime(ctx)
     private var router: Http? = null
+    @Volatile private var hermesRouter: Http? = null
+    private val hermesGuard = AuthSecurity()
     // Wrong keys on the API count like wrong dashboard passwords: a cooldown per address.
     private val guard = AuthSecurity()
 
@@ -96,9 +102,40 @@ class Ai(context: Context) {
         router = Http(AiCore.PORT, threads = 8, handler = ::handleApi).also {
             try { it.start() } catch (e: IOException) { Jobs.line("AI: port ${AiCore.PORT} could not open: ${e.message}"); router = null }
         }
+        startHermes()
     }
 
-    @Synchronized fun stop() { router?.stop(); router = null }
+    @Synchronized private fun startHermes(): Boolean {
+        if (!cfg.enabled || cfg.hermesKey.isEmpty()) return false
+        if (hermesRouter != null) return true
+        val listener = Http(HermesBridgeCore.PORT, threads = 2,
+            bindAddress = java.net.InetAddress.getByName("127.0.0.1"), handler = ::handleHermes)
+        return try { listener.start(); hermesRouter = listener; true }
+        catch (e: IOException) { listener.stop(); Jobs.line("Hermes local port unavailable"); false }
+    }
+
+    @Synchronized fun hermesSettings(action: String): Response {
+        if (action == "enable") {
+            if (!cfg.enabled || localAlias == null) return Response.error(409, "Enable AI and select a local model first")
+            if (cfg.hermesKey.isEmpty()) cfg.hermesKey = AiConfig.newKey()
+            if (!startHermes()) return Response.error(503, "Hermes local port unavailable")
+        } else if (action == "rotate") {
+            if (cfg.hermesKey.isEmpty()) return Response.error(409, "Enable Hermes first")
+            cfg.hermesKey = AiConfig.newKey()
+            hermesRouter?.stop(); hermesRouter = null
+            if (!startHermes()) return Response.error(503, "Hermes local port unavailable")
+        } else if (action == "disable") {
+            cfg.hermesKey = ""
+            hermesRouter?.stop(); hermesRouter = null
+        } else if (action != "status") return Response.error(400, "Invalid Hermes action")
+        return Response.json(JSONObject().put("enabled", cfg.hermesKey.isNotEmpty())
+            .put("running", hermesRouter != null).put("url", HermesBridgeCore.URL)
+            .put("model", localAlias?.let { "local/$it" } ?: JSONObject.NULL)
+            .put("contextSize", cfg.contextSize)
+            .put("key", cfg.hermesKey))
+    }
+
+    @Synchronized fun stop() { hermesRouter?.stop(); hermesRouter = null; router?.stop(); router = null }
 
     val running get() = router != null
 
@@ -146,7 +183,7 @@ class Ai(context: Context) {
         if (memory.lowMemory) throw IllegalStateException("Not enough free memory for local AI")
     }
 
-    private val localCompletionLock = java.util.concurrent.locks.ReentrantLock()
+    private val localCompletionLock = java.util.concurrent.Semaphore(1)
 
     /** Every model a chat can use, local first. */
     fun models(): JSONArray = JSONArray().apply {
@@ -160,6 +197,7 @@ class Ai(context: Context) {
         val bytes = JSONObject(body.toString()).put("model", t.model).toString().toByteArray()
         return (URL(t.url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
+            if (t.local) instanceFollowRedirects = false
             connectTimeout = 10_000
             // A phone may take minutes to answer a long prompt.
             readTimeout = if (t.local) 600_000 else 180_000
@@ -172,38 +210,49 @@ class Ai(context: Context) {
     }
 
     /** Forwards an OpenAI chat request, streaming the answer (server-sent events when asked). */
-    fun proxyChat(body: JSONObject): Response {
-        val t = try { target(body.optString("model")) } catch (e: IllegalArgumentException) {
+    fun proxyChat(body: JSONObject, localOnly: Boolean = false): Response {
+        val t = try { target(body.optString("model"), localOnly) } catch (e: IllegalArgumentException) {
             return Response.error(404, e.message ?: "Unknown model")
         } catch (e: IllegalStateException) { return Response.error(503, e.message ?: "Not available") }
-        val conn = try { open(t, body) } catch (e: IOException) {
-            return Response.error(502, "${t.label} isn't reachable: ${e.message ?: e.javaClass.simpleName}")
-        }
-        val status = try { conn.responseCode } catch (e: IOException) { conn.disconnect(); return Response.error(502, "${t.label}: ${e.message}") }
-        val input: InputStream? = if (status >= 400) conn.errorStream else conn.inputStream
-        if (status >= 400) {
-            val text = input?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
-            conn.disconnect()
-            return Response.error(status, "${t.label}: ${AiCore.errorMessage(text).ifEmpty { "error $status" }}")
-        }
-        val headers = buildMap {
-            put("X-Homedroid-Model", t.id)
-            put("X-Homedroid-Where", if (t.local) "local" else "cloud")
-            t.note?.let { put("X-Homedroid-Note", it) }
-        }
-        return Response(status, ByteArray(0), conn.contentType ?: "application/json", headers, stream = { out ->
-            try {
-                input?.use { s ->
+        if (t.local && !localCompletionLock.tryAcquire()) return Response.error(429, "Local AI is busy")
+        var conn: HttpURLConnection? = null
+        var handedOff = false
+        try {
+            if (t.local) checkLocalResources()
+            val active = open(t, body)
+            conn = active
+            val status = active.responseCode
+            if (status !in 200..299) {
+                val detail = active.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+                return Response.error(if (status in 300..399) 502 else status, "${t.label}: ${AiCore.errorMessage(detail).ifEmpty { "error $status" }}")
+            }
+            val input = active.inputStream
+            val headers = buildMap {
+                put("X-Homedroid-Model", t.id)
+                put("X-Homedroid-Where", if (t.local) "local" else "cloud")
+                t.note?.let { put("X-Homedroid-Note", it) }
+            }
+            val response = Response(status, ByteArray(0), active.contentType ?: "application/json", headers, stream = { out ->
+                input.use { stream ->
                     val buf = ByteArray(8192)
                     while (true) {
-                        val n = s.read(buf)
+                        if (t.local) checkLocalResources()
+                        val n = stream.read(buf)
                         if (n < 0) break
                         out.write(buf, 0, n)
-                        out.flush() // each token as it comes
+                        out.flush()
                     }
                 }
-            } finally { conn.disconnect() }
-        })
+            }, onClose = { active.disconnect(); if (t.local) localCompletionLock.release() })
+            handedOff = true
+            return response
+        } catch (e: IOException) {
+            return Response.error(502, "${t.label}: ${e.message ?: e.javaClass.simpleName}")
+        } catch (e: IllegalStateException) {
+            return Response.error(503, e.message ?: "Not available")
+        } finally {
+            if (!handedOff) { conn?.disconnect(); if (t.local) localCompletionLock.release() }
+        }
     }
 
     /** One complete answer, for routines. Returns the text and where it ran. */
@@ -216,11 +265,11 @@ class Ai(context: Context) {
     /** One non-streaming chat completion, whole: the MCP agent reads its tool calls. */
     fun complete(t: AiCore.Target, body: JSONObject): JSONObject {
         if (!t.local) return completeRequest(t, body)
-        if (!localCompletionLock.tryLock()) throw IOException("Local AI is busy")
+        if (!localCompletionLock.tryAcquire()) throw IOException("Local AI is busy")
         try {
             checkLocalResources()
             return completeRequest(t, body)
-        } finally { localCompletionLock.unlock() }
+        } finally { localCompletionLock.release() }
     }
 
     private fun completeRequest(t: AiCore.Target, body: JSONObject): JSONObject {
@@ -234,6 +283,23 @@ class Ai(context: Context) {
     }
 
     // --- the API for other apps -------------------------------------------------------------
+
+    private fun handleHermes(r: Request): Response {
+        val key = AuthSecurity.bearer(r.headers)
+        val result = hermesGuard.password(r.remote) {
+            HermesBridgeCore.authorized(r.remote, key, cfg.hermesKey)
+        }
+        if (!result.accepted) return Response.error(if (result.retrySeconds > 0) 429 else 401, "Invalid Hermes key")
+        if (!cfg.enabled) return Response.error(503, "AI is disabled")
+        return when {
+            r.method == "GET" && r.path == "/v1/models" -> Response.json(JSONObject().put("object", "list")
+                .put("data", JSONArray().apply { HermesBridgeCore.models(localAlias).forEach {
+                    put(JSONObject().put("id", it).put("object", "model").put("owned_by", "ServerDroid"))
+                } }))
+            r.method == "POST" && r.path == "/v1/chat/completions" -> proxyChat(r.json(), localOnly = true)
+            else -> Response.error(404, "No such Hermes endpoint")
+        }
+    }
 
     private fun handleApi(r: Request): Response {
         if (r.method == "GET" && r.path == "/") return Response(200, "Homedroid AI: OpenAI-compatible API at /v1\n".toByteArray(), "text/plain")

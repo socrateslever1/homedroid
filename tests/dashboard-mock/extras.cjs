@@ -310,6 +310,20 @@ function mcpRoute(x, p, s, method, b, res, send, fromPeer = false) {
   }
   if (a === 'token') { if (method === 'POST') m.token = 'hdm_' + hex(40); return send(res, {token: m.token}); }
   if (a === 'audit') return send(res, {entries: m.audit.slice(-(+x.auditLimit || 100))});
+  if (a === 'agent/hermes') {
+    if (fromPeer) fail(403, 'Hermes settings are private to this phone');
+    if (method === 'POST') {
+      if (b.action === 'enable') {
+        if (!p.ai.enabled || !p.ai.localModel) fail(409,'Enable AI and select a local model first');
+        m.hermesKey ||= 'hd-'+hex(40);
+      } else if (b.action === 'rotate') {
+        if (!m.hermesKey) fail(409,'Enable Hermes first');
+        m.hermesKey = 'hd-'+hex(40);
+      } else if (b.action === 'disable') m.hermesKey = '';
+      else fail(400,'Invalid Hermes action');
+    } else if (method !== 'GET') fail(404,'No such endpoint');
+    return send(res,{enabled:!!m.hermesKey,running:!!m.hermesKey && p.ai.enabled,url:'http://127.0.0.1:8092/v1',model:F.aiModels(p).find(v=>v.local)?.id||null,contextSize:p.ai.contextSize,key:m.hermesKey||''});
+  }
   if (a === 'agent/memory') {
     if (fromPeer) fail(403, 'Memory is private to this phone');
     if (method === 'POST') {

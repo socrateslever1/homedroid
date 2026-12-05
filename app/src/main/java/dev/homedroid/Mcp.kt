@@ -138,6 +138,9 @@ class Mcp(
             }
             seg == listOf("audit") && r.method == "GET" ->
                 Response.json(JSONObject().put("entries", auditTail((r.query["limit"]?.toIntOrNull() ?: 100).coerceIn(1, 1000))))
+            seg == listOf("agent", "hermes") && fromPeer -> Response.error(403, "Hermes settings are private to this phone")
+            seg == listOf("agent", "hermes") && r.method == "GET" -> ai.hermesSettings("status")
+            seg == listOf("agent", "hermes") && r.method == "POST" -> ai.hermesSettings(body.optString("action"))
             seg == listOf("agent", "memory") && fromPeer -> Response.error(403, "Memory is private to this phone")
             seg == listOf("agent", "memory") && r.method == "GET" ->
                 Response.json(JSONObject().put("text", memory.read()))
@@ -306,10 +309,10 @@ class Mcp(
         val useMemory = body.optBoolean("useMemory", false)
         val localOnly = useMemory || body.optBoolean("localOnly", false)
         val simpleChat = body.optBoolean("simpleChat", false)
+        if (useMemory && fromPeer) return Response.error(403, "Memory is private to this phone")
         val target = try { ai.target(model, localOnly) } catch (e: IllegalArgumentException) {
             return Response.error(404, e.message ?: "Unknown model")
         } catch (e: IllegalStateException) { return Response.error(503, e.message ?: "The model isn't available") }
-         if (useMemory && fromPeer) return Response.error(403, "Memory is private to this phone")
         try { AgentMemoryCore.requireLocal(useMemory, target.local) }
         catch (_: IllegalArgumentException) { return Response.error(409, "Memory requires a local model") }
         val messages = JSONArray().put(JSONObject().put("role", "system").put("content",

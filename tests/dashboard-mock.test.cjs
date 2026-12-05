@@ -215,3 +215,16 @@ test('agent memory mock validates, persists, clears and refuses cloud or peer ac
  assert.equal(answer.status,200);assert.equal(answer.data.where,'local');assert.deepEqual(answer.data.toolCalls,[]);
  assert.equal((await f.request(path,'POST',{text:''})).data.text,'');
 });
+
+test('Hermes connection credentials are opt-in, scoped, revocable and inaccessible from a peer',async t=>{
+ const f=await fixture(t), path='mcp/agent/hermes';
+ assert.equal((await f.request(path,'GET',undefined,false)).status,401);
+ assert.equal((await f.request(path)).data.enabled,false);
+ const enabled=(await f.request(path,'POST',{action:'enable'})).data;
+ assert.equal(enabled.running,true);assert.match(enabled.model,/^local\//);assert.equal(enabled.url,'http://127.0.0.1:8092/v1');
+ const peer=(await f.request('cluster')).data.members[0].id;
+ assert.equal((await f.request('nodes/'+peer+'/'+path)).status,403);
+ const rotated=(await f.request(path,'POST',{action:'rotate'})).data;
+ assert.notEqual(rotated.key,enabled.key);
+ assert.equal((await f.request(path,'POST',{action:'disable'})).data.key,'');
+});
