@@ -250,6 +250,8 @@ class ServerService : Service() {
         val alpine = Alpine(this, paths)
         if (alpine.installed) {
             alpine.refresh()
+            runCatching { CapitalFlowUpdates.migrateLocalConfig(alpine) }
+                .onFailure { Jobs.line("CapitalFlow: could not migrate local configuration") }
             val apps = Apps(this, paths)
             for (app in apps.installed()) for (key in app.images.keys) {
                 apps.imageDir(app, key).takeIf { it.isDirectory }?.let(alpine::prepareRootfs)

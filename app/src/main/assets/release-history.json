@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.0.0",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Agente nativo com conversa leve, inferência offline, memória local e rotinas aprimoradas.",
+        "Conexão Hermes experimental; instalador ainda indisponível na loja.",
+        "Correção do pacote inicial do CapitalFlow e configuração HTTPS privada via Tailscale.",
+        "Proteção térmica, de memória e controle de concorrência."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Native agent with lightweight chat, offline inference, local memory and improved routines.",
+        "Experimental Hermes connection; store installer not available yet.",
+        "CapitalFlow bootstrap package fix and private HTTPS via Tailscale.",
+        "Thermal, memory and concurrency safeguards."
+      ]
+    }
+  },
+  {
     "version": "1.0.1",
     "pt": {
       "title": "ServerDroid — Heitor 1.0",
@@ -23,7 +44,7 @@
     "pt": {
       "title": "ServerDroid — Heitor 1.0",
       "notes": [
-        "Primeira edição em homenagem a Heitor.",
+        "Primeira edição com a nova marca.",
         "Nova identidade visual e ícone do aplicativo.",
         "Identificador Android e processo de assinatura preservados."
       ]
@@ -31,7 +52,7 @@
     "en": {
       "title": "ServerDroid — Heitor 1.0",
       "notes": [
-        "First edition in honor of Heitor.",
+        "First edition with the new brand.",
         "New visual identity and application icon.",
         "Android package identity and signing process preserved."
       ]

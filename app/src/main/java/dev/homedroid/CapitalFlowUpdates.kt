@@ -27,6 +27,25 @@ object CapitalFlowUpdates {
 
     fun reset() { last = null }
 
+    /** Accept the proxy Host header but keep Caddy bound exclusively to loopback. */
+    fun migrateLocalConfig(alpine: Alpine) {
+        val root = base(alpine).canonicalFile
+        val config = File(root, "current/Caddyfile").canonicalFile
+        if (!config.path.startsWith(root.path + File.separator) || !config.isFile) return
+        val old = config.readText()
+        val updated = old.replace("http://127.0.0.1:3005 {", "http://:3005 {")
+        if (old == updated || !updated.contains("bind 127.0.0.1")) return
+        val atomic = android.util.AtomicFile(config)
+        val stream = atomic.startWrite()
+        try {
+            stream.write(updated.toByteArray(Charsets.UTF_8))
+            atomic.finishWrite(stream)
+        } catch (e: Exception) {
+            atomic.failWrite(stream)
+            throw e
+        }
+    }
+
     private class EndpointFailure(val status: Int, val endpoint: String) : IOException("Update HTTP $status ($endpoint)")
 
     private fun fetch(url: String, hosts: Set<String>, max: Int, endpoint: String): ByteArray {

@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-# ServerDroid — Heitor 1.0
+# ServerDroid — Heitor 2.0
 
 Transforme um celular Android antigo em um servidor doméstico, sem root e sem Termux. Hospede arquivos, serviços, aplicações web, mídia e inteligência artificial na sua própria rede.
 
@@ -24,7 +24,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-**Versão Heitor 1.0** é a primeira edição com a nova marca. A série vai de Heitor 1.0 a Heitor 5.0; a próxima terá nome definido pelo mantenedor. A numeração técnica e a assinatura seguem contínuas.
+**Versão Heitor 2.0** introduz a base do agente local e correções de instalação e acesso privado do CapitalFlow. A integração Hermes permanece experimental. A série vai de Heitor 1.0 a Heitor 5.0; a próxima terá nome definido pelo mantenedor. A numeração técnica e a assinatura seguem contínuas.
 
 ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 

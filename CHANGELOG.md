@@ -3,6 +3,12 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.0 — ServerDroid · Versão Heitor 2.0
+
+- Agente local e conexão Hermes experimental.
+- CapitalFlow: pacote vinculado à release assinada, HTTPS privado via Tailscale e migração da configuração existente.
+- [Notas da versão](docs/releases/v2.0.0.md).
+
 ## 1.0.1 — ServerDroid · Versão Heitor 1.0 (em preparação)
 
 - Diagnóstico do canal de atualização CapitalFlow e publicação independente.

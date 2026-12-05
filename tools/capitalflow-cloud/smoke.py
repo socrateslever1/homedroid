@@ -60,6 +60,10 @@ try:
             if proc.poll() is not None: raise RuntimeError("Caddy exited")
             time.sleep(1)
     else: raise RuntimeError("Caddy not ready")
+    # The HTTPS reverse proxy can preserve the tailnet Host header.
+    req=urllib.request.Request("http://127.0.0.1:3005/version.json",headers={"Host":"phone.tail1234.ts.net:8443"})
+    with urllib.request.urlopen(req,timeout=3) as response:
+        assert response.status==200 and json.load(response)["buildId"]
     for route in ("/","/test-spa-route"):
         with urllib.request.urlopen("http://127.0.0.1:3005"+route,timeout=3) as r:
             assert r.status==200 and b"<html" in r.read().lower()

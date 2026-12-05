@@ -407,5 +407,5 @@
     <string name="health_restarting">Restarting</string>
     <string name="health_restarts">%1$d restarts</string>
     <string name="health_log_privacy">Logs may contain sensitive information. View only on a trusted device.</string>
-    <string name="brand_edition">Version Heitor 1.0</string>
+    <string name="brand_edition">Version Heitor 2.0</string>
 </resources>
