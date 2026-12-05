@@ -71,3 +71,12 @@ test('Hermes candidate is pinned and not available as an unqualified store insta
  assert.match(ci,/ubuntu-24\.04-arm/);
  assert.match(ci,/--network none/);
 });
+
+test('Hermes protocol fixture passes fake credentials in safe mode and independently checks exported config',()=>{
+ const probe=read('tools/hermes/offline-probe.py');
+ const ai=read('app/src/main/java/dev/homedroid/Ai.kt');
+ assert.match(probe,/"--api-key", KEY, "--model", MODEL/);
+ assert.match(probe,/cli_probe\("Exported config", \["--ignore-rules"\]\)/);
+ assert.match(probe,/assert explicit and configured/);
+ assert.match(ai,/\.put\("context_length", cfg.contextSize\)/);
+});

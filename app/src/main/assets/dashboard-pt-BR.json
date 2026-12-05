@@ -2466,8 +2466,8 @@
       "'Conexão Hermes indisponível. Ative um modelo local em IA.'"
     ],
     [
-      "'Full Hermes agent requires at least 64,000 context tokens. This phone may not support it.'",
-      "'O Hermes completo exige pelo menos 64 mil tokens de contexto. O celular pode não comportar isso.'"
+      "'Full Hermes needs at least 64,000 context tokens. The current ServerDroid runtime is limited to 32,768. Use the native agent on this phone.'",
+      "'O Hermes completo exige 64 mil tokens. O ServerDroid aceita até 32.768. Use o agente nativo neste celular.'"
     ],
     [
       "'Model and Android compatibility are still experimental.'",

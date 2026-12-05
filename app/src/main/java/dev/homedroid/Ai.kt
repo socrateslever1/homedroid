@@ -294,7 +294,8 @@ class Ai(context: Context) {
         return when {
             r.method == "GET" && r.path == "/v1/models" -> Response.json(JSONObject().put("object", "list")
                 .put("data", JSONArray().apply { HermesBridgeCore.models(localAlias).forEach {
-                    put(JSONObject().put("id", it).put("object", "model").put("owned_by", "ServerDroid"))
+                    put(JSONObject().put("id", it).put("object", "model").put("owned_by", "ServerDroid")
+                        .put("context_length", cfg.contextSize))
                 } }))
             r.method == "POST" && r.path == "/v1/chat/completions" -> proxyChat(r.json(), localOnly = true)
             else -> Response.error(404, "No such Hermes endpoint")

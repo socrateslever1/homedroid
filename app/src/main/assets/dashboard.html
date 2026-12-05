@@ -6189,7 +6189,7 @@ Object.assign(ACT, {
       const details = {model:{provider:'custom',default:state.model,base_url:state.url,api_key:state.key,
         ...(Number.isInteger(context) && context > 0 ? {context_length:context} : {})}};
       const warning = context < 64000 || !Number.isInteger(context)
-        ? 'Full Hermes agent requires at least 64,000 context tokens. This phone may not support it.'
+        ? 'Full Hermes needs at least 64,000 context tokens. The current ServerDroid runtime is limited to 32,768. Use the native agent on this phone.'
         : 'Model and Android compatibility are still experimental.';
       const result = await ask({title:'Hermes connection', text:'Use a custom endpoint in Hermes. Keep the key private. Model compatibility is not guaranteed.'+' '+warning,
         html:'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(details,null,2))+'</pre>',
