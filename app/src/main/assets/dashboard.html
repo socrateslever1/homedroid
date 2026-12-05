@@ -6185,8 +6185,13 @@ Object.assign(ACT, {
         state = await api(endpoint, {local: true, method: 'POST', body: {action:'enable'}});
       }
       if (node || !authed) return;
-      const details = {base_url:state.url,model:state.model,api_key:state.key};
-      const result = await ask({title:'Hermes connection', text:'Use a custom endpoint in Hermes. Keep the key private. Model compatibility is not guaranteed.',
+      const context = Number(state.contextSize);
+      const details = {model:{provider:'custom',default:state.model,base_url:state.url,api_key:state.key,
+        ...(Number.isInteger(context) && context > 0 ? {context_length:context} : {})}};
+      const warning = context < 64000 || !Number.isInteger(context)
+        ? 'Full Hermes agent requires at least 64,000 context tokens. This phone may not support it.'
+        : 'Model and Android compatibility are still experimental.';
+      const result = await ask({title:'Hermes connection', text:'Use a custom endpoint in Hermes. Keep the key private. Model compatibility is not guaranteed.'+' '+warning,
         html:'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(details,null,2))+'</pre>',
         confirm:'Copy settings', checks:[{label:'Rotate key instead'},{label:'Disable connection instead'}]});
       if (!result || node || !authed) return;

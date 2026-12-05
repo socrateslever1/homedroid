@@ -2464,6 +2464,14 @@
     [
       "'Hermes connection unavailable. Enable a local model in AI.'",
       "'Conexão Hermes indisponível. Ative um modelo local em IA.'"
+    ],
+    [
+      "'Full Hermes agent requires at least 64,000 context tokens. This phone may not support it.'",
+      "'O Hermes completo exige pelo menos 64 mil tokens de contexto. O celular pode não comportar isso.'"
+    ],
+    [
+      "'Model and Android compatibility are still experimental.'",
+      "'Compatibilidade com o modelo e Android ainda experimental.'"
     ]
   ]
 }

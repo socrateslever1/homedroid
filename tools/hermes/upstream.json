@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/NousResearch/hermes-agent.git",
+  "tag": "v0.23.6",
+  "commit": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
+  "target": "alpine-3.24-arm64",
+  "state": "experimental",
+  "storeEnabled": false
+}

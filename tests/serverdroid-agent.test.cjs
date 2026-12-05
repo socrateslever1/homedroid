@@ -51,12 +51,23 @@ test('Hermes action displays scoped local settings and supports explicit revocat
  const ui=read('app/src/main/assets/dashboard.html');
  const start=ui.indexOf('  async mcpHermes(b) {'),end=ui.indexOf('  async mcpMemoryEdit()',start);
  const methods=ui.slice(start,end), requests=[], copied=[];
- const state={enabled:true,running:true,url:'http://127.0.0.1:8092/v1',model:'local/qwen',key:'fake-test-key'};
+ const state={enabled:true,running:true,url:'http://127.0.0.1:8092/v1',model:'local/qwen',key:'fake-test-key',contextSize:4096};
  let choice={checks:[false,false]};
  const ctx=vm.createContext({node:null,authed:true,mcpx:{busy:false},api:async(p,o)=>{requests.push([p,o]);return state;},ask:async()=>choice,esc:x=>x,copyText:async x=>copied.push(x),toast:()=>{}});
  const act=vm.runInContext('({'+methods+'})',ctx), button={disabled:false};
  await act.mcpHermes(button);
- assert.equal(JSON.parse(copied[0]).base_url,state.url);assert.equal(button.disabled,false);
+ const config=JSON.parse(copied[0]).model;assert.equal(config.base_url,state.url);assert.equal(config.default,state.model);assert.equal(config.context_length,4096);assert.equal(config.provider,'custom');assert.equal(button.disabled,false);
  choice={checks:[false,true]};await act.mcpHermes(button);
  assert.equal(requests.at(-1)[1].body.action,'disable');
+});
+
+test('Hermes candidate is pinned and not available as an unqualified store install',()=>{
+ const candidate=JSON.parse(read('tools/hermes/upstream.json'));
+ const apps=JSON.parse(read('app/src/main/assets/apps.json'));
+ assert.equal(candidate.storeEnabled,false);
+ assert.match(candidate.commit,/^[a-f0-9]{40}$/);
+ assert.ok(!apps.some(x=>x.id==='hermes-agent'));
+ const ci=read('.github/workflows/hermes-alpine-qualification.yml');
+ assert.match(ci,/ubuntu-24\.04-arm/);
+ assert.match(ci,/--network none/);
 });
