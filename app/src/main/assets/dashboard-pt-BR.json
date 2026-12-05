@@ -2404,6 +2404,22 @@
     [
       ">Local model only<",
       ">Somente modelo local<"
+    ],
+    [
+      ">Offline only<",
+      ">Somente offline<"
+    ],
+    [
+      ">Lightweight chat<",
+      ">Conversa leve<"
+    ],
+    [
+      "'Select a local model'",
+      "'Selecione um modelo local'"
+    ],
+    [
+      "'Local AI unavailable. Check temperature, memory and model.'",
+      "'IA local indisponível. Verifique temperatura, memória e modelo.'"
     ]
   ]
 }

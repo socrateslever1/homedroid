@@ -129,7 +129,7 @@ class Routines(context: Context, private val ai: Ai) {
     /** Reads the sources, summarizes long ones, writes the brief and delivers it. */
     private fun run(r: JSONObject): JSONObject {
         val model = r.optString("model")
-        val target = ai.target(model)
+        val target = ai.target(model, localOnly = r.optBoolean("localOnly", false))
         if (r.optBoolean("localOnly", false) && !target.local) throw IOException("Routine requires a local model")
         // Resolve once: sensitive input must not fall back to a cloud model mid-run.
         fun complete(messages: JSONArray, maxTokens: Int): String =

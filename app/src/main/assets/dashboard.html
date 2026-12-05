@@ -1612,7 +1612,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <div id="mcpPending"></div>
       <div class="card ai-chat">
         <div class="job-head" style="flex-wrap:wrap"><select id="mcpModel" aria-label="Model" style="width:auto;max-width:100%"></select><span class="hint grow">Uses the same tools. Anything that changes something asks you first.</span><button class="btn ghost sm" data-act="mcpNew">New chat</button></div>
-        <div class="job-head" style="flex-wrap:wrap"><label class="check grow"><input type="checkbox" id="mcpUseMemory"><span>Use local memory</span></label><button class="btn ghost sm" id="mcpMemoryEdit" data-act="mcpMemoryEdit">Edit memory</button></div>
+        <div class="job-head" style="flex-wrap:wrap"><label class="check grow"><input type="checkbox" id="mcpUseMemory"><span>Use local memory</span></label><label class="check"><input type="checkbox" id="mcpLocalOnly" checked><span>Offline only</span></label><label class="check"><input type="checkbox" id="mcpSimpleChat"><span>Lightweight chat</span></label><button class="btn ghost sm" id="mcpMemoryEdit" data-act="mcpMemoryEdit">Edit memory</button></div>
         <div id="mcpNoModel"></div>
         <div class="ai-log" id="mcpLog" aria-live="polite"></div>
         <form class="ai-input" id="mcpForm"><textarea id="mcpText" rows="2" placeholder="Ask about your phone…" aria-label="Message"></textarea><button class="btn primary" id="mcpSend" type="submit">Send</button></form>
@@ -2253,7 +2253,7 @@ function showLogin() {
   stopListening(); settingsLoaded = false; modCheckedNode = Symbol();
   ['#currentPassword', '#newPassword', '#confirmPassword'].forEach(id => $(id).value = '');
   authed = false; clearTimeout(pollTimer);
-  $('#mcpUseMemory').checked = false; mcpx.msgs = []; mcpx.drawn = false;
+  $('#mcpUseMemory').checked = false; $('#mcpLocalOnly').checked = true; $('#mcpSimpleChat').checked = false; mcpx.msgs = []; mcpx.drawn = false;
   $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
   $('#password').focus();
 }
@@ -3384,7 +3384,7 @@ function setNode(id) {
   if (id === node) return;
   stopListening(); closeLive(); if (term.ws) termStop();
   node = id; store('node', node);
-  $('#mcpUseMemory').checked = false; mcpx.msgs = []; mcpx.drawn = false;
+  $('#mcpUseMemory').checked = false; $('#mcpLocalOnly').checked = true; $('#mcpSimpleChat').checked = false; mcpx.msgs = []; mcpx.drawn = false;
   connectionSettings = {}; settingsDirty.clear();
   modules = null; modCheckedNode = Symbol(); settingsLoaded = false; knownCaptures = null; files.root = null; files.path = '';
   Object.values(hist).forEach(a => a.length = 0);
@@ -6107,6 +6107,8 @@ function drawMcpChat() {
   if (atEnd) log.scrollTop = log.scrollHeight;
   drawMcpModels(); $('#mcpSend').disabled = mcpx.busy;
   $('#mcpModel').disabled = mcpx.busy;
+  $('#mcpLocalOnly').disabled = mcpx.busy;
+  $('#mcpSimpleChat').disabled = mcpx.busy;
   $('#mcpUseMemory').disabled = mcpx.busy || !!node;
   $('#mcpMemoryEdit').disabled = mcpx.busy || !!node;
 }
@@ -6121,25 +6123,30 @@ function mcpSettle(id, note, result, error) {
 async function mcpAsk(text) {
   if (mcpx.busy || !text.trim()) return;
   const useMemory = !node && $('#mcpUseMemory').checked;
+  const localOnly = useMemory || $('#mcpLocalOnly').checked;
+  const simpleChat = $('#mcpSimpleChat').checked;
   const selected = mcpx.models.find(m => m.id === mcpx.model);
   if (useMemory && !selected?.local) { toast('Memory requires a local model', true); return; }
+  if (localOnly && !selected?.local) { toast('Select a local model', true); return; }
   const history = agentHistory(mcpx.msgs);
   const selectedNode = node;
   mcpx.msgs.push({role: 'user', content: text.trim()});
   const reply = {role: 'assistant', content: '', thinking: true, toolCalls: []}; mcpx.msgs.push(reply);
   mcpx.busy = true; drawMcpChat();
   try {
-    const r = await api('mcp/agent', {method: 'POST', body: {message: text.trim(), history, useMemory, ...(mcpx.model ? {model: mcpx.model} : {})}});
-    if (node !== selectedNode || !authed || !mcpx.msgs.includes(reply)) { mcpx.busy = false; return; }
+    const r = await api('mcp/agent', {method: 'POST', body: {message: text.trim(), history, useMemory, localOnly, simpleChat, ...(mcpx.model ? {model: mcpx.model} : {})}});
+    if (node !== selectedNode || !authed || !mcpx.msgs.includes(reply)) { mcpx.busy = false; drawMcpChat(); return; }
     Object.assign(reply, {content: r.reply, toolCalls: r.toolCalls || [], model: r.model, where: r.where, thinking: false});
     mcpx.pending = r.pending || mcpx.pending;
-  } catch (e) { if (node === selectedNode && authed && mcpx.msgs.includes(reply)) { mcpx.msgs.pop(); mcpx.msgs.push({role: 'assistant', error: useMemory && e.status === 409 ? 'Memory requires a local model' : e.message}); } }
+  } catch (e) { if (node === selectedNode && authed && mcpx.msgs.includes(reply)) { mcpx.msgs.pop(); mcpx.msgs.push({role: 'assistant', error: localOnly && e.status === 503 ? 'Local AI unavailable. Check temperature, memory and model.' : useMemory && e.status === 409 ? 'Memory requires a local model' : e.message}); } }
   mcpx.busy = false; drawMcpChat(); drawMcpPending();
 }
 $('#mcpForm').onsubmit = e => { e.preventDefault(); const t = $('#mcpText'); const v = t.value; t.value = ''; mcpAsk(v); };
 $('#mcpText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#mcpForm').requestSubmit(); } };
 CHG.mcpUrl = t => { mcpx.url = t.value; drawMcpClients(); };
-$('#mcpUseMemory').onchange = () => { mcpx.msgs = []; drawMcpChat(); };
+$('#mcpUseMemory').onchange = () => { if ($('#mcpUseMemory').checked) $('#mcpLocalOnly').checked = true; mcpx.msgs = []; drawMcpChat(); };
+$('#mcpLocalOnly').onchange = () => { if (!$('#mcpLocalOnly').checked) $('#mcpUseMemory').checked = false; mcpx.msgs = []; drawMcpChat(); };
+$('#mcpSimpleChat').onchange = () => { mcpx.msgs = []; drawMcpChat(); };
 $('#mcpModel').onchange = e => {
   if ($('#mcpUseMemory').checked && !mcpx.models.find(m => m.id === e.target.value)?.local) {
     $('#mcpUseMemory').checked = false; mcpx.msgs = [];

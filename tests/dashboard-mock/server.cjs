@@ -287,6 +287,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800} =
     if (action === 'speak') { p.lastSpoken = b.text; return send(res, ok); }
     if (action === 'routines') {
       if (!b.name?.trim()) fail(400, 'Enter a name');
+      if (b.localOnly && !String(b.model || '').startsWith('local/')) fail(400, 'Routine requires a local model');
       const routine = {...b, id: b.id || F.hex(8)};
       p.routines = p.routines.filter(x => x.id !== routine.id).concat(routine); return send(res, routine);
     }
@@ -441,7 +442,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800} =
     }
     // Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployment settings and hooks, MacroPads, desktop.
     if (['db', 'docs', 'domains', 'ddns', 'firewall', 'mcp', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {
-      const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs});
+      const handled = await X.route(extras, p, s, method, b, raw, url, res, send, {later, stepMs: jobStepMs, fromPeer: p !== cluster.self});
       if (handled !== false) return;
     }
     if (s[0] === 'deploys') {

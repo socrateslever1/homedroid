@@ -301,15 +301,19 @@ class Mcp(
         val models = ai.models()
         val model = body.optString("model").ifEmpty { if (models.length() > 0) models.getJSONObject(0).getString("id") else "" }
         if (model.isEmpty()) return Response.error(409, "Set up a model in AI first: one on this phone or a cloud service")
-        val target = try { ai.target(model) } catch (e: IllegalArgumentException) {
+        if (listOf("useMemory", "localOnly", "simpleChat").any { body.has(it) && body.opt(it) !is Boolean })
+            return Response.error(400, "Invalid agent option")
+        val useMemory = body.optBoolean("useMemory", false)
+        val localOnly = useMemory || body.optBoolean("localOnly", false)
+        val simpleChat = body.optBoolean("simpleChat", false)
+        val target = try { ai.target(model, localOnly) } catch (e: IllegalArgumentException) {
             return Response.error(404, e.message ?: "Unknown model")
         } catch (e: IllegalStateException) { return Response.error(503, e.message ?: "The model isn't available") }
-        if (body.has("useMemory") && body.opt("useMemory") !is Boolean) return Response.error(400, "Invalid memory option")
-        val useMemory = body.optBoolean("useMemory", false)
-        if (useMemory && fromPeer) return Response.error(403, "Memory is private to this phone")
+         if (useMemory && fromPeer) return Response.error(403, "Memory is private to this phone")
         try { AgentMemoryCore.requireLocal(useMemory, target.local) }
         catch (_: IllegalArgumentException) { return Response.error(409, "Memory requires a local model") }
-        val messages = JSONArray().put(JSONObject().put("role", "system").put("content", AGENT_PROMPT))
+        val messages = JSONArray().put(JSONObject().put("role", "system").put("content",
+            if (simpleChat) "You are ServerDroid, a helpful assistant. Answer in the user's language. You cannot execute actions in this chat mode." else AGENT_PROMPT))
         if (useMemory) {
             val notes = memory.read()
             if (notes.isNotBlank()) messages.put(JSONObject().put("role", "user").put("content",
@@ -326,7 +330,11 @@ class Mcp(
         messages.put(JSONObject().put("role", "user").put("content", message))
         val tools = McpCore.TOOLS
         val out = try {
-            McpCore.agent(messages, tools,
+            if (simpleChat) {
+                val response = ai.complete(target, JSONObject().put("messages", messages).put("stream", false)
+                    .put("max_tokens", 400).put("temperature", 0.3))
+                JSONObject().put("reply", AiCore.content(response)).put("toolCalls", JSONArray())
+            } else McpCore.agent(messages, tools,
                 complete = { msgs ->
                     ai.complete(target, JSONObject().put("messages", msgs).put("tools", McpCore.openAiTools(tools))
                         .put("tool_choice", "auto").put("stream", false).put("max_tokens", 800).put("temperature", 0.2))

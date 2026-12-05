@@ -197,3 +197,21 @@ test('the Cloudflare solver has its own log for the Logs button', async t => {
   assert.ok(lines.some(l => /Listening on 127\.0\.0\.1:8191/.test(l)));
   assert.ok(lines.some(l => /answered in \d+ ms/.test(l)));
 });
+
+test('agent memory mock validates, persists, clears and refuses cloud or peer access',async t=>{
+ const f=await fixture(t);
+ const models=(await f.request('ai')).data.models;
+ const local=models.find(m=>m.local).id, cloud=models.find(m=>!m.local).id;
+ const path='mcp/agent/memory';
+ assert.equal((await f.request(path,'GET',undefined,false)).status,401);
+ assert.equal((await f.request(path)).data.text,'');
+ assert.equal((await f.request(path,'POST',{text:'a'.repeat(4001)})).status,400);
+ assert.equal((await f.request(path,'POST',{text:'  local notes  '})).data.text,'local notes');
+ assert.equal((await f.request(path)).data.text,'local notes');
+ const peer=(await f.request('cluster')).data.members[0].id;
+ assert.equal((await f.request('nodes/'+peer+'/'+path)).status,403);
+ assert.equal((await f.request('mcp/agent','POST',{message:'test',model:cloud,useMemory:true})).status,503);
+ const answer=await f.request('mcp/agent','POST',{message:'test',model:local,useMemory:true,localOnly:true,simpleChat:true});
+ assert.equal(answer.status,200);assert.equal(answer.data.where,'local');assert.deepEqual(answer.data.toolCalls,[]);
+ assert.equal((await f.request(path,'POST',{text:''})).data.text,'');
+});

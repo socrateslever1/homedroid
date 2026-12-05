@@ -166,7 +166,7 @@ object AiCore {
      * uses [fallback] when one is set. Throws IllegalArgumentException for an unknown model and
      * IllegalStateException when nothing can answer.
      */
-    fun resolve(model: String, providers: List<Provider>, localAlias: String?, localUp: Boolean, hot: Boolean, fallback: String): Target {
+    fun resolve(model: String, providers: List<Provider>, localAlias: String?, localUp: Boolean, hot: Boolean, fallback: String, localOnly: Boolean = false): Target {
         fun pick(m: String): Target? {
             if (m.startsWith("local/")) {
                 if (localAlias == null || m != "local/$localAlias") return null
@@ -176,14 +176,16 @@ object AiCore {
             return Target("${p.baseUrl}/chat/completions", p.apiKey, m.removePrefix(p.id + "/"), false, p.name, id = m)
         }
         val t = pick(model) ?: throw IllegalArgumentException("Unknown model $model")
+        if (localOnly && !t.local) throw IllegalStateException("Select a local model")
         if (!t.local || localUp && !hot) return t
+        if (localOnly) throw IllegalStateException(if (hot) "Phone too hot for local AI" else "Local model is not ready")
         val fb = fallback.takeIf { it.isNotEmpty() && it != model }?.let(::pick)?.takeIf { !it.local }
         if (fb != null) {
             val why = if (!localUp) "the on-phone model isn't running" else "the phone is too hot"
             return Target(fb.url, fb.key, fb.model, false, fb.label, "Used ${fb.label} because $why", fb.id)
         }
         if (!localUp) throw IllegalStateException("The on-phone model isn't running yet. Pick a model in AI → On this phone, or choose a cloud model.")
-        return t
+        throw IllegalStateException("Phone too hot for local AI")
     }
 
     /** The text of a non-streaming chat completion. */

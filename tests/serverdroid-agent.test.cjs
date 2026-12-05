@@ -29,3 +29,19 @@ test('local-only routine rejects cloud fallback and persists the choice',()=>{
  assert.match(ui,/localOnly: f.localOnly.checked/);
  assert.match(ui,/name="localOnly"/);
 });
+
+test('agent chat sends strict local and lightweight flags and restores controls after a stale reply',async()=>{
+ const vm=require('node:vm');
+ const ui=read('app/src/main/assets/dashboard.html');
+ const src=ui.slice(ui.indexOf('async function mcpAsk(text)'),ui.indexOf("$('#mcpForm').onsubmit"));
+ const inputs={mcpUseMemory:{checked:false},mcpLocalOnly:{checked:true},mcpSimpleChat:{checked:true}};
+ const mcpx={busy:false,model:'local/qwen',models:[{id:'local/qwen',local:true},{id:'cloud/test',local:false}],msgs:[],pending:[]};
+ let sent,draws=0,warnings=0;
+ const ctx=vm.createContext({mcpx,node:null,authed:true,$:id=>inputs[id.slice(1)],agentHistory:()=>[],drawMcpChat:()=>draws++,drawMcpPending:()=>{},toast:()=>warnings++,api:async(_p,o)=>{sent=o.body;ctx.node='another';mcpx.msgs=[];return {reply:'stale'};}});
+ vm.runInContext(src,ctx);
+ await ctx.mcpAsk('hello');
+ assert.equal(sent.localOnly,true);assert.equal(sent.simpleChat,true);
+ assert.equal(mcpx.busy,false);assert.equal(mcpx.msgs.length,0);assert.equal(draws,2);
+ ctx.node=null;mcpx.model='cloud/test';sent=null;
+ await ctx.mcpAsk('hello');assert.equal(sent,null);assert.equal(warnings,1);
+});

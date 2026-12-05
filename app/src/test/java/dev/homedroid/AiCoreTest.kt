@@ -35,11 +35,23 @@ class AiCoreTest {
         assertTrue(down.note!!.contains("isn't running"))
         val hot = AiCore.resolve("local/qwen", providers, "qwen", localUp = true, hot = true, fallback = "openai/gpt-4o-mini")
         assertTrue(hot.note!!.contains("too hot"))
-        // Hot without a fallback: still answers locally, just slowly.
-        assertTrue(AiCore.resolve("local/qwen", providers, "qwen", true, true, "").local)
+        // Thermal protection must fail closed without an allowed fallback.
+        assertThrows(IllegalStateException::class.java) { AiCore.resolve("local/qwen", providers, "qwen", true, true, "") }
         assertThrows(IllegalStateException::class.java) { AiCore.resolve("local/qwen", providers, "qwen", false, false, "") }
         // A fallback is never another local model.
         assertThrows(IllegalStateException::class.java) { AiCore.resolve("local/qwen", providers, "qwen", false, false, "local/qwen") }
+    }
+
+    @Test fun strictLocalModeNeverUsesCloud() {
+        assertTrue(AiCore.resolve("local/qwen", providers, "qwen", true, false, "openai/gpt-4o-mini", true).local)
+        for ((up, hot) in listOf(false to false, true to true, false to true)) {
+            assertThrows(IllegalStateException::class.java) {
+                AiCore.resolve("local/qwen", providers, "qwen", up, hot, "openai/gpt-4o-mini", true)
+            }
+        }
+        assertThrows(IllegalStateException::class.java) {
+            AiCore.resolve("openai/gpt-4o-mini", providers, "qwen", true, false, "", true)
+        }
     }
 
     @Test fun onlyChatModelsAreListed() {

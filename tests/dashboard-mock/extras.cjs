@@ -300,7 +300,7 @@ function mcpState() {
     {time: t - 1800000, client: '192.168.1.40', via: 'mcp', tool: 'get_service_logs', args: '{"name":"caddy","lines":50}', ok: true}, {time: t - 900000, client: '127.0.0.1', via: 'agent', tool: 'list_deployments', args: '{}', ok: true},
     {time: t - 300000, client: '192.168.1.40', via: 'mcp', tool: 'read_text_file', args: '{"root":"home","path":"../etc/passwd"}', ok: false, error: 'Outside this location'}]};
 }
-function mcpRoute(x, p, s, method, b, res, send) {
+function mcpRoute(x, p, s, method, b, res, send, fromPeer = false) {
   const m = x.mcp, a = s.join('/');
   const settings = () => ({enabled: m.enabled, allowWrite: m.allowWrite, versions: ['2025-06-18', '2025-03-26', '2024-11-05'], urls: ['http://192.168.1.20:8800/mcp', 'http://100.101.102.103:8800/mcp'],
     sseUrls: ['http://192.168.1.20:8800/mcp/sse', 'http://100.101.102.103:8800/mcp/sse'], tailscaleUrl: 'https://homedroid.<your-tailnet>.ts.net/mcp', tools: MCP_TOOLS.map(([name, title, write]) => ({name, title, write: !!write}))});
@@ -310,12 +310,26 @@ function mcpRoute(x, p, s, method, b, res, send) {
   }
   if (a === 'token') { if (method === 'POST') m.token = 'hdm_' + hex(40); return send(res, {token: m.token}); }
   if (a === 'audit') return send(res, {entries: m.audit.slice(-(+x.auditLimit || 100))});
+  if (a === 'agent/memory') {
+    if (fromPeer) fail(403, 'Memory is private to this phone');
+    if (method === 'POST') {
+      if (typeof b.text !== 'string' || b.text.length > 4000 || b.text.includes('\0')) fail(400, 'Invalid memory');
+      m.memory = b.text.trim();
+    } else if (method !== 'GET') fail(404, 'No such MCP endpoint');
+    return send(res, {text: m.memory || ''});
+  }
   if (a === 'agent/pending') return send(res, {pending: m.pending});
   if (a === 'agent' && method === 'POST') {
     const text = String(b.message || '').trim();
     if (!text || text.length > 8000) fail(400, 'Write a message (up to 8000 characters)');
     const models = F.aiModels(p); if (!models.length) fail(409, 'Set up a model in AI first: one on this phone or a cloud service');
-    const model = models.find(v => v.id === b.model) || models[0], calls = [], now = Date.now();
+    if (['useMemory','localOnly','simpleChat'].some(k => k in b && typeof b[k] !== 'boolean')) fail(400, 'Invalid agent option');
+    if (fromPeer && b.useMemory) fail(403, 'Memory is private to this phone');
+    const model = b.model ? models.find(v => v.id === b.model) : models[0];
+    if (!model) fail(404, 'Unknown model');
+    if ((b.useMemory || b.localOnly) && !model.local) fail(503, 'Select a local model');
+    const calls = [], now = Date.now();
+    if (b.simpleChat) return send(res, {reply: 'Demo lightweight chat', toolCalls: [], model: model.id, where: model.local ? 'local' : 'cloud', pending: m.pending});
     const run = (name, args, result) => { m.audit.push({time: now, client: '192.168.1.20', via: 'agent', tool: name, args: JSON.stringify(args), ok: true}); calls.push({name, args, result}); };
     let reply;
     const restart = /restart\s+([a-z0-9-]+)/i.exec(text);
@@ -743,7 +757,7 @@ function route(x, p, s, method, b, raw, url, res, send, ctx) {
     return false;
   }
   if (area === 'firewall') return firewallRoute(x, rest, method, b, res, send);
-  if (area === 'mcp') { x.auditLimit = url.searchParams.get('limit'); return mcpRoute(x, p, rest, method, b, res, send); }
+  if (area === 'mcp') { x.auditLimit = url.searchParams.get('limit'); return mcpRoute(x, p, rest, method, b, res, send, !!ctx.fromPeer); }
   if (area === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2])) return deployExtras(x, p, s, method, b, raw, url, res, send, ctx.later, ctx.stepMs);
   if (area === 'mail') return mailRoute(x, p, rest, method, b, res, send, {...ctx, url});
   if (area === 'repeater') return repeaterRoute(x, rest, method, b, res, send, ctx);

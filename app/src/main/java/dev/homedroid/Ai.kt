@@ -133,7 +133,20 @@ class Ai(context: Context) {
         return temperature == Int.MIN_VALUE || temperature >= 450
     }
 
-    fun target(model: String) = AiCore.resolve(model, cfg.providers, localAlias, localUp(), hot(), cfg.fallback)
+    fun target(model: String, localOnly: Boolean = false): AiCore.Target {
+        val target = AiCore.resolve(model, cfg.providers, localAlias, localUp(), hot(), cfg.fallback, localOnly)
+        if (target.local) checkLocalResources()
+        return target
+    }
+
+    private fun checkLocalResources() {
+        if (hot()) throw IllegalStateException("Phone too hot for local AI")
+        val memory = android.app.ActivityManager.MemoryInfo()
+        ctx.getSystemService(android.app.ActivityManager::class.java).getMemoryInfo(memory)
+        if (memory.lowMemory) throw IllegalStateException("Not enough free memory for local AI")
+    }
+
+    private val localCompletionLock = java.util.concurrent.locks.ReentrantLock()
 
     /** Every model a chat can use, local first. */
     fun models(): JSONArray = JSONArray().apply {
@@ -202,6 +215,15 @@ class Ai(context: Context) {
 
     /** One non-streaming chat completion, whole: the MCP agent reads its tool calls. */
     fun complete(t: AiCore.Target, body: JSONObject): JSONObject {
+        if (!t.local) return completeRequest(t, body)
+        if (!localCompletionLock.tryLock()) throw IOException("Local AI is busy")
+        try {
+            checkLocalResources()
+            return completeRequest(t, body)
+        } finally { localCompletionLock.unlock() }
+    }
+
+    private fun completeRequest(t: AiCore.Target, body: JSONObject): JSONObject {
         val conn = open(t, body)
         try {
             val status = conn.responseCode
