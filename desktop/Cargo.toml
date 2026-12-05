@@ -1,9 +1,9 @@
 [package]
 name = "homedroid-desktop"
-version = "0.9.6"
+version = "2.0.0"
 edition = "2021"
 license = "GPL-3.0-only"
-description = "Lightweight webcam and MacroPads companion for Homedroid"
+description = "ServerDroid Desktop (Heitor 2.0): lightweight webcam and MacroPads companion"
 
 [workspace]
 members = ["vcam-win"]

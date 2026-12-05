@@ -59,15 +59,22 @@ class Tailscale(private val p: Paths, private val c: Config) {
         if (!waitForSocket()) return remember("tailscaled isn't running")
         val key = c.tailscaleAuthKey
         if (key.isNotEmpty()) {
-            authKeyFile.writeText(key)
+            authKeyFile.delete()
+            authKeyFile.createNewFile()
             authKeyFile.setReadable(false, false); authKeyFile.setReadable(true, true)
+            authKeyFile.setWritable(false, false); authKeyFile.setWritable(true, true)
+            authKeyFile.writeText(key)
         } else authKeyFile.delete()
         val args = mutableListOf("up", "--reset", "--timeout=${if (key.isEmpty()) 5 else 45}s", "--hostname=${c.tailscaleHostname}")
         if (key.isNotEmpty()) args += "--auth-key=file:${authKeyFile.path}"
         if (c.tailscaleExitNode) args += "--advertise-exit-node"
         c.tailscaleRoutes.takeIf { it.isNotEmpty() }?.let { args += "--advertise-routes=$it" }
         c.tailscaleTags.takeIf { it.isNotEmpty() }?.let { args += "--advertise-tags=$it" }
-        val (rc, out) = cli(args, 60)
+        val (rc, out) = try {
+            cli(args, 60)
+        } finally {
+            authKeyFile.delete()
+        }
         // A timeout while waiting for the user to log in is expected.
         val loginPending = "To authenticate" in out || "timeout waiting" in out
         if (rc != 0 && !loginPending) return remember(out.lines().lastOrNull { it.isNotBlank() } ?: "tailscale up failed ($rc)")
@@ -136,7 +143,8 @@ class Tailscale(private val p: Paths, private val c: Config) {
         val peers = s.optJSONObject("Peer")
         val online = peers?.keys()?.asSequence()?.count { peers.getJSONObject(it).optBoolean("Online") } ?: 0
         val backendState = s.optString("BackendState")
-        if (servePending && backendState == "Running") {
+        val justTriggeredServe = servePending && backendState == "Running"
+        if (justTriggeredServe) {
             servePending = false
             Thread({ synchronized(LOCK) { remember(applyServe()) } }, "tailscale-serve").apply { isDaemon = true; start() }
         }
@@ -148,7 +156,9 @@ class Tailscale(private val p: Paths, private val c: Config) {
             .put("peers", peers?.length() ?: 0)
             .put("peersOnline", online)
             .put("version", s.optString("Version"))
-        if (dns.isNotEmpty() && c.tailscaleServe != "off" && backendState == "Running") o.put("serveUrl", "https://$dns")
+        if (dns.isNotEmpty() && c.tailscaleServe != "off" && backendState == "Running" && !justTriggeredServe && lastError == null) {
+            o.put("serveUrl", "https://$dns")
+        }
         s.optJSONArray("Health")?.let { o.put("health", it) }
         return o
     }

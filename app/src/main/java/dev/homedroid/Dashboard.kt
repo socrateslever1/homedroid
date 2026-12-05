@@ -666,8 +666,12 @@ class Dashboard(private val ctx: Context) {
         val cidr = Regex("[0-9a-fA-F:.]+/[0-9]{1,3}")
         val routes = body.optString("routes", cfg.tailscaleRoutes).split(',', ' ', '\n').map { it.trim() }.filter { it.isNotEmpty() }
         routes.firstOrNull { !cidr.matches(it) }?.let { return Response.error(400, "$it isn't a subnet like 192.168.1.0/24") }
+        val tagPattern = Regex("tag:[a-zA-Z][a-zA-Z0-9-]{0,62}")
         val tags = body.optString("tags", cfg.tailscaleTags).split(',', ' ').map { it.trim() }.filter { it.isNotEmpty() }
             .map { if (it.startsWith("tag:")) it else "tag:$it" }
+        if (tags.size > 16 || tags.any { !tagPattern.matches(it) }) {
+            return Response.error(400, "Use up to 16 Tailscale tags like tag:server")
+        }
         val serve = body.optString("serve", cfg.tailscaleServe)
         if (serve !in setOf("off", "tailnet", "funnel")) return Response.error(400, "Unknown Serve mode")
         cfg.tailscaleHostname = host

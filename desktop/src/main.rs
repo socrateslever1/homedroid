@@ -9,7 +9,7 @@ mod ui;
 
 use std::{io, sync::atomic::Ordering, time::Duration};
 
-const HELP: &str = "Homedroid Desktop: webcam + MacroPads companion for your Homedroid phone
+const HELP: &str = "ServerDroid Desktop (Heitor 2.0): webcam + MacroPads companion for ServerDroid
 
 Usage:
   homedroid-desktop [ui]                    Open the local control page (also runs MacroPads)
@@ -51,7 +51,7 @@ fn status() -> io::Result<()> {
     let c = config::Config::load()?;
     match http::json("127.0.0.1:8891", "", "GET", "/api/status", None) {
         Ok(s) => {
-            println!("Homedroid Desktop is running");
+            println!("ServerDroid Desktop is running");
             println!(
                 "  phone:       {} ({})",
                 s["phone"].as_str().unwrap_or("-"),
@@ -88,7 +88,7 @@ fn status() -> io::Result<()> {
             }
         }
         Err(_) => {
-            println!("Homedroid Desktop is not running.");
+            println!("ServerDroid Desktop is not running.");
             if c.token.is_empty() {
                 println!("  Not paired. Run: homedroid-desktop pair <phone-address> <code>");
             } else {
@@ -162,7 +162,7 @@ fn serve(command: &str, args: &[String]) -> io::Result<()> {
     let listener = ui::bind()?;
     let app = app::App::new(config::Config::load()?, options, camera_on)?;
     app.start();
-    println!("Homedroid Desktop: http://127.0.0.1:8891  (stream: http://127.0.0.1:8891/stream)");
+    println!("ServerDroid Desktop: http://127.0.0.1:8891  (stream: http://127.0.0.1:8891/stream)");
     if dry {
         println!("Dry run: MacroPads actions are logged, not performed.");
     }
@@ -196,7 +196,10 @@ fn run() -> io::Result<()> {
             Ok(())
         }
         "--version" | "-V" => {
-            println!("homedroid-desktop {}", env!("CARGO_PKG_VERSION"));
+            println!(
+                "ServerDroid Desktop (Heitor 2.0) — homedroid-desktop {}",
+                env!("CARGO_PKG_VERSION")
+            );
             Ok(())
         }
         "pair" => {

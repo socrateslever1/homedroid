@@ -1,163 +1,68 @@
-# Homedroid Desktop
+# ServerDroid Desktop — Heitor 2.0
 
-A small companion program (one static binary, about 1 MB, no runtime, no async framework) that
-connects your computer to your Homedroid phone:
+Aplicativo auxiliar leve em Rust (um único binário estático de ~1 MB, sem runtime externo) que conecta o computador ao celular rodando **ServerDroid** (edição brasileira do projeto original [Homedroid](https://github.com/sudiptacmd/homedroid)):
 
-- **Webcam**: the phone's camera becomes a webcam. On Linux it feeds a `v4l2loopback` device,
-  on Windows 11 a virtual camera (beta), and everywhere it is re-served as an MJPEG
-  network camera at `http://127.0.0.1:8891/stream` for OBS and friends.
-- **MacroPads**: buttons on the phone press hotkeys, media keys, type text, open files and
-  URLs, launch programs and (if you allow it) run commands on the computer.
+- **Webcam**: transforma a câmera do celular em webcam no PC. No Windows 11 cria uma câmera virtual nativa (beta), no Linux alimenta um dispositivo `v4l2loopback`, e em qualquer sistema disponibiliza um stream MJPEG em `http://127.0.0.1:8891/stream` para OBS e outros programas.
+- **MacroPads**: botões no celular acionam atalhos de teclado, teclas de mídia, digitação de texto, abertura de arquivos/URLs/programas e (se autorizado) comandos no computador.
 
-The computer always connects **to the phone** (plain HTTP on the dashboard port, 8800), so no
-firewall prompt is needed on the computer. Use Tailscale if you want it away from home. The wire
-format is in [`docs/desktop-protocol.md`](../docs/desktop-protocol.md).
+O computador sempre conecta **no celular** (HTTP na porta `8800`), sem precisar liberar firewall no PC. Para uso fora da rede local, conecte ambos via **Tailscale** e use o IP `100.x.y.z:8800` do celular. O protocolo técnico está em [`docs/desktop-protocol.md`](../docs/desktop-protocol.md).
 
-## Install
+> Os nomes técnicos do binário (`homedroid-desktop`), da DLL (`homedroid_vcam.dll`), dos cabeçalhos HTTP (`X-Homedroid-Token`) e dos arquivos de configuração são preservados para manter compatibilidade total com versões anteriores e scripts de publicação.
 
-Download `homedroid-desktop-<version>-<platform>` from the
-[GitHub releases](https://github.com/sudiptacmd/homedroid/releases) page (Linux x86_64/aarch64
-static, Windows x86_64, macOS universal) and unpack it. On Linux/macOS:
+## Instalação
+
+Baixe `homedroid-desktop-<versao>-<plataforma>` na página de [Releases do ServerDroid](https://github.com/socrateslever1/homedroid/releases) (Windows x86_64, Linux x86_64/aarch64 estático ou macOS universal) e extraia.
+
+No Windows: extraia o `.zip` mantendo `homedroid-desktop.exe` e `homedroid_vcam.dll` na mesma pasta e execute `homedroid-desktop.exe`.
+
+No Linux/macOS:
 
 ```sh
 tar xf homedroid-desktop-*-linux-x86_64.tar.gz
 ./homedroid-desktop
 ```
 
-With no arguments it starts the local control page at <http://127.0.0.1:8891> (and opens it in
-your browser) where you can pair, start the webcam, pick camera/size/fps, allow commands, watch
-a live preview and see the recent MacroPads actions.
+Sem argumentos, abre a página local de controle em <http://127.0.0.1:8891> (em PT-BR, com opção EN) para parear o celular, ligar a webcam, ajustar câmera/resolução/fps, autorizar comandos e ver o histórico do MacroPads.
 
-## Pair
+## Pareamento
 
-On the phone open **Desktop** and tap **Pair a computer**; it shows a 6-digit code valid for five
-minutes. Then either use the page above or:
+No celular, abra **MacroPads → Computadores → Parear um computador** (ou **Desktop**) para gerar o código de 6 dígitos (válido por 5 minutos). Depois pareie pela página <http://127.0.0.1:8891> ou via linha de comando:
 
 ```sh
-homedroid-desktop pair 192.168.1.20 123456      # port 8800 is the default
-homedroid-desktop run                           # MacroPads
+homedroid-desktop pair 192.168.80.110 123456    # porta 8800 é o padrão
+homedroid-desktop run                           # apenas MacroPads
 homedroid-desktop webcam --camera back --size 1280x720 --fps 30 --quality 80 [--mirror]
-homedroid-desktop status                        # connection, fps, latency, virtual camera
-homedroid-desktop unpair                        # forget the pairing on this computer
+homedroid-desktop status                        # conexão, fps, latência, câmera virtual
+homedroid-desktop unpair                        # remove o pareamento neste PC
 ```
 
-`webcam` and `run --webcam` also run MacroPads and the local page. `--no-browser` stops the page
-opening a browser, `--dry-run` validates and logs MacroPads actions without performing them.
-Remove the computer on the phone to revoke its token.
+Configuração (token, endereço e `allowCommands`, falso por padrão):
+- Windows: `%APPDATA%\Homedroid\desktop.json`
+- Linux/macOS: `~/.config/homedroid-desktop/config.json`
 
-Config (token, address, "Allow commands") is a JSON file, mode 0600:
-`~/.config/homedroid-desktop/config.json` (`$XDG_CONFIG_HOME` respected), or
-`%APPDATA%\Homedroid\desktop.json` on Windows. `"allowCommands": false` by default.
+## Câmera virtual no Windows 11 (beta)
 
-## Linux webcam (v4l2loopback)
-
-Install the kernel module, then create a device:
-
-```sh
-# Debian / Ubuntu            sudo apt install v4l2loopback-dkms
-# Fedora (RPM Fusion)        sudo dnf install akmod-v4l2loopback
-# Arch                       sudo pacman -S v4l2loopback-dkms linux-headers
-sudo modprobe v4l2loopback exclusive_caps=1 card_label="Homedroid Camera"
-```
-
-To load it at every boot: `echo v4l2loopback | sudo tee /etc/modules-load.d/v4l2loopback.conf`
-and `echo 'options v4l2loopback exclusive_caps=1 card_label="Homedroid Camera"' | sudo tee
-/etc/modprobe.d/v4l2loopback.conf`. The first loopback device found is used (`--device
-/dev/videoN` picks one). Frames are JPEG-decoded on the computer and written as YUYV; when
-frames arrive faster than they are consumed only the newest is kept (no queueing). Without the
-module the preview and `/stream` still work, and `status` says how to fix it.
-
-## MacroPads input backends
-
-- **X11**: XTEST through a pure-Rust X11 client. Unicode text works by briefly remapping a spare
-  keycode.
-- **Wayland / no X**: `/dev/uinput` (a virtual keyboard and mouse). Your user needs access:
-
-  ```sh
-  sudo modprobe uinput
-  echo 'KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660"' | sudo tee /etc/udev/rules.d/70-homedroid-input.rules
-  sudo udevadm control --reload-rules && sudo udevadm trigger
-  sudo usermod -aG input $USER      # then log out and in
-  ```
-
-  uinput types ASCII directly; other characters use the GTK/IBus `Ctrl+Shift+U` hex entry.
-  `mouse` `move` is relative here (a virtual device cannot know the screen).
-- **Windows**: `SendInput` (Unicode text with `KEYEVENTF_UNICODE`, `VK_MEDIA_*`/`VK_VOLUME_*`).
-  It cannot type into elevated windows unless Homedroid Desktop is elevated too.
-- **macOS**: CoreGraphics events (grant *Accessibility* in System Settings). Volume and mute use
-  `osascript`; play/next/previous drive the Music app. Experimental, untested.
-
-`mouse` `move` takes absolute screen pixels on X11, Windows and macOS.
-
-## Windows virtual camera (Windows 11, beta)
-
-`homedroid-desktop.exe` plus `homedroid_vcam.dll` (a COM media source for
-`MFCreateVirtualCamera`) are in the Windows zip. Keep them in one folder and run **once from an
-elevated prompt**:
+Mantenha `homedroid-desktop.exe` e `homedroid_vcam.dll` na mesma pasta e execute **uma única vez em um terminal como Administrador**:
 
 ```bat
 homedroid-desktop.exe install-camera
 homedroid-desktop.exe webcam
 ```
 
-"Homedroid Camera (Windows Virtual Camera)" then appears to Windows apps while the webcam runs,
-at 1280x720 and 30 fps (scaled and letterboxed). It offers NV12 first and bottom-up RGB32; apps
-using DirectShow (such as OBS) also see YUY2 through Windows' bridge. Windows loads the camera
-into its Frame Server service, so the companion shares frames through a memory section that only
-your account and that service can read. Tested on Windows 11 with WinRT, Media Foundation and
-DirectShow clients; not yet tried in Teams or Zoom themselves, so please report problems.
-**Windows 10** has no virtual camera API: use the stream URL in OBS and start OBS's own
-*Virtual Camera*.
+A câmera virtual aparecerá nos aplicativos do Windows enquanto a webcam estiver ativa (1280×720, 30 fps). No **Windows 10**, use `http://127.0.0.1:8891/stream` no OBS e ative a *Câmera Virtual* do próprio OBS.
 
-## macOS
+## Linux (`v4l2loopback`) e macOS
 
-macOS only allows virtual cameras that ship as a signed system extension, which this project does
-not do. Use `http://127.0.0.1:8891/stream` as a Browser/Media source in OBS and enable
-*Start Virtual Camera* there. MacroPads works (see above).
+- **Linux:** instale `v4l2loopback-dkms` e carregue com `sudo modprobe v4l2loopback exclusive_caps=1 card_label="Homedroid Camera"`. Para MacroPads em Wayland, habilite acesso a `/dev/uinput`.
+- **macOS:** use `http://127.0.0.1:8891/stream` no OBS (Câmera Virtual) e conceda permissão de *Acessibilidade* para MacroPads.
 
-## OBS / any MJPEG consumer
+## Compilação local (opcional)
 
-Start the webcam, then add a **Media Source** (untick *Local File*) or **Browser** source with
-`http://127.0.0.1:8891/stream`, or open it in VLC/ffplay/a browser `<img>`.
-
-## Security notes
-
-- The local page and `/stream` bind to **127.0.0.1 only**. State-changing requests need a random
-  per-run token (embedded in the page) and a matching `Origin`; the page has a strict CSP and
-  the Host header is checked.
-- The phone token is stored 0600, and only a SHA-256 hash is kept on the phone.
-- Traffic to the phone is plain HTTP, like the dashboard. Pair and run on a trusted network or
-  over Tailscale.
-- `command` actions are refused unless **Allow commands** is enabled locally; the phone cannot
-  change that. `launch` and `open` run only what the paired phone asks, so pair only your phone.
-- Everything from the phone is validated (key names, lengths, sizes, nesting, delays) before use;
-  malformed input yields a failed acknowledgement, never a panic.
-
-## Build from source
+Requer Rust (`cargo`) instalado:
 
 ```sh
 cd desktop
-cargo build --release              # needs a C linker for the host target, e.g. gcc
+cargo build --release --workspace
 ```
 
-On a machine without a C compiler (static Linux binary):
-
-```sh
-rustup target add x86_64-unknown-linux-musl
-RUSTFLAGS="-C linker=rust-lld -C link-self-contained=yes" \
-  cargo build --release --target x86_64-unknown-linux-musl
-```
-
-Windows: `cargo build --release --workspace` (MSVC) produces `homedroid-desktop.exe` and
-`homedroid_vcam.dll`. Tests: `cargo test` (parsers, key names, JPEG to YUYV, config, action
-validation). `tests/mock_phone.py` is a fake phone for manual end-to-end runs:
-
-```sh
-python3 tests/mock_phone.py &                         # pairing code 123456 on 127.0.0.1:18800
-homedroid-desktop pair 127.0.0.1:18800 123456
-homedroid-desktop webcam --no-browser --dry-run
-```
-
-## License
-
-GPL-3.0-only, like the rest of Homedroid.
+Os binários finais também são compilados automaticamente pelo GitHub Actions ([`.github/workflows/desktop.yml`](../.github/workflows/desktop.yml)) a cada tag `v*` ou disparo manual (`workflow_dispatch`).
