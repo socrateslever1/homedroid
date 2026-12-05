@@ -41,11 +41,14 @@ class Device(ctx: Context) {
 
     companion object {
         fun localIps(): List<String> = try {
-            NetworkInterface.getNetworkInterfaces().toList()
+            val candidates = NetworkInterface.getNetworkInterfaces().toList()
                 .filter { it.isUp && !it.isLoopback }
-                .flatMap { it.inetAddresses.toList() }
-                .filterIsInstance<Inet4Address>()
-                .mapNotNull { it.hostAddress }
+                .flatMap { iface ->
+                    iface.inetAddresses.toList()
+                        .filterIsInstance<Inet4Address>()
+                        .mapNotNull { addr -> addr.hostAddress?.let { iface.name.orEmpty() to it } }
+                }
+            NetworkCore.rankLocalIps(candidates)
         } catch (_: Exception) {
             emptyList()
         }

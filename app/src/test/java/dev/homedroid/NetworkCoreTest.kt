@@ -75,4 +75,32 @@ class NetworkCoreTest {
         assertTrue(NetworkCore.pingDenied("ping: socket: Operation not permitted"))
         assertFalse(NetworkCore.pingDenied("100% packet loss"))
     }
+
+    @Test fun localIpsExcludeClatAndPreferWifiOverCellularAndVpn() {
+        assertEquals(
+            listOf("192.168.80.110"),
+            NetworkCore.rankLocalIps(listOf("v4-rmnet_data0" to "192.0.0.2", "wlan0" to "192.168.80.110")),
+        )
+        assertTrue(
+            NetworkCore.rankLocalIps(listOf(
+                "v4-rmnet_data0" to "192.0.0.2",
+                "clat4" to "192.0.0.4",
+                "dummy0" to "10.0.0.5",
+                "wlan0" to "169.254.10.2",
+                "lo" to "127.0.0.1",
+                "eth0" to "0.0.0.0",
+                "eth0" to "not-an-ip",
+            )).isEmpty(),
+        )
+        assertEquals(
+            listOf("192.168.80.110", "192.168.43.1", "100.64.1.2", "10.50.1.2"),
+            NetworkCore.rankLocalIps(listOf(
+                "rmnet_data0" to "10.50.1.2",
+                "tun0" to "100.64.1.2",
+                "swlan0" to "192.168.43.1",
+                "wlan0" to "192.168.80.110",
+                "wlan0" to "192.168.80.110",
+            )),
+        )
+    }
 }

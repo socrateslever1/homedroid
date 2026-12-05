@@ -13,6 +13,53 @@ object NetworkCore {
     fun ipv4(s: String): Boolean = Regex("[0-9]{1,3}(\\.[0-9]{1,3}){3}").matches(s) &&
         s.split('.').all { it.toInt() in 0..255 }
 
+    private fun isRfc1918(ip: String): Boolean {
+        val parts = ip.split('.').mapNotNull { it.toIntOrNull() }
+        if (parts.size != 4) return false
+        return parts[0] == 10 ||
+            (parts[0] == 192 && parts[1] == 168) ||
+            (parts[0] == 172 && parts[1] in 16..31)
+    }
+
+    /**
+     * Filters out non-LAN-routable IPv4 addresses (loopback, link-local APIPA, and RFC 7335
+     * 464XLAT/CLAT `192.0.0.0/24` addresses such as `192.0.0.2`) and ranks interfaces so Wi-Fi /
+     * Ethernet / hotspot LAN addresses always precede VPN and cellular interfaces.
+     */
+    fun rankLocalIps(candidates: List<Pair<String, String>>): List<String> {
+        fun isIgnoredInterface(name: String): Boolean =
+            name.startsWith("lo") || name.startsWith("dummy") || name.startsWith("clat") || name.startsWith("v4-")
+
+        fun isIgnoredIp(ip: String): Boolean =
+            !ipv4(ip) || ip.startsWith("127.") || ip.startsWith("0.") ||
+                ip.startsWith("169.254.") || ip.startsWith("192.0.0.")
+
+        fun isCellular(name: String): Boolean =
+            name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("pdp") || name.startsWith("seth_lte")
+
+        fun isVpn(name: String): Boolean =
+            name.startsWith("tun") || name.startsWith("ppp") || name.startsWith("wg") || name.startsWith("tailscale")
+
+        fun priority(name: String, ip: String): Int = when {
+            name.startsWith("wlan") || name.startsWith("eth") || name.startsWith("en") -> 0
+            name.startsWith("ap") || name.startsWith("swlan") || name.startsWith("rndis") ||
+                name.startsWith("usb") || name.startsWith("br") -> 1
+            !isCellular(name) && !isVpn(name) && isRfc1918(ip) -> 2
+            isVpn(name) -> 3
+            !isCellular(name) -> 4
+            else -> 5
+        }
+
+        return candidates
+            .asSequence()
+            .map { (iface, ip) -> iface.lowercase() to ip.trim() }
+            .filter { (iface, ip) -> !isIgnoredInterface(iface) && !isIgnoredIp(ip) }
+            .sortedBy { (iface, ip) -> priority(iface, ip) }
+            .map { (_, ip) -> ip }
+            .distinct()
+            .toList()
+    }
+
     fun host(s: String): String {
         require(s.length in 1..253 && !s.startsWith('-')) { "Enter a hostname, IPv4 or IPv6 address" }
         val valid = if (':' in s) {

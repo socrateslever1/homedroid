@@ -71,6 +71,11 @@ class Tailscale(private val p: Paths, private val c: Config) {
         // A timeout while waiting for the user to log in is expected.
         val loginPending = "To authenticate" in out || "timeout waiting" in out
         if (rc != 0 && !loginPending) return remember(out.lines().lastOrNull { it.isNotBlank() } ?: "tailscale up failed ($rc)")
+        if (state().optString("BackendState") != "Running") {
+            servePending = c.tailscaleServe != "off"
+            return remember(null)
+        }
+        servePending = false
         return remember(applyServe())
     }
 
@@ -105,6 +110,7 @@ class Tailscale(private val p: Paths, private val c: Config) {
     }
 
     fun logout(): String? = synchronized(LOCK) {
+        servePending = false
         if (!waitForSocket(2)) return "tailscaled isn't running"
         val (rc, out) = cli(listOf("logout"), 20)
         return remember(if (rc == 0) null else out.ifEmpty { "logout failed ($rc)" })
@@ -129,7 +135,12 @@ class Tailscale(private val p: Paths, private val c: Config) {
         val dns = self?.optString("DNSName").orEmpty().trimEnd('.')
         val peers = s.optJSONObject("Peer")
         val online = peers?.keys()?.asSequence()?.count { peers.getJSONObject(it).optBoolean("Online") } ?: 0
-        o.put("state", s.optString("BackendState"))
+        val backendState = s.optString("BackendState")
+        if (servePending && backendState == "Running") {
+            servePending = false
+            Thread({ synchronized(LOCK) { remember(applyServe()) } }, "tailscale-serve").apply { isDaemon = true; start() }
+        }
+        o.put("state", backendState)
             .put("authUrl", s.optString("AuthURL"))
             .put("ips", s.optJSONArray("TailscaleIPs") ?: org.json.JSONArray())
             .put("dnsName", dns)
@@ -137,7 +148,7 @@ class Tailscale(private val p: Paths, private val c: Config) {
             .put("peers", peers?.length() ?: 0)
             .put("peersOnline", online)
             .put("version", s.optString("Version"))
-        if (dns.isNotEmpty() && c.tailscaleServe != "off" && s.optString("BackendState") == "Running") o.put("serveUrl", "https://$dns")
+        if (dns.isNotEmpty() && c.tailscaleServe != "off" && backendState == "Running") o.put("serveUrl", "https://$dns")
         s.optJSONArray("Health")?.let { o.put("health", it) }
         return o
     }
@@ -179,6 +190,10 @@ class Tailscale(private val p: Paths, private val c: Config) {
         /** The last error from applying settings, until the next successful apply. */
         @Volatile
         private var lastError: String? = null
+
+        /** True when Serve/Funnel was requested while interactive login was still pending. */
+        @Volatile
+        private var servePending: Boolean = false
 
         private fun remember(error: String?) = error.also { lastError = it }
     }
