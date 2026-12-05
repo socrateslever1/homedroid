@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.0.1",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Prioriza o IP da rede Wi-Fi/LAN sobre endereços móveis CLAT (192.0.0.2) e VPN.",
+        "Aplica automaticamente o HTTPS do Tailscale (Serve/Funnel) após login interativo.",
+        "Endurecimento do Tailscale: remoção imediata do authkey temporário e validação de tags.",
+        "ServerDroid Desktop atualizado para Heitor 2.0 com paleta oficial e interface PT-BR/EN."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Prioritizes Wi-Fi/LAN IP addresses over cellular CLAT (192.0.0.2) and VPN interfaces.",
+        "Automatically applies Tailscale HTTPS (Serve/Funnel) after interactive login completes.",
+        "Tailscale hardening: removes temporary authkey files immediately and validates tags.",
+        "ServerDroid Desktop updated to Heitor 2.0 with official palette and PT-BR/EN UI."
+      ]
+    }
+  },
+  {
     "version": "2.0.0",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",

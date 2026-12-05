@@ -3,6 +3,13 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.1 — ServerDroid · Versão Heitor 2.0
+
+- Priorização de IP Wi-Fi/LAN sobre CLAT celular (`192.0.0.2`) e aplicação automática de Tailscale HTTPS após login interativo.
+- Endurecimento de segurança no Tailscale (`authkey` temporário removido e validação de `tags`).
+- ServerDroid Desktop atualizado para Heitor 2.0 (`2.0.1`) com paleta oficial e interface PT-BR/EN.
+- [Notas da versão](docs/releases/v2.0.1.md).
+
 ## 2.0.0 — ServerDroid · Versão Heitor 2.0
 
 - Agente local e conexão Hermes experimental.

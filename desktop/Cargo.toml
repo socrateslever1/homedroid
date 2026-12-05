@@ -1,6 +1,6 @@
 [package]
 name = "homedroid-desktop"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "ServerDroid Desktop (Heitor 2.0): lightweight webcam and MacroPads companion"
