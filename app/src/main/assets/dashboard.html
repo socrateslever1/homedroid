@@ -2366,6 +2366,9 @@ function modCard(x) {
   if (x.size) chips.push(`<span class="chip">${icon('download')}${esc(x.size)}</span>`);
   if (x.storageLabel) chips.push(`<span class="chip" title="${esc(x.storageDir || 'Inside the app')}">${icon('disk')}<span class="ellipsis">${esc(x.storageLabel)}: ${esc(x.storageDir || 'inside the app')}</span></span>`);
   const openable = x.installed && x.enabled && x.state === 'running' && (!isApp || x.responding === true) && x.port && x.id !== 'ssh' && x.id !== 'ai' && x.openable !== false;
+  const capitalFlow = x.id === 'capitalflow-cloud';
+  const privateUrl = typeof x.remoteUrl === 'string' && /^https:\/\/[a-z0-9.-]+\.ts\.net:8443$/i.test(x.remoteUrl) ? x.remoteUrl : '';
+  const openUrl = !capitalFlow ? appUrl(x.port) : privateUrl || (typeof location !== 'undefined' && !node && ['127.0.0.1','localhost'].includes(location.hostname) ? 'http://127.0.0.1:3005' : '');
   return `<div class="card mod">
     <div class="mod-head">
       <div class="avatar" style="background:${COLORS[x.id] || '#64748b'}">${esc(x.name[0])}</div>
@@ -2388,7 +2391,8 @@ function modCard(x) {
       ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
       ${x.id === 'wol' && x.enabled ? `<a class="btn sm" href="#wol">${icon('power')}Open</a>` : ''}
       ${x.id === 'solver' && x.enabled ? `<button class="btn ghost sm" data-act="logs" data-svc="solver" data-name="${esc(x.name)}">${icon('logs')}Logs</button>` : ''}
-      ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Abrir</a>` : ''}
+      ${openable && openUrl ? `<a class="btn sm" href="${esc(openUrl)}" target="_blank" rel="noopener">${icon('external')}Abrir</a>` : ''}
+      ${openable && capitalFlow && !openUrl ? `<span class="hint">Configure private Tailscale HTTPS to open from another device.</span>` : ''}
       ${x.id === 'tailscale' && x.enabled ? `<button class="btn sm" data-act="tsSettings">${icon('settings')}Settings</button>` : ''}
       ${x.id === 'tailscale' && x.tailscale?.status?.state === 'Running' ? `<button class="btn ghost sm" data-act="tsLogout">Log out</button>` : ''}
       ${GUIDES[x.id] ? `<button class="btn ghost sm" data-act="guide" data-id="${esc(x.id)}">${icon('book')}Setup guide</button>` : ''}

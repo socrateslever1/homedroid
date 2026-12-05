@@ -2472,6 +2472,10 @@
     [
       "'Model and Android compatibility are still experimental.'",
       "'Compatibilidade com o modelo e Android ainda experimental.'"
+    ],
+    [
+      ">Configure private Tailscale HTTPS to open from another device.<",
+      ">Ative o HTTPS privado do Tailscale para acessar em outro aparelho.<"
     ]
   ]
 }

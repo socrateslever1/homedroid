@@ -78,12 +78,27 @@ class Tailscale(private val p: Paths, private val c: Config) {
     private fun applyServe(): String? {
         if (state().optString("BackendState") != "Running") return null
         val port = c.dashboardPort.toString()
+        // Revoke the private CapitalFlow listener before switching modes or reapplying settings.
+        // Fail closed if a configured listener cannot be removed.
+        val config = get("/localapi/v0/serve-config")?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val hasCapitalFlowPort = config?.optJSONObject("Web")?.keys()?.asSequence()?.any { it.endsWith(":8443") } == true
+        if (hasCapitalFlowPort) {
+            val (offRc, offOut) = cli(listOf("serve", "--https=8443", "off"), 20)
+            if (offRc != 0) return offOut.ifBlank { "Could not remove previous private HTTPS listener" }
+        }
         val (rc, out) = when (c.tailscaleServe) {
             "tailnet" -> { cli(listOf("funnel", "reset"), 15); cli(listOf("serve", "--bg", "--yes", port), 20) }
             "funnel" -> cli(listOf("funnel", "--bg", "--yes", port), 20)
             else -> { cli(listOf("serve", "reset"), 15); return null }
         }
-        if (rc == 0) return null
+        if (rc == 0) {
+            // Only the explicit private HTTPS mode may publish CapitalFlow.
+            if (c.tailscaleServe == "tailnet" && File(p.root, "apps/capitalflow-cloud").isFile && !c.isDisabled(CapitalFlowUpdates.ID)) {
+                val (cfRc, cfOut) = cli(listOf("serve", "--bg", "--yes", "--https=8443", "http://127.0.0.1:3005"), 30)
+                if (cfRc != 0) return cfOut.lines().lastOrNull { it.isNotBlank() } ?: "CapitalFlow private HTTPS failed ($cfRc)"
+            }
+            return null
+        }
         // The CLI asks the admin to turn on HTTPS or Funnel for the tailnet and prints where.
         return out.lines().firstOrNull { "https://login.tailscale.com" in it }?.trim()?.let { "Needs a tailnet setting: $it" }
             ?: out.lines().lastOrNull { it.isNotBlank() } ?: "tailscale ${c.tailscaleServe} failed ($rc)"
@@ -125,6 +140,20 @@ class Tailscale(private val p: Paths, private val c: Config) {
         if (dns.isNotEmpty() && c.tailscaleServe != "off" && s.optString("BackendState") == "Running") o.put("serveUrl", "https://$dns")
         s.optJSONArray("Health")?.let { o.put("health", it) }
         return o
+    }
+
+    /** Advertise only a verified private HTTPS handler, never guess a URL from login state. */
+    fun capitalFlowUrl(): String? {
+        if (!c.tailscaleEnabled || c.tailscaleServe != "tailnet" || c.isDisabled(CapitalFlowUpdates.ID)) return null
+        val s = state()
+        if (s.optString("BackendState") != "Running") return null
+        val dns = s.optJSONObject("Self")?.optString("DNSName").orEmpty().trimEnd('.')
+        if (!dns.matches(Regex("[a-zA-Z0-9.-]+\\.ts\\.net"))) return null
+        val key = "$dns:8443"
+        val config = get("/localapi/v0/serve-config")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        if (config.optJSONObject("AllowFunnel")?.optBoolean(key) == true) return null
+        val proxy = config.optJSONObject("Web")?.optJSONObject(key)?.optJSONObject("Handlers")?.optJSONObject("/")?.optString("Proxy")
+        return if (proxy?.trimEnd('/') == "http://127.0.0.1:3005") "https://$key" else null
     }
 
     /** GET on the local API over the Unix socket; null if tailscaled isn't answering. */

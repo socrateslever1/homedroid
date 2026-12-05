@@ -434,6 +434,10 @@ class AppsActivity : MobileActivity() {
         }
         g.item(run.view)
         if (app.id == CapitalFlowUpdates.ID) {
+            val remote = runCatching { Tailscale(Paths(this), cfg).capitalFlowUrl() }.getOrNull()
+            if (remote != null) g.item(design.listRow(Icon.OpenExternal, tr("Acesso privado HTTPS", "Private HTTPS access"), remote) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(remote))) }
+            }.view)
             g.item(design.switchRow(Icon.Refresh,
                 tr("Atualização automática", "Automatic updates"),
                 tr("Atualiza sem novo APK.", "Updates without a new APK."),

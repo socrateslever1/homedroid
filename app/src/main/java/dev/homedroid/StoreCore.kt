@@ -53,7 +53,7 @@ object StoreCore {
         "radicale" to Entry("Produtividade", "Calendários e contatos privados via CalDAV e CardDAV.", "Use a conta admin gerada e adicione o endereço do servidor ao cliente de calendário ou contatos. Utilize uma conexão privada ou HTTPS."),
         "ntfy" to Entry("Automação", "Central privada de notificações push.", "Entre com a conta admin gerada; escolha os tópicos e conecte os dispositivos. Não exponha credenciais por HTTP na internet."),
         "mosquitto" to Entry("Automação", "Servidor MQTT para sensores e automação residencial.", "Use o endereço do celular, porta 1883 e a conta admin gerada no cliente MQTT ou Home Assistant. Utilize somente rede confiável ou VPN."),
-        "capitalflow-cloud" to Entry("Finanças", "Frontend original do CapitalFlow hospedado no celular, com banco de dados em nuvem.", "Abra no próprio celular e entre com sua conta existente. O banco permanece na nuvem. Acesso remoto exige configuração HTTPS; integrações, recuperação de senha e OAuth precisam de validação de origem."),
+        "capitalflow-cloud" to Entry("Finanças", "Frontend original do CapitalFlow hospedado no celular, com banco de dados em nuvem.", "Abra no próprio celular. Para outro aparelho, ative Tailscale e HTTPS privado no painel, conecte os dois à mesma rede Tailscale e use o endereço HTTPS exibido. O banco permanece na nuvem; recuperação de senha e integrações precisam de validação da origem."),
         "stalwart" to Entry("Rede", "Servidor de e-mail e administração de domínios.", "Configure seu domínio, DNS e contas; o envio depende do provedor.")
     )
     fun entry(id: String): Entry? = entries[id]

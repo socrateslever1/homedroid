@@ -23,3 +23,15 @@ test('stable publishing verifies production and CI before the isolated signing j
   const service = read('app/src/main/java/dev/homedroid/ServerService.kt');
   assert.match(service,/queueCapitalFlowCheck\(false\).*15, TimeUnit.MINUTES/);
 });
+
+test('signed release installs the exact packaged asset and private HTTPS does not expose it via Funnel',()=>{
+ const app=JSON.parse(read('app/src/main/assets/apps.json')).find(a=>a.id==='capitalflow-cloud');
+ assert.match(app.install,/\/releases\/download\/__CAPITALFLOW_RELEASE_TAG__\//);
+ assert.doesNotMatch(app.install,/\/releases\/download\/v0\.9\.9\.5\//);
+ assert.match(read('tools/capitalflow-cloud/prepare.py'),/archive\.name/);
+ const ts=read('app/src/main/java/dev/homedroid/Tailscale.kt');
+ assert.match(ts,/c\.tailscaleServe == "tailnet" && File/);
+ assert.match(ts,/"--https=8443", "http:\/\/127\.0\.0\.1:3005"/);
+ assert.match(ts,/AllowFunnel/);
+ assert.match(app.install,/bind 127\.0\.0\.1/);
+});

@@ -385,6 +385,9 @@ class Dashboard(private val ctx: Context) {
                 .put("freeSoftware", true)
                 .put("sourceUrl", StoreCore.sources[a.id] ?: JSONObject.NULL)
             StoreCore.entry(a.id)?.let { o.put("categoryPtBr", it.category).put("descriptionPtBr", it.pt).put("setupPtBr", it.setup) }
+            if (installed && a.id == CapitalFlowUpdates.ID) {
+                o.put("remoteUrl", tailscale.capitalFlowUrl() ?: JSONObject.NULL)
+            }
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }
             }

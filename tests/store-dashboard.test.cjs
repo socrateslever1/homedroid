@@ -40,3 +40,10 @@ test('opening an installed service requires a confirmed response', () => {
 test('built-in services retain their existing open behavior', () => {
   assert.match(render({kind:'core',id:'web',installed:true,state:'running'}), /href="http:\/\/localhost:2283"/);
 });
+
+test('CapitalFlow link is restricted to a verified private HTTPS origin',()=>{
+ const cf={id:'capitalflow-cloud',name:'CapitalFlow',port:3005,installed:true,state:'running',responding:true};
+ assert.doesNotMatch(render(cf),/href="http:\/\/localhost:3005"/);
+ assert.match(render({...cf,remoteUrl:'https://phone.tail1234.ts.net:8443'}),/href="https:\/\/phone.tail1234.ts.net:8443"/);
+ assert.doesNotMatch(render({...cf,remoteUrl:'https://evil.example:8443'}),/href="https:\/\/evil/);
+});

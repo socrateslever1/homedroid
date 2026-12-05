@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
 def cli_probe(label, arguments):
     before = len(calls)
     completed = subprocess.run(
-        ["hermes", "chat", "--oneshot", "--max-turns", "2", "--run-budget", "90", *arguments,
+        ["hermes", "chat", "--oneshot", "--max-turns", "2", *arguments,
          "-q", "Reply with the test marker."],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, timeout=150,
