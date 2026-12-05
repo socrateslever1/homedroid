@@ -48,7 +48,8 @@
     "or",
     "ssh-keygen -t ed25519",
     "with",
-    "⌘ K / Ctrl K"
+    "⌘ K / Ctrl K",
+    "CleanYourTV"
   ],
   "attributes": [
     "123456:ABC…",

@@ -2476,6 +2476,18 @@
     [
       ">Configure private Tailscale HTTPS to open from another device.<",
       ">Ative o HTTPS privado do Tailscale para acessar em outro aparelho.<"
+    ],
+    [
+      ">Companion Android apps<",
+      ">Aplicativos Android complementares<"
+    ],
+    [
+      ">Install on your Android phone and pair authorized devices in the app. This is not a web service or remote ADB gateway.<",
+      ">Instale no celular Android e pareie os dispositivos autorizados pelo aplicativo. Não é um serviço web nem um acesso ADB remoto.<"
+    ],
+    [
+      ">Download or update CleanYourTV<",
+      ">Baixar ou atualizar CleanYourTV<"
     ]
   ]
 }

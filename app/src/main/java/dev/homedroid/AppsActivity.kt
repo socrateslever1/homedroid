@@ -89,6 +89,23 @@ class AppsActivity : MobileActivity() {
             DashboardActivity.open(this, "modules")
         }.view)
 
+        page.addView(design.header(tr("Aplicativos complementares", "Companion apps")))
+        val clean = design.group(page)
+        clean.item(design.listRow(Icon.Apps, "CleanYourTV", tr("Gerencie TV e dispositivos Android autorizados pelo aplicativo nativo.", "Manage authorized TVs and Android devices using the native app.")) {
+            val launch = packageManager.getLaunchIntentForPackage("tv.cleanyour.app.personal")
+            if (launch != null) {
+                runCatching { startActivity(launch) }.onFailure {
+                    design.snackbar(tr("Não foi possível abrir o CleanYourTV.", "Could not open CleanYourTV."))
+                }
+            } else {
+                openCleanYourTvRelease()
+            }
+        }.view)
+        clean.item(design.listRow(Icon.Download, tr("Baixar ou atualizar CleanYourTV", "Download or update CleanYourTV"),
+            tr("APK oficial do repositório brasileiro; instalação confirmada pelo Android.", "Official APK from the Brazilian repository; Android confirms installation.")) {
+            openCleanYourTvRelease()
+        }.view)
+
         page.addView(design.header(tr("Loja de serviços", "Service store")))
         val search = design.field(page, tr("Pesquisar serviços", "Search services"), "", hint = tr("Nome ou categoria", "Name or category"))
         search.edit.addTextChangedListener(object : android.text.TextWatcher {
@@ -103,6 +120,14 @@ class AppsActivity : MobileActivity() {
         page.addView(emptyInstalled)
         apps.catalog.forEachIndexed { i, app -> page.addView(card(app, i)) }
         if (savedInstanceState == null) design.enter(page)
+    }
+
+    private fun openCleanYourTvRelease() {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/socrateslever1/cleanyourtv-app/releases/latest")))
+        }.onFailure {
+            design.snackbar(tr("Não foi possível abrir a página oficial de downloads.", "Could not open the official downloads page."))
+        }
     }
 
     override fun onResumeUnlocked() {
