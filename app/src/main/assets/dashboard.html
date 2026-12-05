@@ -3827,7 +3827,7 @@ const TEMPLATES = {
     instruction: 'List the unread emails that need my attention, most important first, one line each: who, and what they want. Skip newsletters and promotions. If nothing needs attention, say so in one line.'},
   news: {name: 'News digest', schedule: {type: 'daily', time: '18:00'}, sources: [{type: 'rss', url: 'https://feeds.bbci.co.uk/news/world/rss.xml'}],
     instruction: "Summarize today's top stories in six bullet points, one line each."},
-  phone: {name: 'Phone check', schedule: {type: 'daily', time: '09:00'}, sources: [{type: 'phone'}],
+  phone: {name: 'Phone check', schedule: {type: 'daily', time: '09:00'}, localOnly: true, sources: [{type: 'phone'}],
     instruction: 'Tell me in two sentences whether anything on my phone server needs attention.'},
 };
 function newRoutine(b) {
@@ -3858,6 +3858,7 @@ function editRoutine(r) {
     <div class="field" style="gap:6px"><span>Read</span><div id="rtSources" class="ipcam-stack" style="gap:6px">${r.sources.map(sourceRow).join('')}</div>
       <div class="row" style="flex-wrap:wrap">${Object.entries(SOURCE).map(([k, v]) => `<button type="button" class="btn ghost sm" data-act="rtAddSource" data-type="${k}">${icon('plus')}${v}</button>`).join('')}</div></div>
     <label class="field">Then<textarea name="instruction" rows="3" maxlength="2000" placeholder="What should the brief say?">${esc(r.instruction)}</textarea></label>
+    <label class="check"><input type="checkbox" name="localOnly" ${r.localOnly ? 'checked' : ''}><span>Local model only</span></label>
     <label class="check" data-cloudemail><input type="checkbox" name="cloudEmail" ${r.cloudEmail ? 'checked' : ''}><span>Allow cloud models to read my email in this routine<br><span class="hint">Otherwise it runs only with a model on this phone, or fails.</span></span></label>
     <div class="ai-row"><label class="field">Read it aloud on<select name="speak"><option value="">Don't read aloud</option>${Object.entries(phones).filter(([, n]) => n).map(([id, n]) => `<option value="${esc(id)}">${esc(n[0].toUpperCase() + n.slice(1))}</option>`).join('')}</select></label></div>
     <label class="check"><input type="checkbox" name="ntfy" ${r.ntfy ? 'checked' : ''}><span>Push with ntfy${rt.settings.ntfy.topic ? '' : ' <span class="hint">(set it up below first)</span>'}</span></label>
@@ -3870,9 +3871,10 @@ function editRoutine(r) {
   const sync = () => {
     $('[data-at]', form).classList.toggle('hidden', f.type.value === 'interval');
     $('[data-every]', form).classList.toggle('hidden', f.type.value !== 'interval');
-    $('[data-cloudemail]', form).classList.toggle('hidden', !$('#rtSources [data-src="email"]'));
+    $('[data-cloudemail]', form).classList.toggle('hidden', f.localOnly.checked || !$('#rtSources [data-src="email"]'));
+    if (f.localOnly.checked) f.cloudEmail.checked = false;
   };
-  f.type.onchange = sync; form._sync = sync; sync();
+  f.type.onchange = sync; f.localOnly.onchange = sync; form._sync = sync; sync();
   dlg.classList.add('wide');
   dlg.onclose = async () => {
     dlg.classList.remove('wide');
@@ -3885,7 +3887,7 @@ function editRoutine(r) {
     });
     const body = {id: r.id, name: f.name.value, enabled: r.enabled ?? true, model: f.model.value,
       schedule: {type: f.type.value, time: f.time.value, hours: +f.hours.value}, sources, instruction: f.instruction.value,
-      cloudEmail: f.cloudEmail.checked, speak: f.speak.value, ntfy: f.ntfy.checked, telegram: f.telegram.checked};
+      localOnly: f.localOnly.checked, cloudEmail: f.cloudEmail.checked, speak: f.speak.value, ntfy: f.ntfy.checked, telegram: f.telegram.checked};
     // On an error, reopen the form with what was entered.
     if (!await run(api('ai/routines', {method: 'POST', body}), 'Routine saved')) editRoutine({...r, ...body});
   };
@@ -6104,6 +6106,7 @@ function drawMcpChat() {
   log.innerHTML = mcpx.msgs.map(mcpMsgHtml).join('') || `<div class="empty">${icon('plug')}<div>Ask about your phone: “How much storage is left?”, “Which services are running?”, “Restart sshd”.<br><span class="hint">Questions run right away. Anything that changes something waits for your approval.</span></div></div>`;
   if (atEnd) log.scrollTop = log.scrollHeight;
   drawMcpModels(); $('#mcpSend').disabled = mcpx.busy;
+  $('#mcpModel').disabled = mcpx.busy;
   $('#mcpUseMemory').disabled = mcpx.busy || !!node;
   $('#mcpMemoryEdit').disabled = mcpx.busy || !!node;
 }

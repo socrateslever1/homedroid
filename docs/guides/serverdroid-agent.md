@@ -5,3 +5,5 @@ O agente do painel MCP usa os modelos já disponíveis. Em **Editar memória**, 
 As rotinas existentes (IA → Rotinas) já oferecem agendamentos e entregas via Telegram, ntfy e caixa de relatórios. A fila agora limita solicitações pendentes e rejeita duplicatas; o modelo é escolhido uma vez por execução, evitando fallback de e-mail para a nuvem no meio de uma rotina. Ações MCP que alteram o servidor continuam exigindo aprovação. A execução depende do serviço Android ativo e das políticas de bateria do aparelho.
 
 Próximas etapas: memória de conversas com isolamento, rotinas agentivas com escopo explícito, permissões granulares, notificações locais, integração CapitalFlow autorizada e homologação de aplicativos externos. Nenhuma instalação Hermes/n8n está incluída nesta etapa.
+
+A opção **Somente modelo local** nas rotinas impede fallback para provedores externos; não impede conexões com as fontes selecionadas ou canais de entrega autorizados. O modelo de diagnóstico do telefone começa com essa opção marcada. O agendador usa gravação atômica e não sobrescreve silenciosamente arquivos JSON corrompidos.

@@ -2400,6 +2400,10 @@
     [
       "'Could not save or read memory'",
       "'Não foi possível acessar a memória'"
+    ],
+    [
+      ">Local model only<",
+      ">Somente modelo local<"
     ]
   ]
 }

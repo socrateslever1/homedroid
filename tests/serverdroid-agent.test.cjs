@@ -19,3 +19,13 @@ test('scheduled routines pin the model and bound the queue',()=>{
  assert.doesNotMatch(r,/ai.chat\(model,/);
  assert.match(r,/sections.any \{ it.email \} && !target.local/);
 });
+
+test('local-only routine rejects cloud fallback and persists the choice',()=>{
+ const r=read('app/src/main/java/dev/homedroid/Routines.kt');
+ const ui=read('app/src/main/assets/dashboard.html');
+ assert.match(r,/r.optBoolean\("localOnly", false\) && !target.local/);
+ assert.match(r,/\.put\("localOnly", localOnly\)/);
+ assert.match(r,/android.util.AtomicFile\(path\)/);
+ assert.match(ui,/localOnly: f.localOnly.checked/);
+ assert.match(ui,/name="localOnly"/);
+});

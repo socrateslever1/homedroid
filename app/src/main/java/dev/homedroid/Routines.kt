@@ -49,27 +49,37 @@ class Routines(context: Context, private val ai: Ai) {
 
     // --- storage --------------------------------------------------------------------------
 
-    @Synchronized private fun all(): MutableList<JSONObject> = try {
-        JSONArray(file.readText()).let { a -> (0 until a.length()).map(a::getJSONObject).toMutableList() }
-    } catch (_: Exception) { mutableListOf() }
-
-    @Synchronized private fun save(list: List<JSONObject>) {
-        File(dir, "routines.json.tmp").apply { writeText(JSONArray(list).toString()) }.renameTo(file)
+    private fun readList(path: File): MutableList<JSONObject> {
+        val raw = try { android.util.AtomicFile(path).readFully() }
+            catch (_: java.io.FileNotFoundException) { return mutableListOf() }
+        return JSONArray(raw.toString(Charsets.UTF_8)).let { a ->
+            (0 until a.length()).map(a::getJSONObject).toMutableList()
+        }
     }
+
+    private fun writeList(path: File, list: List<JSONObject>) {
+        val atomic = android.util.AtomicFile(path)
+        val output = atomic.startWrite()
+        try {
+            output.write(JSONArray(list).toString().toByteArray(Charsets.UTF_8))
+            atomic.finishWrite(output)
+        } catch (e: Exception) {
+            atomic.failWrite(output)
+            throw e
+        }
+    }
+
+    @Synchronized private fun all(): MutableList<JSONObject> = readList(file)
+    @Synchronized private fun save(list: List<JSONObject>) = writeList(file, list)
 
     @Synchronized private fun update(id: String, change: (JSONObject) -> Unit) = save(all().onEach { if (it.optString("id") == id) change(it) })
 
-    @Synchronized private fun briefs(): MutableList<JSONObject> = try {
-        JSONArray(briefsFile.readText()).let { a -> (0 until a.length()).map(a::getJSONObject).toMutableList() }
-    } catch (_: Exception) { mutableListOf() }
-
-    @Synchronized private fun saveBriefs(list: List<JSONObject>) {
-        File(dir, "briefs.json.tmp").apply { writeText(JSONArray(list.take(100)).toString()) }.renameTo(briefsFile)
-    }
+    @Synchronized private fun briefs(): MutableList<JSONObject> = readList(briefsFile)
+    @Synchronized private fun saveBriefs(list: List<JSONObject>) = writeList(briefsFile, list.take(100))
 
     // --- the clock ------------------------------------------------------------------------
 
-    private fun tick() {
+    @Synchronized private fun tick() {
         if (!ai.cfg.enabled) return
         val now = ZonedDateTime.now()
         for (r in all()) {
@@ -77,10 +87,11 @@ class Routines(context: Context, private val ai: Ai) {
             val due = r.optLong("nextRun")
             if (due == 0L || due > now.toInstant().toEpochMilli()) continue
             val schedule = try { Schedule.from(r.getJSONObject("schedule")) } catch (_: Exception) { continue }
-            update(r.getString("id")) { it.put("nextRun", schedule.next(now).toInstant().toEpochMilli()) }
-            // A morning brief at noon is no use: runs missed by hours (phone off) are skipped.
-            if (now.toInstant().toEpochMilli() - due > 3 * 3600_000L) continue
-            enqueue(r.getString("id"))
+            val id = r.getString("id")
+            // Skip stale slots, coalesce an already queued run and retry a full queue next tick.
+            if (now.toInstant().toEpochMilli() - due <= 3 * 3600_000L &&
+                id !in queued && !enqueue(id)) continue
+            update(id) { it.put("nextRun", schedule.next(now).toInstant().toEpochMilli()) }
         }
     }
 
@@ -101,6 +112,8 @@ class Routines(context: Context, private val ai: Ai) {
                         saveBriefs(listOf(brief) + briefs())
                         update(id) { it.put("lastRun", started).put("lastError", brief.opt("error") ?: JSONObject.NULL) }
                     }
+                } catch (e: Exception) {
+                    android.util.Log.w("ServerDroid", "Routine storage or execution failed", e)
                 } finally {
                     synchronized(this) { running = null; queued.remove(id) }
                 }
@@ -117,11 +130,14 @@ class Routines(context: Context, private val ai: Ai) {
     private fun run(r: JSONObject): JSONObject {
         val model = r.optString("model")
         val target = ai.target(model)
+        if (r.optBoolean("localOnly", false) && !target.local) throw IOException("Routine requires a local model")
         // Resolve once: sensitive input must not fall back to a cloud model mid-run.
         fun complete(messages: JSONArray, maxTokens: Int): String =
             AiCore.content(ai.complete(target, JSONObject().put("messages", messages).put("stream", false)
                 .put("max_tokens", maxTokens).put("temperature", 0.3)))
         val sources = r.optJSONArray("sources") ?: JSONArray()
+        if ((0 until sources.length()).any { sources.getJSONObject(it).optString("type") == "email" } &&
+            !target.local && !r.optBoolean("cloudEmail")) throw IOException("Email requires a local model")
         val sections = (0 until sources.length()).map { i ->
             val s = sources.getJSONObject(i)
             try { read(s) } catch (e: Exception) { Section(label(s), "(couldn't read it: ${e.message ?: e.javaClass.simpleName})") }
@@ -345,10 +361,10 @@ class Routines(context: Context, private val ai: Ai) {
                 if (!ai.cfg.enabled) return Response.error(409, "Turn on AI first")
                 if (!enqueue(seg[1])) Response.error(409, "Routine already queued or queue full") else Response.ok()
             }
-            r.method == "DELETE" && seg.size == 2 && seg[0] == "routines" -> { save(all().filter { it.optString("id") != seg[1] }); Response.ok() }
+            r.method == "DELETE" && seg.size == 2 && seg[0] == "routines" -> { synchronized(this) { save(all().filter { it.optString("id") != seg[1] }) }; Response.ok() }
             r.method == "GET" && seg == listOf("briefs") -> Response.json(JSONArray(briefs().take(50)))
             r.method == "DELETE" && seg == listOf("briefs") -> { saveBriefs(emptyList()); Response.ok() }
-            r.method == "DELETE" && seg.size == 2 && seg[0] == "briefs" -> { saveBriefs(briefs().filter { it.optString("id") != seg[1] }); Response.ok() }
+            r.method == "DELETE" && seg.size == 2 && seg[0] == "briefs" -> { synchronized(this) { saveBriefs(briefs().filter { it.optString("id") != seg[1] }) }; Response.ok() }
             else -> Response.error(404, "No such routines endpoint")
         }
     }
@@ -363,10 +379,13 @@ class Routines(context: Context, private val ai: Ai) {
                 .put("hasToken", !prefs.getString("ntfy_token", "").isNullOrEmpty()))
             .put("telegram", JSONObject().put("chat", prefs.getString("telegram_chat", "")).put("hasToken", !prefs.getString("telegram_token", "").isNullOrEmpty())))
 
-    private fun saveRoutine(b: JSONObject): Response {
+    @Synchronized private fun saveRoutine(b: JSONObject): Response {
         val name = Peer.cleanName(b.optString("name")).ifEmpty { return Response.error(400, "Give the routine a name") }
         val schedule = try { Schedule.from(b.optJSONObject("schedule") ?: JSONObject()) } catch (e: IllegalArgumentException) { return Response.error(400, e.message ?: "Invalid schedule") }
         val model = b.optString("model")
+        if (b.has("localOnly") && b.opt("localOnly") !is Boolean) return Response.error(400, "Invalid local model option")
+        val localOnly = b.optBoolean("localOnly", false)
+        if (localOnly && !model.startsWith("local/")) return Response.error(400, "Routine requires a local model")
         try { AiCore.resolve(model, ai.cfg.providers, if (model.startsWith("local/")) model.removePrefix("local/") else null, true, false, "") }
         catch (_: Exception) { return Response.error(400, "Pick a model for it") }
         val sources = JSONArray()
@@ -395,7 +414,7 @@ class Routines(context: Context, private val ai: Ai) {
         val old = list.firstOrNull { it.optString("id") == id }
         val r = JSONObject().put("id", id).put("name", name).put("enabled", b.optBoolean("enabled", true))
             .put("schedule", schedule.toJson()).put("sources", sources).put("instruction", b.optString("instruction").take(2000))
-            .put("model", model).put("cloudEmail", b.optBoolean("cloudEmail")).put("speak", speak)
+            .put("model", model).put("localOnly", localOnly).put("cloudEmail", b.optBoolean("cloudEmail")).put("speak", speak)
             .put("ntfy", b.optBoolean("ntfy")).put("telegram", b.optBoolean("telegram"))
             .put("nextRun", schedule.next(ZonedDateTime.now()).toInstant().toEpochMilli())
             .put("lastRun", old?.optLong("lastRun") ?: 0).put("lastError", old?.opt("lastError") ?: JSONObject.NULL)
