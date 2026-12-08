@@ -223,6 +223,8 @@
     <string name="settings_lock_minutes_value">%1$d min</string>
     <string name="settings_lock_seconds_value">%1$d s</string>
     <string name="settings_access">Acesso</string>
+    <string name="settings_remote_setup">Acesso remoto guiado</string>
+    <string name="settings_remote_setup_body">Abra a configuração da sessão privada no painel</string>
     <string name="settings_dashboard_password">Senha do painel</string>
     <string name="settings_dashboard_password_body">Altere e encerre a sessão dos navegadores</string>
     <string name="settings_ssh_keys">Chaves públicas SSH</string>

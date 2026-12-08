@@ -232,6 +232,8 @@
     <string name="settings_lock_minutes_value">%1$d min</string>
     <string name="settings_lock_seconds_value">%1$d s</string>
     <string name="settings_access">Access</string>
+    <string name="settings_remote_setup">Guided remote access</string>
+    <string name="settings_remote_setup_body">Open the panel’s private-session setup</string>
     <string name="settings_dashboard_password">Dashboard password</string>
     <string name="settings_dashboard_password_body">Change it and sign out browsers</string>
     <string name="settings_ssh_keys">SSH public keys</string>

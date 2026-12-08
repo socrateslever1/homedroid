@@ -156,6 +156,9 @@ class SettingsActivity : MobileActivity() {
 
         // Access & security
         val access = design.group(page, getString(R.string.settings_access))
+        access.item(design.listRow(Icon.Nodes, getString(R.string.settings_remote_setup), getString(R.string.settings_remote_setup_body), Trailing.External) {
+            DashboardActivity.open(this, "settings")
+        }.view)
         access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), getString(R.string.settings_dashboard_password_body)) { editPassword() }.view)
         access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
         access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
