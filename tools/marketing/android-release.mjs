@@ -6,6 +6,7 @@ export function selectAndroidRelease(releases) {
   for (const release of releases) {
     if (release.draft || !/^v\d+\.\d+\.\d+(?:\.\d+)?(?:-beta)?$/.test(release.tag_name ?? '')) continue;
     const tag = release.tag_name;
+    if (tag === 'v2.0.2') continue; // quarantined: identical bytes across ABIs
     const version = tag.slice(1);
     const names = [...abis.map(abi => 'homedroid-'+version+'-'+abi+'.apk'), 'SHA256SUMS'];
     const base = 'https://github.com/'+repo+'/releases/download/'+tag+'/';
@@ -15,6 +16,8 @@ export function selectAndroidRelease(releases) {
       if (asset) files[name] = asset.browser_download_url;
     }
     if (Object.keys(files).length !== names.length) continue;
+    const digests = names.slice(0,4).map(name=>release.assets.find(a=>a.name===name)?.digest).filter(d=>typeof d==='string' && /^sha256:[a-f0-9]{64}$/i.test(d)).map(d=>d.toLowerCase());
+    if (new Set(digests).size !== digests.length) continue;
     eligible.push({tag,version,apk:abis.map((abi,i)=>({abi,url:files[names[i]]})),checksums:files.SHA256SUMS});
   }
   const numbers = x => x.version.split('-')[0].split('.').map(Number);
