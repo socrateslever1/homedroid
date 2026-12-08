@@ -36,6 +36,9 @@ jobs:
         with:
           go-version: stable
 
+      - name: Test release signature and duplicate artifact verifier
+        run: python3 tests/verify-release-signature.py
+
       - name: Verify production signing continuity against published APK
         env:
           HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
