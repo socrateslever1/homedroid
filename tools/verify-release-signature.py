@@ -16,6 +16,19 @@ def digest(apksigner, apk):
         raise SystemExit(f"{apk.name}: expected one verified signing identity; got {len(normalized)}\n{result.stdout}")
     return next(iter(normalized))
 
+def verify_distinct_apks(apks):
+    # ABI-specific and universal APKs must be independently packaged.
+    seen = {}
+    for apk in apks:
+        fingerprint = hashlib.sha256()
+        with apk.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                fingerprint.update(chunk)
+        value = fingerprint.hexdigest()
+        if value in seen:
+            raise SystemExit(f"{apk.name}: identical APK bytes to {seen[value]}; refusing publication")
+        seen[value] = apk.name
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apksigner", required=True)
@@ -23,6 +36,7 @@ def main():
     parser.add_argument("apks", type=pathlib.Path, nargs="+")
     args = parser.parse_args()
     expected = hashlib.sha256(args.certificate.read_bytes()).hexdigest()
+    verify_distinct_apks(args.apks)
     for apk in args.apks:
         actual = digest(args.apksigner, apk)
         if actual != expected:

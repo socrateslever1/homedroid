@@ -1,4 +1,4 @@
-import importlib.util, pathlib, unittest
+import importlib.util, pathlib, tempfile, unittest
 from unittest.mock import patch
 spec=importlib.util.spec_from_file_location("verify",pathlib.Path(__file__).parent.parent/"tools/verify-release-signature.py")
 module=importlib.util.module_from_spec(spec)
@@ -26,4 +26,15 @@ class Verify(unittest.TestCase):
         for value in ["",output+output.replace("#1","#2").replace("ab"*32,"cd"*32)]:
             with patch.object(module.subprocess,"run",return_value=SimpleNamespace(stdout=value)):
                 with self.assertRaises(SystemExit): module.digest("apksigner",pathlib.Path("app.apk"))
+    def test_rejects_duplicate_abi_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = pathlib.Path(tmp) / "arm64.apk"
+            b = pathlib.Path(tmp) / "universal.apk"
+            a.write_bytes(b"same package")
+            b.write_bytes(b"same package")
+            with self.assertRaisesRegex(SystemExit, "identical APK bytes"):
+                module.verify_distinct_apks([a, b])
+            b.write_bytes(b"independent package")
+            module.verify_distinct_apks([a, b])
+            module.verify_distinct_apks([a])
 if __name__=="__main__": unittest.main()
