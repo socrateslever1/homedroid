@@ -2494,18 +2494,6 @@
       ">Use o ServerDroid de qualquer lugar<"
     ],
     [
-      ">One private session for your phone, protected by your dashboard password and your Tailscale devices. No public port is opened.<",
-      ">Uma sessão privada para seu celular, protegida pela senha do painel e pelos seus dispositivos Tailscale. Nenhuma porta pública é aberta.<"
-    ],
-    [
-      ">Turn on private access<",
-      ">Ativar acesso privado<"
-    ],
-    [
-      ">Tailscale is ready. Log in once to connect this phone to your private network.<",
-      ">O Tailscale está pronto. Entre uma vez para conectar este celular à sua rede privada.<"
-    ],
-    [
       ">Get login link<",
       ">Obter link de login<"
     ],
@@ -2514,36 +2502,12 @@
       ">Aprove este celular no console administrativo do Tailscale e volte aqui.<"
     ],
     [
-      ">Your private session is connected<",
-      ">Sua sessão privada está conectada<"
-    ],
-    [
-      ">Use the dashboard password shown on the phone. Keep Tailscale on in the device you use to connect.<",
-      ">Use a senha do painel exibida no celular. Mantenha o Tailscale ativo no dispositivo usado para conectar.<"
-    ],
-    [
       ">Private HTTPS address<",
       ">Endereço HTTPS privado<"
     ],
     [
-      ">Enable private HTTPS once to get a stable address.<",
-      ">Ative o HTTPS privado uma vez para obter um endereço estável.<"
-    ],
-    [
       ">Open my session<",
       ">Abrir minha sessão<"
-    ],
-    [
-      ">Enable private HTTPS<",
-      ">Ativar HTTPS privado<"
-    ],
-    [
-      ">Private access is starting<",
-      ">O acesso privado está iniciando<"
-    ],
-    [
-      ">Private HTTPS is starting<",
-      ">O HTTPS privado está iniciando<"
     ],
     [
       ">Guided remote access<",
@@ -2554,18 +2518,6 @@
       ">Configuração em três passos para iniciantes. Mantém seu servidor privado e não exige alterações no roteador.<"
     ],
     [
-      ">Turn on private access.<",
-      ">Ative o acesso privado.<"
-    ],
-    [
-      ">Sign in with your Tailscale account.<",
-      ">Entre com sua conta Tailscale.<"
-    ],
-    [
-      ">Open your private address.<",
-      ">Abra seu endereço privado.<"
-    ],
-    [
       ">Start setup<",
       ">Começar configuração<"
     ],
@@ -2574,56 +2526,12 @@
       ">Passo 2 de 3 — Entrar<"
     ],
     [
-      ">Sign in once with the same account you use on your other devices.<",
-      ">Entre uma vez com a mesma conta usada nos outros dispositivos.<"
-    ],
-    [
-      ">Setup complete<",
-      ">Configuração concluída<"
-    ],
-    [
-      ">Step 3 of 3 — Create your private address<",
-      ">Passo 3 de 3 — Criar seu endereço privado<"
-    ],
-    [
-      ">One tap creates the secure HTTPS address for your dashboard.<",
-      ">Um toque cria o endereço HTTPS seguro do seu painel.<"
-    ],
-    [
       ">Create address<",
       ">Criar endereço<"
     ],
     [
       ">Private access<",
       ">Acesso privado<"
-    ],
-    [
-      ">Not configured<",
-      ">Não configurado<"
-    ],
-    [
-      ">Waiting for sign-in<",
-      ">Aguardando login<"
-    ],
-    [
-      ">Approval needed<",
-      ">Aprovação necessária<"
-    ],
-    [
-      ">Connecting<",
-      ">Conectando<"
-    ],
-    [
-      ">Ready for private HTTPS<",
-      ">Pronto para HTTPS privado<"
-    ],
-    [
-      ">Hide guided setup<",
-      ">Ocultar configuração guiada<"
-    ],
-    [
-      ">Show guided setup<",
-      ">Mostrar configuração guiada<"
     ]
   ]
 }
