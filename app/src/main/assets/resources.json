@@ -30,6 +30,11 @@
     "cpu": "high",
     "note": "Every core while it answers, nothing in between. A 1.5B model needs about 1.5 GB in all, a 3B model about 2.5 GB."
   },
+  "hermes-agent": {
+    "ram": "about 250–500 MB idle",
+    "cpu": "medium",
+    "note": "The CLI is idle between conversations; model work runs through the local endpoint you choose."
+  },
   "wol": {
     "ram": "under 1 MB",
     "cpu": "low",

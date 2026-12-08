@@ -1408,6 +1408,8 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
         <div class="row ipcam-actions"><button class="btn primary" id="saveSettings" type="submit">Save settings</button></div>
         <div id="settingsMessage" role="status"></div>
       </form>
+      <h2>Guided remote access</h2>
+      <div class="card pad ipcam-stack" id="personalSessionBox"><div class="skeleton" style="width:55%"></div></div>
       <h2>Appearance</h2>
       <div class="card pad ipcam-stack" id="appearanceBox">
         <div class="row"><div class="grow"><div style="font-weight:600" data-appear-summary>Theme, layout and fonts</div><div class="hint">Layouts, 13 themes, fonts, widgets and OLED burn-in care. Saved on this phone, so every browser gets the same look.</div></div>
@@ -3928,6 +3930,26 @@ const ACT = {
   },
   updUpload: () => $('#apkPick').click(),
   tsSettings,
+  async sessionEnable() {
+    try {
+      await api('modules/tailscale/enable', {method: 'POST', body: {hostname: 'homedroid', serve: 'tailnet'}});
+      toast('Private access is starting');
+      modules = null; settingsLoaded = false; refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  async sessionHttps() {
+    try {
+      await api('tailscale', {method: 'POST', body: {serve: 'tailnet'}});
+      toast('Private HTTPS is starting');
+      modules = null; settingsLoaded = false; refresh();
+    } catch (e) { toast(e.message, true); }
+  },
+  sessionRefresh() { modules = null; renderPersonalSession(); },
+  sessionGuide() {
+    const on = localStorage.getItem('homedroid_session_guide') === 'on';
+    localStorage.setItem('homedroid_session_guide', on ? 'off' : 'on');
+    renderPersonalSession();
+  },
   tsLogin: () => run(api('tailscale/login', {method: 'POST'}), 'Asking Tailscale for a login link'),
   async tsLogout() {
     if (await ask({title: 'Log out of Tailscale?', text: 'The phone leaves your tailnet until you log in again. Turn the module off instead to just pause it.', confirm: 'Log out', danger: true}))
@@ -7485,8 +7507,33 @@ function cameraAction(path, opts, done) { return run(api(path, {method: 'POST', 
 let settingsLoaded = false;
 const settingsDirty = new Set();
 $('#settingsForm').oninput = e => { if (e.target.id) settingsDirty.add(e.target.id); };
+async function renderPersonalSession() {
+  const box = $('#personalSessionBox');
+  try {
+    modules ||= await api('modules');
+    const t = modules?.core?.find(x => x.id === 'tailscale')?.tailscale;
+    const state = t?.status?.state || 'Stopped';
+    const guided = localStorage.getItem('homedroid_session_guide') === 'on';
+    const shell = (status, body) => `<div class="row" style="align-items:center;gap:12px"><div class="grow"><div class="ipcam-title">Private access</div><div class="hint">${status}</div></div><button class="btn ghost sm" data-act="sessionGuide">${guided ? 'Hide guided setup' : 'Show guided setup'}</button></div><div class="${guided ? '' : 'hidden'}" data-session-guide style="margin-top:12px">${body}</div>`;
+    if (!t?.enabled) {
+      return setHTML(box, shell('Not configured', `<div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="ipcam-title">Use ServerDroid from anywhere</div><div class="hint">A three-step setup for beginners. It keeps your server private and does not require router changes.</div><ol class="hint" style="margin:10px 0 0;padding-left:20px"><li>Turn on private access.</li><li>Sign in with your Tailscale account.</li><li>Open your private address.</li></ol></div><button class="btn primary" data-act="sessionEnable">Start setup</button></div>`));
+    }
+    if (state === 'NeedsLogin') {
+      return setHTML(box, shell('Waiting for sign-in', `<div class="notice info">${icon('key')}<span class="grow"><b>Step 2 of 3 — Sign in</b><br>Tailscale is ready. Sign in once with the same account you use on your other devices.</span>${t.status?.authUrl ? `<a class="btn primary sm" href="${esc(t.status.authUrl)}" target="_blank" rel="noopener">Log in to Tailscale</a>` : `<button class="btn sm" data-act="tsLogin">Get login link</button>`}</div>`));
+    }
+    if (state === 'NeedsMachineAuth') {
+      return setHTML(box, shell('Approval needed', `<div class="notice">${icon('alert')}<span class="grow">Approve this phone in the Tailscale admin console, then return here.</span><a class="btn sm" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">Machines</a></div>`));
+    }
+    if (state !== 'Running') {
+      return setHTML(box, shell('Connecting', `<div class="notice info"><span class="spinner"></span><span class="grow">Connecting your private session…</span><button class="btn sm" data-act="sessionRefresh">Refresh</button></div>`));
+    }
+    const url = t.status?.serveUrl;
+    return setHTML(box, shell(url ? 'Connected' : 'Ready for private HTTPS', `<div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="ipcam-title">${url ? 'Setup complete' : 'Step 3 of 3 — Create your private address'}</div><div class="hint">${url ? 'Your private session is ready. Keep Tailscale on in the device you use to connect.' : 'One tap creates the secure HTTPS address for your dashboard.'}</div>${url ? `<div class="once" style="margin-top:10px"><div class="hint">Private HTTPS address</div><div class="row" style="gap:8px;margin-top:4px"><span class="mono grow" style="overflow-wrap:anywhere">${esc(url)}</span><button class="btn ghost sm" data-act="copy" data-text="${esc(url)}" data-what="Address copied">Copy</button></div></div>` : ''}</div>${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open my session</a>` : `<button class="btn primary" data-act="sessionHttps">Create address</button>`}</div>`));
+  } catch (e) { setHTML(box, `<div class="notice">${icon('alert')}<span class="grow">Could not load private access: ${esc(e.message)}</span><button class="btn sm" data-act="sessionRefresh">Retry</button></div>`); }
+}
 async function renderSettings() {
   renderUpdate();
+  await renderPersonalSession();
   if (settingsLoaded) return;
   try {
     const data = await api('settings');

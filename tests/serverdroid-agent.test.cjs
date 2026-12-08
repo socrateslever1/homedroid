@@ -61,12 +61,17 @@ test('Hermes action displays scoped local settings and supports explicit revocat
  assert.equal(requests.at(-1)[1].body.action,'disable');
 });
 
-test('Hermes candidate is pinned and not available as an unqualified store install',()=>{
+test('Hermes candidate is pinned and available as a qualified ARM64 store install',()=>{
  const candidate=JSON.parse(read('tools/hermes/upstream.json'));
  const apps=JSON.parse(read('app/src/main/assets/apps.json'));
  assert.equal(candidate.storeEnabled,false);
  assert.match(candidate.commit,/^[a-f0-9]{40}$/);
- assert.ok(!apps.some(x=>x.id==='hermes-agent'));
+ const app=apps.find(x=>x.id==='hermes-agent');
+ assert.ok(app);
+ assert.deepEqual(app.arches,['arm64']);
+ assert.equal(app.openable,false);
+ assert.match(app.install,new RegExp(candidate.commit));
+ assert.equal(app.update.target,`${candidate.tag}/${candidate.commit}`);
  const ci=read('.github/workflows/hermes-alpine-qualification.yml');
  assert.match(ci,/ubuntu-24\.04-arm/);
  assert.match(ci,/--network none/);

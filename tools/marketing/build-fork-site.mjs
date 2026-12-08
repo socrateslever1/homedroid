@@ -16,10 +16,11 @@ const releases = 'https://github.com/' + repo + '/releases';
 const releaseFile = process.argv[3];
 const release = selectAndroidRelease(JSON.parse(fs.readFileSync(releaseFile || path.join(root,'tools/marketing/published-android.json'),'utf8')));
 const brand = JSON.parse(fs.readFileSync(path.join(root,'app/src/main/assets/brand-release.json'),'utf8'));
-function localize(html, faq = false) {
+function localize(html, faq = false, landing = true) {
   let s = html
     .replaceAll(original + '/pt-br/', origin + '/')
     .replaceAll(original + '/img/', origin + '/img/')
+    .replaceAll('https://socrateslever1.github.io/homedroid/pt-br/', origin + '/')
     .replaceAll('https://github.com/sudiptacmd/homedroid/releases/download/', releases + '/download/')
     .replaceAll('https://github.com/sudiptacmd/homedroid', 'https://github.com/' + repo)
     .replace(/href="\/pt-br\//g, 'href="/homedroid/')
@@ -39,11 +40,11 @@ function localize(html, faq = false) {
   s = s.replace(/<p class="fine">Outras versões do APK:[\s\S]*?<\/p>/, '<p class="fine">Escolha ARM64, ARM de 32 bits, x86_64 ou universal na página de versões. Atualize apenas com APKs desta edição, assinados pela mesma chave.</p>')
     .replace(/href="https:\/\/github\.com\/socrateslever1\/homedroid\/releases\/download\/[^"]+"([^>]*>)[\s\S]*?<\/a>/g, 'href="' + releases + '"$1Ver APKs publicados <span aria-hidden="true">↓</span></a>');
   s = s.replaceAll('Android 10 ou superior','Android 9 ou superior').replaceAll('Android 10+','Android 9+');
-  if (!faq) {
-    const differences = '<section class="wrap section" id="edicao-brasileira"><div class="section-head"><div><span class="eyebrow">HOMEDROID BR</span><h2>Uma evolução independente do projeto original.</h2></div><p>A edição brasileira preserva a base livre do HomeDroid e amplia a experiência de uso como servidor.</p></div><div class="download-section"><h3>O que mudou nesta edição</h3><ul><li>Compatibilidade ampliada para Android 9 ou superior, validada por compilação e testes automatizados.</li><li>Português brasileiro como idioma inicial e localização progressiva da interface.</li><li>HomeDroid Store com pesquisa, verificação de compatibilidade e 17 serviços a partir da versão 0.9.9.1-beta.</li><li>Novos serviços: Navidrome, Radicale, ntfy e Mosquitto, com instalação automatizada e testes em Alpine.</li><li>Distribuição independente, atualização interna e continuidade da assinatura do APK.</li></ul><p class="fine">CapitalFlow Server integral está em desenvolvimento. CapitalFlow Cloud publicado a partir da versão 0.9.9.4; a versão 0.9.9.6 acrescenta o canal de atualizações assinadas independente do APK. A validação em aparelhos físicos permanece necessária.</p><p class="fine">Desenvolvimento original: Sudipta Goswami e colaboradores. Desenvolvimento e manutenção da edição brasileira: Sócrates Lever.</p></div></section>';
+  if (!faq && landing) {
+    const differences = '<section class="wrap section" id="edicao-brasileira"><div class="section-head"><div><span class="eyebrow">HOMEDROID BR</span><h2>Uma evolução independente do projeto original.</h2></div><p>A edição brasileira preserva a base livre do HomeDroid e amplia a experiência de uso como servidor.</p></div><div class="download-section"><h3>O que mudou nesta edição</h3><ul><li>Compatibilidade ampliada para Android 9 ou superior, validada por compilação e testes automatizados.</li><li>Português brasileiro como idioma inicial e localização progressiva da interface.</li><li>HomeDroid Store com pesquisa, verificação de compatibilidade e 19 serviços, incluindo Hermes Agent para ARM64.</li><li>Instalação fixada, atualização local e guia completo de configuração e acesso online.</li><li>Distribuição independente, atualização interna e continuidade da assinatura do APK.</li></ul><p class="fine">CapitalFlow Server integral está em desenvolvimento. A validação em aparelhos físicos permanece necessária.</p><p class="fine">Desenvolvimento original: Sudipta Goswami e colaboradores. Desenvolvimento e manutenção da edição brasileira: Sócrates Lever.</p></div></section>';
     s = s.replace('</main>', differences + '\n</main>');
   }
-  if (!faq && release) {
+  if (!faq && landing && release) {
     const section = '<div class="download-section" id="baixar">';
     const start = s.indexOf(section);
     const end = s.indexOf('</section>',start);
@@ -55,7 +56,7 @@ function localize(html, faq = false) {
   }
   s = s.replace(/(?<![A-Za-z0-9_/-])(?:HomeDroid BR|Homedroid BR|HomeDroid|Homedroid|HOMEDROID BR|HOMEDROID)(?![A-Za-z0-9_./-])/g, 'ServerDroid');
   s = s.replace('base livre do ServerDroid', 'base livre do HomeDroid');
-  if (!faq) {
+  if (!faq && landing) {
     const released = release?.version === brand.technicalVersion;
     const edition = brand.edition + ' ' + brand.editionVersion + (released ? '' : ' · em preparação');
     s = s.replace('</main>', '<section class="wrap section"><h2>ServerDroid — '+edition+'</h2><p>Um servidor no Android.</p><p>Versão '+edition+'</p></section></main>');
@@ -69,6 +70,7 @@ if (!output) throw new Error('usage: node tools/marketing/build-fork-site.mjs OU
 const out = path.resolve(output);
 if (out === root || out.startsWith(path.join(root, 'site') + path.sep) || out === path.join(root, 'site')) throw new Error('Choose a staging directory outside upstream site');
 fs.mkdirSync(path.join(out, 'faq'), { recursive: true });
+fs.mkdirSync(path.join(out, 'guides/serverdroid'), { recursive: true });
 const site = path.join(root, 'site');
 for (const [from, to, faq] of [['pt-br/index.html', 'index.html', false], ['pt-br/faq/index.html', 'faq/index.html', true]]) {
   const html = faq ? localize(fs.readFileSync(path.join(site, from), 'utf8'), true) : renderLanding(brand, release);
@@ -77,6 +79,7 @@ for (const [from, to, faq] of [['pt-br/index.html', 'index.html', false], ['pt-b
   if (!faq && !html.includes('id="edicao-brasileira"')) throw new Error('Missing fork differences');
   fs.writeFileSync(path.join(out, to), html);
 }
+fs.writeFileSync(path.join(out, 'guides/serverdroid/index.html'), localize(fs.readFileSync(path.join(site, 'pt-br/guides/serverdroid/index.html'), 'utf8'), false, false));
 for (const file of ['styles.css', 'serverdroid.css', 'img/homedroid-mark.svg', 'img/social-preview.png', 'img/serverdroid-social.svg', 'media/dashboard-desktop.webp', 'media/phone-overview-light.webp']) {
   const target = path.join(out, file);
   fs.mkdirSync(path.dirname(target), {recursive: true});
@@ -84,7 +87,7 @@ for (const file of ['styles.css', 'serverdroid.css', 'img/homedroid-mark.svg', '
 }
 fs.writeFileSync(path.join(out, 'main.js'), fs.readFileSync(path.join(site, 'main.js'), 'utf8').replaceAll('sudiptacmd/homedroid', repo));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-for (const route of ['index.html', 'faq/index.html']) {
+for (const route of ['index.html', 'faq/index.html', 'guides/serverdroid/index.html']) {
   const html = fs.readFileSync(path.join(out, route), 'utf8');
   for (const match of html.matchAll(/(?:href|src)="\/homedroid\/([^"#?]*)(?:#[^"]*)?"/g)) {
     let file = path.join(out, match[1]);

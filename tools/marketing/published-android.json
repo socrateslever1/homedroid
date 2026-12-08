@@ -1,34 +1,14 @@
 [
   {
-    "tag_name": "v0.9.9.4",
+    "tag_name": "v2.0.1",
     "draft": false,
     "prerelease": false,
     "assets": [
-      {
-        "name": "homedroid-0.9.9.4-arm64-v8a.apk",
-        "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-arm64-v8a.apk",
-        "digest": "sha256:e3e25cefc9ff9b0e5a3efb2716a053aa32d216b5b3c3771762e3ada76cce9554"
-      },
-      {
-        "name": "homedroid-0.9.9.4-armeabi-v7a.apk",
-        "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-armeabi-v7a.apk",
-        "digest": "sha256:5f03d138629c8c73345657149fdc678b10b3aab0ce4563f322b7133827f294d4"
-      },
-      {
-        "name": "homedroid-0.9.9.4-universal.apk",
-        "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-universal.apk",
-        "digest": "sha256:98a72905728802879359bc12e13177640c69b775222202e85fd2a97213697c07"
-      },
-      {
-        "name": "homedroid-0.9.9.4-x86_64.apk",
-        "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/homedroid-0.9.9.4-x86_64.apk",
-        "digest": "sha256:ef174a98e495e0941d9f37f7110ffc57772272bf0be0c7d1b27847361d56290a"
-      },
-      {
-        "name": "SHA256SUMS",
-        "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v0.9.9.4/SHA256SUMS",
-        "digest": "sha256:2e814113eec1d9a36825172e161430d82f905c5f0ea21449646fce61e6e6ccd0"
-      }
+      {"name":"homedroid-2.0.1-arm64-v8a.apk","browser_download_url":"https://github.com/socrateslever1/homedroid/releases/download/v2.0.1/homedroid-2.0.1-arm64-v8a.apk"},
+      {"name":"homedroid-2.0.1-armeabi-v7a.apk","browser_download_url":"https://github.com/socrateslever1/homedroid/releases/download/v2.0.1/homedroid-2.0.1-armeabi-v7a.apk"},
+      {"name":"homedroid-2.0.1-universal.apk","browser_download_url":"https://github.com/socrateslever1/homedroid/releases/download/v2.0.1/homedroid-2.0.1-universal.apk"},
+      {"name":"homedroid-2.0.1-x86_64.apk","browser_download_url":"https://github.com/socrateslever1/homedroid/releases/download/v2.0.1/homedroid-2.0.1-x86_64.apk"},
+      {"name":"SHA256SUMS","browser_download_url":"https://github.com/socrateslever1/homedroid/releases/download/v2.0.1/SHA256SUMS"}
     ]
   }
 ]

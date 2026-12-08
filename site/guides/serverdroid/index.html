@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ServerDroid complete setup guide: every tool and online access | ServerDroid</title>
+<meta name="description" content="A practical ServerDroid guide: install the APK, configure every built-in tool, use Hermes, and publish services safely with Tailscale or Cloudflare Tunnel.">
+<link rel="canonical" href="https://homedroid.seltiv.com/guides/serverdroid/">
+<meta name="theme-color" content="#0a100f">
+<link rel="icon" type="image/svg+xml" href="/img/homedroid-mark.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="nav wrap">
+<a class="brand" href="/" aria-label="ServerDroid home"><img src="/img/homedroid-mark.svg" width="32" height="32" alt="">ServerDroid</a>
+<nav aria-label="Main"><a href="/guides/">Guides</a><a href="/#features">Features</a><a href="/faq/">FAQ</a><a class="nav-download" href="/#download">Get the APK <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main id="main"><article class="wrap article guide-article">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">ServerDroid</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Complete setup</nav>
+<span class="eyebrow">COMPLETE SETUP / SERVERDROID 2.0.2</span>
+<h1>Set up every ServerDroid tool.</h1>
+<p class="lead">Install once, configure the services you need, then choose private access or a public HTTPS address. This page is the short operating manual for the phone, dashboard, store and desktop tools.</p>
+<div class="article-cta"><strong>Fast path</strong><ol><li>Install the APK and start the server.</li><li>Open the dashboard shown by the phone.</li><li>Install one service from Modules, then finish its setup.</li><li>Use Tailscale for private access. Use Cloudflare Tunnel for a public site.</li></ol></div>
+<h2 id="first-run">1. First run</h2>
+<ol class="guide-steps"><li><h3>Install the APK</h3><p>Use the APK for the phone CPU. Android 9 or newer is supported. Keep the previous installation when upgrading so settings and app data remain available.</p></li><li><h3>Allow background work</h3><p>Allow notifications and background battery use. Vendor battery savers can stop services after the screen turns off; exclude ServerDroid when reliable uptime matters.</p></li><li><h3>Open the dashboard</h3><p>Start the server and open the local address shown in the app. Keep the first setup on the phone or a trusted Wi-Fi network.</p></li></ol>
+<h2 id="tools">2. What each tool does</h2>
+<div class="table-scroll"><table><caption>Choose a starting point; install only what you need.</caption><thead><tr><th scope="col">Tool</th><th scope="col">Use it for</th><th scope="col">First action</th></tr></thead><tbody>
+<tr><th scope="row">Files, SFTP and SSH</th><td>Private files and command-line administration</td><td>Set an SSH key; use SFTP for transfers.</td></tr>
+<tr><th scope="row">Jellyfin</th><td>Movies, series and music</td><td>Create the admin account and add the media library.</td></tr>
+<tr><th scope="row">qBittorrent / aria2</th><td>Downloads for your own authorized content</td><td>Change the generated password and choose the Downloads folder.</td></tr>
+<tr><th scope="row">Prowlarr / Radarr / Sonarr / Seerr</th><td>Media requests and library automation</td><td>Connect only indexers and sources you are allowed to use.</td></tr>
+<tr><th scope="row">Home Assistant</th><td>Home automation</td><td>Create the account and add integrations; USB and Bluetooth need device testing.</td></tr>
+<tr><th scope="row">Immich</th><td>Photo and video backup</td><td>Set up PostgreSQL/Valkey checks, create the account and connect the phone app.</td></tr>
+<tr><th scope="row">AdGuard Home</th><td>DNS filtering</td><td>Use the generated login, then point selected devices to the phone DNS.</td></tr>
+<tr><th scope="row">Syncthing</th><td>Device-to-device file sync</td><td>Pair devices and select folders; keep the pairing private.</td></tr>
+<tr><th scope="row">Vaultwarden</th><td>Private Bitwarden-compatible passwords</td><td>Configure trusted HTTPS before creating accounts.</td></tr>
+<tr><th scope="row">Navidrome</th><td>Music streaming</td><td>Put music in the shared Music folder and create the administrator.</td></tr>
+<tr><th scope="row">Radicale</th><td>CalDAV and CardDAV</td><td>Use the generated admin credentials over a private or HTTPS connection.</td></tr>
+<tr><th scope="row">ntfy</th><td>Private push notifications</td><td>Sign in with the generated admin account and create restricted topics.</td></tr>
+<tr><th scope="row">Mosquitto</th><td>MQTT for sensors and automation</td><td>Use the generated account and keep port 1883 on a trusted network or VPN.</td></tr>
+<tr><th scope="row">CapitalFlow Cloud</th><td>Original CapitalFlow frontend</td><td>Use local access first; enable private HTTPS before another device.</td></tr>
+<tr><th scope="row">Hermes Agent</th><td>Local agent CLI connected to ServerDroid AI</td><td>Install on ARM64, enable a local model, then use MCP → Connect Hermes.</td></tr>
+</tbody></table></div>
+<p>Every module is installed from Modules. Read its storage estimate, CPU/RAM note and setup message before starting it. The store keeps the catalog inside the APK; it does not execute a remote catalog script.</p>
+<h2 id="hermes">3. Hermes: simple configuration</h2>
+<ol class="guide-steps"><li><h3>Install the pinned package</h3><p>Open Modules → Store → Hermes Agent. The package is available on ARM64 phones and is verified against the pinned upstream tag and commit. It installs into Alpine and keeps its home under <code>/opt/hermes-agent</code>.</p></li><li><h3>Start a local model</h3><p>Open AI, install or select a local GGUF model and wait until it is Ready. Hermes needs a model that the phone can actually run; it cannot make a small phone behave like a desktop GPU.</p></li><li><h3>Connect the bridge</h3><p>Open MCP → Agent → Connect Hermes and enable the private connection. Copy the displayed endpoint, model and dedicated key. In Alpine Terminal run <code>hermes model</code>, choose Custom Endpoint, and paste those values.</p></li><li><h3>Test and revoke</h3><p>Send one short test prompt. If you no longer use Hermes, disable the connection. Regenerate the key after sharing it or whenever you suspect it was exposed. The bridge listens on localhost only.</p></li></ol>
+<aside class="article-cta"><h2>Hermes limits</h2><p>The Hermes integration is local and protected, but compatibility still depends on the model, phone RAM and upstream CLI. Do not expose its endpoint through a proxy. Use the native ServerDroid agent when you need a lighter conversation.</p></aside>
+<h2 id="online">4. Put a service online</h2>
+<h3>Private access: Tailscale</h3><ol class="guide-steps"><li><h3>Install and sign in</h3><p>Enable Tailscale in ServerDroid and complete the interactive login. Add your other devices to the same tailnet.</p></li><li><h3>Use the HTTPS address</h3><p>When available, use the Tailscale HTTPS address shown by the dashboard. This is the recommended path for dashboards, passwords and private services. Do not open router ports.</p></li></ol>
+<h3>Public access: Cloudflare Tunnel</h3><ol class="guide-steps"><li><h3>Prepare the domain</h3><p>Use a domain in Cloudflare and choose the hostname you want. Keep the phone connected and allow background work.</p></li><li><h3>Create the tunnel</h3><p>Open Domains or the remote-access settings, sign in to Cloudflare and select the local service and hostname. The tunnel makes an outbound connection, so no inbound router port is required.</p></li><li><h3>Verify HTTPS</h3><p>Open the hostname from a separate network. Check the certificate, login, firewall rule and service health. Never publish an admin panel without authentication, and do not publish SSH, MQTT or the Hermes endpoint.</p></li></ol>
+<h3>Direct port forwarding</h3><p>Use this only when you understand your ISP, router and firewall. Prefer Tailscale or Cloudflare Tunnel. A public IP may change, port 25 may be blocked, and carrier networks may not accept inbound connections. Dynamic DNS can follow an address change, but it does not add encryption or authentication.</p>
+<h2 id="maintenance">5. Maintenance</h2><ul><li>Check Modules for updates; use Update all only for apps marked outdated.</li><li>Back up app data and keep a copy of important files outside the phone.</li><li>Watch temperature, free storage and battery use. Stop heavy services when the phone is hot.</li><li>Keep HTTPS, passwords, SSH keys and Tailscale membership under your control.</li><li>Use Logs and Diagnostics before changing multiple settings at once.</li></ul>
+<h2 id="more">More guides</h2><ul><li><a href="/guides/getting-started/">First-run video guide</a></li><li><a href="/guides/apps/">Modules and storage</a></li><li><a href="/guides/remote-access/">Remote access</a></li><li><a href="/guides/ai/">Local AI</a></li><li><a href="/guides/mcp/">MCP assistants</a></li><li><a href="/guides/domains/">Domains, DNS and firewall</a></li></ul>
+</article></main>
+<footer class="wrap"><div class="footer-top"><a class="brand" href="/"><img src="/img/homedroid-mark.svg" width="28" height="28" alt="">ServerDroid</a><p>Built on HomeDroid by Sudipta Goswami and contributors.<br>Maintained by Sócrates Lever.</p></div><nav aria-label="Footer"><a href="/guides/">Guides</a><a href="/faq/">FAQ</a><a href="https://github.com/socrateslever1/homedroid/releases">Releases</a><a href="/">Home</a></nav><p class="fine">Last updated <time datetime="2026-12-07">7 December 2026</time> · ServerDroid 2.0.2</p></footer>
+</body></html>

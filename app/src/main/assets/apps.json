@@ -640,6 +640,38 @@
     }
   },
   {
+    "id": "hermes-agent",
+    "name": "Hermes Agent",
+    "description": "Pinned local agent CLI for Alpine ARM64. Connect it to ServerDroid's private local AI endpoint from MCP.",
+    "port": 8093,
+    "size": "≈ 500 MB",
+    "arches": [
+      "arm64"
+    ],
+    "openable": false,
+    "install": "set -eu\numask 077\napk add --no-cache bash git curl ca-certificates python3 libstdc++ libgcc coreutils tar xz util-linux\nbase=/opt/hermes-agent\nhome=$base/home\nstate=$base/state\nagent=$base/agent\nmkdir -p \"$home\" \"$state\"\nsource_dir=$(mktemp -d /tmp/hermes-source.XXXXXX)\ntrap 'rm -rf \"$source_dir\"' EXIT\nrepository=https://github.com/NousResearch/hermes-agent.git\ntag=v0.23.6\ncommit=a6d60eda2aa6d0bf59189a79647ca8e35600a141\ngit init -q \"$source_dir\"\ngit -C \"$source_dir\" remote add origin \"$repository\"\ngit -C \"$source_dir\" fetch --depth 1 origin \"refs/tags/$tag\"\n[ \"$(git -C \"$source_dir\" rev-parse 'FETCH_HEAD^{commit}')\" = \"$commit\" ] || { echo 'Hermes tag verification failed' >&2; exit 1; }\ngit -C \"$source_dir\" checkout --detach -q \"$commit\"\nHOME=\"$home\" HERMES_HOME=\"$state\" PATH=\"$home/.local/bin:$PATH\" bash \"$source_dir/scripts/install.sh\" --commit \"$commit\" --dir \"$agent\" --hermes-home \"$state\" --non-interactive --skip-browser --skip-computer-use\n[ -x \"$home/.local/bin/hermes\" ]\nln -sfn \"$home/.local/bin/hermes\" /usr/local/bin/hermes\nHOME=\"$home\" HERMES_HOME=\"$state\" PATH=\"/usr/local/bin:$home/.local/bin:$PATH\" hermes --version\nprintf '%s\\n' \"$tag/$commit\" > \"$base/.homedroid-version.tmp\"\nmv -f \"$base/.homedroid-version.tmp\" \"$base/.homedroid-version\"",
+    "uninstall": "rm -rf /opt/hermes-agent /usr/local/bin/hermes",
+    "data": [
+      "/opt/hermes-agent/home",
+      "/opt/hermes-agent/state"
+    ],
+    "run": [
+      "/bin/sh",
+      "-c",
+      "exec sleep 2147483647"
+    ],
+    "env": {
+      "HOME": "/opt/hermes-agent/home",
+      "HERMES_HOME": "/opt/hermes-agent/state",
+      "PATH": "/usr/local/bin:/opt/hermes-agent/home/.local/bin:/usr/bin:/bin"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/hermes-agent/.homedroid-version",
+      "target": "v0.23.6/a6d60eda2aa6d0bf59189a79647ca8e35600a141"
+    }
+  },
+  {
     "id": "capitalflow-cloud",
     "name": "CapitalFlow Cloud",
     "description": "Original CapitalFlow frontend hosted on this phone; uses the existing cloud database. Local access only by default.",

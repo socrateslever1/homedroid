@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.2",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Hermes Agent ARM64 disponível na loja interna com instalação fixada.",
+        "Verificação de instalação corrigida para ferramentas sem página HTTP.",
+        "Novo guia completo de ferramentas, Hermes e acesso online seguro."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Hermes Agent ARM64 is available in the built-in store with a pinned install.",
+        "Installation verification now supports tools without an HTTP page.",
+        "New complete guide for tools, Hermes and safe online access."
+      ]
+    }
+  },
+  {
     "version": "2.0.1",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",

@@ -3,6 +3,13 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.2 — Hermes na loja e guia completo
+
+- Hermes Agent ARM64 entrou no catálogo como instalação fixada e persistente no Alpine.
+- Serviços de CLI sem endpoint HTTP agora concluem a verificação de instalação corretamente.
+- Guia completo de todas as ferramentas, Hermes, Tailscale, Cloudflare Tunnel e publicação online.
+- [Notas da versão](docs/releases/v2.0.2.md).
+
 ## 2.0.1 — ServerDroid · Versão Heitor 2.0
 
 - Priorização de IP Wi-Fi/LAN sobre CLAT celular (`192.0.0.2`) e aplicação automática de Tailscale HTTPS após login interativo.

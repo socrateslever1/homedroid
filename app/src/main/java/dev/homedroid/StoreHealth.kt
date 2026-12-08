@@ -35,9 +35,14 @@ object StoreHealth {
     }.getOrDefault(false)
 
     fun probe(owner: Supervisor?, app: AppDef): Boolean {
-        if (owner == null || app.port !in 1..65535) return false
+        if (owner == null) return false
         val daemons = owner.daemons.associateBy { it.spec.name }
         if (app.serviceNames.any { daemons[it]?.state != Supervisor.State.RUNNING }) return false
+        // Some catalog entries install a CLI or background helper rather than an HTTP service.
+        // Their running supervisor process is the health signal; probing a made-up port would
+        // leave a successful installation stuck in "checking" forever.
+        if (!app.openable) return true
+        if (app.port !in 1..65535) return false
         if (app.id == "mosquitto") return mqttResponds(app.port)
         return runCatching {
             val conn = URL("http://127.0.0.1:" + app.port + StoreCore.healthPath(app.id)).openConnection(Proxy.NO_PROXY) as HttpURLConnection
