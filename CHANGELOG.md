@@ -3,6 +3,12 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.3 — Correção da distribuição Android
+
+- Corrige testes da loja e traduções.
+- Verifica assinatura original e impede distribuição de APKs duplicados.
+- [Notas da versão](docs/releases/v2.0.3.md).
+
 ## 2.0.2 — Hermes na loja e guia completo
 
 - Hermes Agent ARM64 entrou no catálogo como instalação fixada e persistente no Alpine.
