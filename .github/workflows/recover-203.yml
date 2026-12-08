@@ -1,0 +1,47 @@
+name: Recover Android release 2.0.3
+on:
+  push:
+    branches: [main]
+    paths: ["docs/releases/v2.0.3.md"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: recover-android-203
+  cancel-in-progress: false
+jobs:
+  quarantine:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Quarantine only the known inconsistent release
+        run: |
+          set -euo pipefail
+          release="$(gh api "repos/$GH_REPO/releases/tags/v2.0.2")"
+          if jq -e '.draft == true' <<< "$release" >/dev/null; then exit 0; fi
+          jq -e '[.assets[] | select(.name | endswith(".apk")) | .digest] | length == 4 and all(. == "sha256:9e46de3f66f4b985d6539429160f0058bfa79ded411a5a46b8d6052cdfbd930f")' <<< "$release" >/dev/null
+          id="$(jq -r '.id' <<< "$release")"
+          gh api --method PATCH "repos/$GH_REPO/releases/$id" -F draft=true --jq '.draft' | grep -x true
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create immutable recovery tag and dispatch the official signed release
+        run: |
+          set -euo pipefail
+          tag=v2.0.3
+          grep -F 'versionName = "2.0.3"' app/build.gradle.kts
+          grep -F 'versionCode = 20030' app/build.gradle.kts
+          test "$(jq -r '.technicalVersion' app/src/main/assets/brand-release.json)" = 2.0.3
+          if existing="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
+            test "$existing" = "$GITHUB_SHA"
+          else
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          gh workflow run release.yml --ref main -f tag="$tag"
