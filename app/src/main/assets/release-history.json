@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.3",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Correção da distribuição Android e dos testes do Hermes Agent.",
+        "Verificação da assinatura original e de APKs distintos por arquitetura."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Android distribution and Hermes Agent test fixes.",
+        "Original signing certificate and distinct APK verification."
+      ]
+    }
+  },
+  {
     "version": "2.0.2",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",
