@@ -24,6 +24,16 @@ class UpdaterTest {
         assertNull(Updater.newest(JSONArray()))
     }
 
+    @Test fun skipsQuarantinedAndDuplicateApkReleases() {
+        val duplicate = release("v2.0.4")
+        val digest = "sha256:" + "a".repeat(64)
+        duplicate.getJSONArray("assets").getJSONObject(1).put("digest", digest)
+        duplicate.getJSONArray("assets").put(JSONObject().put("name", "homedroid-2.0.4-universal.apk").put("digest", digest))
+        val list = JSONArray().put(release("v2.0.2")).put(duplicate).put(release("v2.0.3"))
+        assertEquals("v2.0.3", Updater.newest(list)?.getString("tag_name"))
+        assertNull(Updater.newest(JSONArray().put(release("v2.0.2")).put(duplicate)))
+    }
+
     @Test fun announcesEachNewVersionOnlyOnce() {
         assertTrue(Updater.shouldNotify("0.9.9.1-beta", "0.9.9.2-beta", ""))
         assertFalse(Updater.shouldNotify("0.9.9.1-beta", "0.9.9.2-beta", "0.9.9.2-beta"))
