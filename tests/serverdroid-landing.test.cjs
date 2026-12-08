@@ -1,18 +1,18 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-test('new landing page distinguishes published APKs from planned edition',async()=>{
+test('new landing page marks the published APK edition and keeps the planned fallback',async()=>{
  const {renderLanding}=await import('../tools/marketing/serverdroid-landing.mjs');
  const {selectAndroidRelease}=await import('../tools/marketing/android-release.mjs');
  const brand=JSON.parse(fs.readFileSync('app/src/main/assets/brand-release.json','utf8'));
  const release=selectAndroidRelease(JSON.parse(fs.readFileSync('tools/marketing/published-android.json','utf8')));
  const html=renderLanding(brand,release);
  const edition=brand.edition+' '+brand.editionVersion;
- assert.notEqual(release.version,brand.technicalVersion,'fixture must represent a previous release');
- assert.ok(html.includes(edition+' · Em preparação'));
- assert.ok(html.includes('HomeDroid '+release.version));
+ assert.equal(release.version,brand.technicalVersion,'fixture must represent the published technical release');
+ assert.ok(html.includes(edition+' · Disponível'));
+ assert.ok(html.includes('ServerDroid — '+edition));
  for(const a of release.apk) assert.ok(html.includes(a.url));
- assert.ok(!html.includes('/releases/download/v'+brand.technicalVersion+'/'));
+ assert.ok(html.includes('/releases/download/v'+brand.technicalVersion+'/'));
  assert.match(html,/<details class="other-apks"><summary>Outras arquiteturas<\/summary>/);
  assert.ok(html.indexOf(release.apk.find(a=>a.abi==='arm64-v8a').url)<html.indexOf('<details class="other-apks">'));
  assert.ok(html.includes('Versão '+edition));
