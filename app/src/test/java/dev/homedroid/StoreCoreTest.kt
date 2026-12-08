@@ -31,7 +31,13 @@ class StoreCoreTest {
         assertTrue(StoreCore.healthyHttp("immich", 200))
         assertTrue(StoreCore.healthyHttp("adguard", 401))
         assertFalse(StoreCore.healthyHttp("adguard", 404))
-        assertEquals(18, StoreCore.sources.size)
+        assertEquals(setOf(
+            "jellyfin", "immich", "syncthing", "adguard", "vaultwarden", "homeassistant",
+            "qbittorrent", "aria2", "prowlarr", "radarr", "sonarr", "seerr", "stalwart",
+            "navidrome", "radicale", "ntfy", "mosquitto", "capitalflow-cloud", "hermes-agent"
+        ), StoreCore.sources.keys)
+        assertEquals("https://github.com/NousResearch/hermes-agent", StoreCore.sources["hermes-agent"])
+        assertNotNull(StoreCore.entry("hermes-agent"))
         assertEquals("/version.json", StoreCore.healthPath("capitalflow-cloud"))
         assertFalse(StoreCore.healthyHttp("capitalflow-cloud", 404))
         assertEquals("/v1/health", StoreCore.healthPath("ntfy"))
