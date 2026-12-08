@@ -8,11 +8,11 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const release=selectAndroidRelease(JSON.parse(fs.readFileSync('tools/marketing/published-android.json','utf8')));
  const html=renderLanding(brand,release);
  const edition=brand.edition+' '+brand.editionVersion;
- assert.equal(release.version,brand.technicalVersion,'fixture must represent the published technical release');
- assert.ok(html.includes(edition+' · Disponível'));
- assert.ok(html.includes('ServerDroid — '+edition));
+ assert.notEqual(release.version,brand.technicalVersion,'fixture stays on the last safe published release');
+ assert.ok(html.includes(edition+' · Em preparação'));
+ assert.ok(html.includes('HomeDroid '+release.version));
  for(const a of release.apk) assert.ok(html.includes(a.url));
- assert.ok(html.includes('/releases/download/v'+brand.technicalVersion+'/'));
+ assert.ok(!html.includes('/releases/download/v'+brand.technicalVersion+'/'));
  assert.match(html,/<details class="other-apks"><summary>Outras arquiteturas<\/summary>/);
  assert.ok(html.indexOf(release.apk.find(a=>a.abi==='arm64-v8a').url)<html.indexOf('<details class="other-apks">'));
  assert.ok(html.includes('Versão '+edition));
@@ -24,6 +24,10 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const base='https://github.com/socrateslever1/homedroid/releases/download/'+tag+'/';
  const names=['arm64-v8a','armeabi-v7a','x86_64','universal'].map(abi=>'homedroid-'+brand.technicalVersion+'-'+abi+'.apk').concat('SHA256SUMS');
  const candidate={tag_name:tag,draft:false,prerelease:false,assets:names.map(name=>({name,browser_download_url:base+name,state:'uploaded'}))};
+ const duplicate={...candidate,assets:candidate.assets.map(a=>({...a,digest:'sha256:'+'a'.repeat(64)}))};
+ assert.equal(selectAndroidRelease([duplicate]),null);
+ const quarantined={...candidate,tag_name:'v2.0.2'};
+ assert.equal(selectAndroidRelease([quarantined]),null);
  const published=selectAndroidRelease([candidate]);
  const ready=renderLanding(brand,published);
  assert.ok(ready.includes(edition+' · Disponível'));
