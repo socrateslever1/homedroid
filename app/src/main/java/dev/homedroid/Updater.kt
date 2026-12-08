@@ -143,7 +143,7 @@ object Updater {
             val apks = (0 until assets.length()).map { assets.getJSONObject(it) }.filter { it.getString("name").endsWith(".apk") }
             val abi = when (Oci.archFor(Paths(ctx).libDir)) { "arm64" -> "arm64-v8a"; "arm" -> "armeabi-v7a"; else -> "x86_64" }
             val apk = apks.firstOrNull { it.getString("name").endsWith("-$abi.apk") }
-                ?: apks.firstOrNull { it.getString("name").endsWith("-universal.apk") } ?: apks.firstOrNull()
+                ?: apks.firstOrNull { it.getString("name").endsWith("-universal.apk") }
             latest = JSONObject()
                 .put("version", rel.getString("tag_name").removePrefix("v"))
                 .put("name", rel.optString("name"))
@@ -274,7 +274,13 @@ object Updater {
         (0 until releases.length()).map { releases.getJSONObject(it) }
             .filter { r ->
                 !r.optBoolean("draft") && r.optString("tag_name").isNotEmpty() &&
-                    r.optJSONArray("assets")?.let { a -> (0 until a.length()).any { a.getJSONObject(it).optString("name").endsWith(".apk") } } == true
+                    r.optString("tag_name") != "v2.0.2" &&
+                    r.optJSONArray("assets")?.let { a ->
+                        val apks = (0 until a.length()).map { a.getJSONObject(it) }.filter { it.optString("name").endsWith(".apk") }
+                        val digests = apks.map { it.optString("digest").lowercase(java.util.Locale.ROOT) }
+                            .filter { it.matches(Regex("sha256:[a-f0-9]{64}")) }
+                        apks.isNotEmpty() && digests.size == digests.toSet().size
+                    } == true
             }
             .fold(null as JSONObject?) { best, r ->
                 if (best == null || newer(r.getString("tag_name").removePrefix("v"), best.getString("tag_name").removePrefix("v"))) r else best
