@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.4",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "O rótulo Sobre mostra a versão técnica instalada.",
+        "Atualizações são baixadas automaticamente e verificadas antes de notificar.",
+        "Instalação mediante ação do usuário, sem interromper o servidor durante o download."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "The About label displays the installed technical version.",
+        "Updates are downloaded and verified before notification.",
+        "User-triggered installation without interrupting the server during download."
+      ]
+    }
+  },
+  {
     "version": "2.0.3",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",
