@@ -15,6 +15,9 @@ test('public edition and technical version agree',()=>{
     assert.ok(x.includes('<string name="app_name">ServerDroid</string>'));
     assert.ok(x.includes('<string name="brand_edition">'+(dir==='values'?'Version ':'Versão ')+b.edition+' '+b.editionVersion+'</string>'));
   }
+  const about=read('app/src/main/java/dev/homedroid/EditionAbout.kt');
+  assert.match(about,/packageManager\.getPackageInfo\(context\.packageName, 0\)\.versionName/);
+  assert.match(about,/getString\(R\.string\.brand_installed_version, version\)/);
   assert.equal(JSON.parse(read('app/src/main/assets/release-history.json'))[0].version,b.technicalVersion);
   assert.ok(fs.existsSync('docs/releases/v'+b.technicalVersion+'.md'));
 });
