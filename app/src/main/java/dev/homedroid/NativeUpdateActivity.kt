@@ -81,6 +81,7 @@ class NativeUpdateActivity : MobileActivity() {
             state == "failed" -> getString(R.string.update_failed) + "\n" + data.optString("error", "")
             checking -> getString(R.string.update_checking)
             !data.isNull("checkError") -> getString(R.string.update_check_failed)
+            available && data.optBoolean("downloaded") -> getString(R.string.update_downloaded_body, latest!!.optString("version"))
             available -> getString(R.string.update_available_body, latest!!.optString("version"))
             data.optLong("checkedAt") > 0 -> getString(R.string.update_up_to_date)
             else -> getString(R.string.update_checking)
@@ -89,6 +90,7 @@ class NativeUpdateActivity : MobileActivity() {
         val body = if (available) latest!!.optString("notes").take(24000) else ""
         if (notes.text.toString() != body) notes.text = body
         check.isEnabled = !checking && !busy
+        install.text = getString(if (data.optBoolean("downloaded")) R.string.update_install_downloaded else R.string.update_install)
         install.isEnabled = available && !busy && !checking && data.isNull("checkError")
     }
 }
