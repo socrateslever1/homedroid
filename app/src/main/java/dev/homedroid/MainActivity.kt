@@ -79,6 +79,13 @@ class MainActivity : MobileActivity() {
         }
     }
 
+    private val updateTick = object : Runnable {
+        override fun run() {
+            Updater.checkAvailabilityAsync(applicationContext)
+            ui.postDelayed(this, 60_000L)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         cfg = Config(this)
@@ -314,7 +321,7 @@ class MainActivity : MobileActivity() {
     }
 
     override fun onResumeUnlocked() {
-        Updater.checkAvailabilityAsync(this)
+        ui.removeCallbacks(updateTick); ui.post(updateTick)
         // Holding the screen on is opt-in (Settings → Display); otherwise it times out as usual.
         if (cfg.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -325,6 +332,7 @@ class MainActivity : MobileActivity() {
 
     override fun onPause() {
         ui.removeCallbacks(tick)
+        ui.removeCallbacks(updateTick)
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onPause()
     }
