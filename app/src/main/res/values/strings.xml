@@ -410,4 +410,7 @@
     <string name="health_restarts">%1$d restarts</string>
     <string name="health_log_privacy">Logs may contain sensitive information. View only on a trusted device.</string>
     <string name="brand_edition">Version Heitor 2.0</string>
+    <string name="brand_installed_version">Version Heitor %1$s</string>
+    <string name="update_downloaded_body">ServerDroid %1$s downloaded. Tap to install.</string>
+    <string name="update_install_downloaded">Install update</string>
 </resources>
