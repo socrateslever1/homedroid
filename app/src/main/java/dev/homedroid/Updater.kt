@@ -47,7 +47,7 @@ object Updater {
     @Volatile private var checkError: String? = null
 
     fun json(ctx: Context, refresh: Boolean): JSONObject {
-        if (refresh || System.currentTimeMillis() - checkedAt > CHECK_EVERY_MS) check(ctx)
+        if (refresh || System.currentTimeMillis() - checkedAt >= CHECK_EVERY_MS) checkAvailabilityAsync(ctx, force = refresh)
         return snapshot(ctx)
     }
 
@@ -269,8 +269,8 @@ object Updater {
     /** Installs an APK uploaded from the browser. */
     fun installUpload(ctx: Context, r: Request): String? {
         if (r.length <= 0 || r.length > 512L shl 20) return "Upload an APK of up to 512 MB"
-        total = r.length
         return startJob(ctx, async = false) { apk ->
+            total = r.length
             apk.outputStream().use { if (!r.bodyTo(it)) throw IOException("upload interrupted") }
             done = r.length
         }
