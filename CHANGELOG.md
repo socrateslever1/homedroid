@@ -3,6 +3,13 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.4 — Atualização automática
+
+- Exibe a versão instalada no rótulo Sobre.
+- Baixa a atualização verificada e notifica quando pronta, sem instalar automaticamente.
+- Verifica a cada 15 minutos com o servidor ativo ou tela principal aberta.
+- [Notas da versão](docs/releases/v2.0.4.md).
+
 ## 2.0.3 — Correção da distribuição Android
 
 - Corrige testes da loja e traduções.
