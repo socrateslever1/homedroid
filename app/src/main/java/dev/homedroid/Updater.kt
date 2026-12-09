@@ -34,7 +34,7 @@ object Updater {
     private const val AVAILABILITY_CHANNEL = "available_updates"
     private const val AVAILABILITY_ID = 902
     private val checking = AtomicBoolean(false)
-    private const val CHECK_EVERY_MS = 6 * 3600_000L
+    private const val CHECK_EVERY_MS = 15 * 60_000L
 
     /** idle, downloading, installing (handed to Android), confirm (waiting on the phone), failed. */
     @Volatile var state = "idle"; private set
@@ -62,6 +62,7 @@ object Updater {
             .put("versionCode", current.longVersionCode)
             .put("latest", l ?: JSONObject.NULL)
             .put("available", l != null && newer(l.getString("version"), current.versionName ?: ""))
+            .put("downloaded", l != null && isStaged(ctx, l))
             .put("checking", checking.get())
             .put("checkError", checkError ?: JSONObject.NULL)
             .put("checkedAt", checkedAt / 1000)
@@ -81,8 +82,12 @@ object Updater {
         if (!checking.compareAndSet(false, true)) return
         Thread({
             try {
-                if (force || System.currentTimeMillis() - checkedAt > CHECK_EVERY_MS) check(app)
-                if (checkError == null) announce(app)
+                val due = force || System.currentTimeMillis() - checkedAt >= CHECK_EVERY_MS
+                if (due) check(app)
+                if (checkError == null) {
+                    if (due) prefetchLatest(app)
+                    announce(app)
+                }
             } finally {
                 checking.set(false)
             }
@@ -104,7 +109,9 @@ object Updater {
         }
         if (release?.optString("apk").isNullOrBlank()) return
         val prefs = ctx.getSharedPreferences("update_notifications", Context.MODE_PRIVATE)
-        if (!shouldNotify(installedVersion, version, prefs.getString("last_version", "").orEmpty())) return
+        val downloaded = isStaged(ctx, release ?: return)
+        val noticeKey = if (downloaded) "last_downloaded_version" else "last_version"
+        if (!shouldNotify(installedVersion, version, prefs.getString(noticeKey, "").orEmpty())) return
         if (!nm.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         nm.createNotificationChannel(NotificationChannel(AVAILABILITY_CHANNEL,
@@ -117,14 +124,14 @@ object Updater {
             nm.notify(AVAILABILITY_ID, Notification.Builder(ctx, AVAILABILITY_CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(localized.getString(R.string.update_available_title))
-                .setContentText(localized.getString(R.string.update_available_body, version))
+                .setContentText(localized.getString(if (downloaded) R.string.update_downloaded_body else R.string.update_available_body, version))
                 .setContentIntent(tap)
                 .addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.ic_stat),
-                    localized.getString(R.string.update_open), tap).build())
+                    localized.getString(if (downloaded) R.string.update_install_downloaded else R.string.update_open), tap).build())
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .build())
-            prefs.edit().putString("last_version", version).apply()
+            prefs.edit().putString(noticeKey, version).apply()
         } catch (_: SecurityException) {
             // Permission may have changed between the check and notify. Do not mark as announced.
         }
@@ -153,32 +160,108 @@ object Updater {
                 .put("apk", apk?.getString("browser_download_url") ?: JSONObject.NULL)
                 .put("apkName", apk?.getString("name") ?: JSONObject.NULL)
                 .put("size", apk?.optLong("size") ?: 0)
+                .put("digest", apk?.optString("digest").orEmpty())
             checkError = null
         } catch (e: Exception) {
             checkError = "Couldn't check GitHub for updates: ${e.message ?: e.javaClass.simpleName}"
         }
     }
 
-    private val busy get() = state == "downloading" || state == "installing"
+    private val busy get() = state == "downloading" || state == "installing" ||
+        (state == "confirm" && System.currentTimeMillis() - confirmSince <= 10 * 60_000L)
 
-    /** Downloads the latest release's APK and installs it; runs in the background. */
-    fun installLatest(ctx: Context): String? {
-        val selected = latest ?: return "No APK in the latest release"
-        if (!newer(selected.optString("version"), installed(ctx).versionName.orEmpty())) return "No newer version available"
-        val url = selected.optString("apk").takeIf { it.startsWith("https://github.com/$REPO/releases/download/") } ?: return "No APK in the latest release"
-        return startJob(ctx) { apk ->
-            val conn = open(url, ctx)
-            total = conn.contentLengthLong.coerceAtLeast(0)
+    private fun stagedFile(ctx: Context) = File(ctx.cacheDir, "update-prefetched.apk")
+    private fun stagePrefs(ctx: Context) = ctx.getSharedPreferences("update_stage", Context.MODE_PRIVATE)
+
+    private fun isStaged(ctx: Context, selected: JSONObject): Boolean {
+        val digest = UpdateDownloadCore.digestValue(selected.optString("digest")) ?: return false
+        val file = stagedFile(ctx)
+        val prefs = stagePrefs(ctx)
+        return file.isFile && file.length() == selected.optLong("size") &&
+            prefs.getString("version", "") == selected.optString("version") &&
+            prefs.getString("digest", "") == digest
+    }
+
+    /** Downloads without installing or interrupting the running server. */
+    private fun prefetchLatest(ctx: Context) {
+        val selected = latest ?: return
+        if (!newer(selected.optString("version"), installed(ctx).versionName.orEmpty()) ||
+            selected.optString("apk").isBlank() || isStaged(ctx, selected)) return
+        synchronized(this) {
+            if (busy) return
+            state = "downloading"; error = null; done = 0; total = selected.optLong("size")
+        }
+        val partial = File(ctx.cacheDir, "update-prefetched.part")
+        val staged = stagedFile(ctx)
+        try {
+            partial.delete()
+            downloadVerified(ctx, selected, partial)
+            stagePrefs(ctx).edit().clear().commit()
+            staged.delete()
+            if (!partial.renameTo(staged)) throw IOException("Could not save verified update")
+            if (!stagePrefs(ctx).edit()
+                    .putString("version", selected.optString("version"))
+                    .putString("digest", UpdateDownloadCore.digestValue(selected.optString("digest")))
+                    .commit()) {
+                staged.delete()
+                throw IOException("Could not save update state")
+            }
+            state = "idle"
+        } catch (e: Exception) {
+            fail(e.message ?: e.toString())
+        } finally {
+            partial.delete()
+        }
+    }
+
+    private fun downloadVerified(ctx: Context, selected: JSONObject, apk: File) {
+        val url = selected.optString("apk").takeIf { it.startsWith("https://github.com/$REPO/releases/download/") }
+            ?: throw IOException("No official APK in the selected release")
+        val expected = UpdateDownloadCore.digestValue(selected.optString("digest"))
+            ?: throw IOException("Missing release SHA-256")
+        val size = selected.optLong("size")
+        if (!UpdateDownloadCore.validSize(size)) throw IOException("Invalid update size")
+        if (ctx.cacheDir.usableSpace < size) throw IOException("Not enough space for update")
+        total = size
+        val conn = open(url, ctx)
+        try {
+            val reported = conn.contentLengthLong
+            if (reported >= 0 && reported != size) throw IOException("Update size mismatch")
             conn.inputStream.use { input ->
                 apk.outputStream().use { out ->
                     val buf = ByteArray(1 shl 16)
                     while (true) {
                         val n = input.read(buf)
                         if (n < 0) break
+                        if (done + n > size) throw IOException("Update exceeds declared size")
                         out.write(buf, 0, n)
                         done += n
                     }
                 }
+            }
+        } finally { conn.disconnect() }
+        if (!UpdateDownloadCore.verify(apk, size, expected)) throw IOException("Update SHA-256 or size mismatch")
+        validateApk(ctx, apk, selected.optString("version"))
+    }
+
+    /** Reuses the verified download, or fetches it on demand. Installation is user-triggered. */
+    fun installLatest(ctx: Context): String? {
+        val selected = latest ?: return "No APK in the latest release"
+        if (checkError != null) return "Could not check the current release"
+        if (!newer(selected.optString("version"), installed(ctx).versionName.orEmpty())) return "No newer version available"
+        if (selected.optString("apk").isBlank()) return "No compatible APK in the latest release"
+        return startJob(ctx) { apk ->
+            val expected = UpdateDownloadCore.digestValue(selected.optString("digest"))
+                ?: throw IOException("Missing release SHA-256")
+            val size = selected.optLong("size")
+            val staged = stagedFile(ctx)
+            if (isStaged(ctx, selected) && UpdateDownloadCore.verify(staged, size, expected)) {
+                if (!staged.renameTo(apk)) throw IOException("Could not prepare downloaded update")
+                stagePrefs(ctx).edit().clear().apply()
+                done = size; total = size
+                validateApk(ctx, apk, selected.optString("version"))
+            } else {
+                downloadVerified(ctx, selected, apk)
             }
         }
     }
@@ -205,6 +288,7 @@ object Updater {
                 state = "installing"
                 install(ctx, apk)
             } catch (e: Exception) {
+                File(ctx.cacheDir, "update.apk").delete()
                 fail(e.message ?: e.toString())
             }
         }
@@ -217,13 +301,14 @@ object Updater {
         state = "failed"
     }
 
-    private fun install(ctx: Context, apk: File) {
+    private fun validateApk(ctx: Context, apk: File, expectedVersion: String? = null) {
         val pm = ctx.packageManager
         @Suppress("DEPRECATION")
         // Android 10 leaves signingInfo empty for archives unless GET_SIGNATURES is asked for too.
         val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
             ?: throw IOException("That file isn't an Android app")
         if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not Homedroid")
+        if (expectedVersion != null && info.versionName != expectedVersion) throw IOException("Unexpected update version")
         val mine = installed(ctx)
         if (info.longVersionCode < mine.longVersionCode) {
             throw IOException("That APK is an older version (${info.versionName}); Android won't downgrade")
@@ -233,7 +318,11 @@ object Updater {
         val ours = mine.signingInfo?.apkContentsSigners.orEmpty().map { it.toCharsString() }.toSet()
         if (theirs.isEmpty() || ours.isEmpty() || theirs != ours) throw IOException("That APK is signed with a different key (a debug build?), so it can't update this install")
 
-        val installer = pm.packageInstaller
+    }
+
+    private fun install(ctx: Context, apk: File) {
+        validateApk(ctx, apk)
+        val installer = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(ctx.packageName)
             setSize(apk.length())
@@ -265,7 +354,13 @@ object Updater {
         conn.readTimeout = 30_000
         conn.setRequestProperty("User-Agent", "Homedroid/${installed(ctx).versionName}")
         conn.setRequestProperty("Accept", if ("api.github.com" in url) "application/vnd.github+json" else "application/octet-stream")
-        if (conn.responseCode != 200) throw IOException("${conn.responseCode} from ${URL(url).host}")
+        try {
+            val status = conn.responseCode
+            if (status != 200) throw IOException("$status from ${URL(url).host}")
+        } catch (e: Exception) {
+            conn.disconnect()
+            throw e
+        }
         return conn
     }
 
