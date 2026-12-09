@@ -7,7 +7,8 @@ object EditionAbout {
     fun addCredits(design: MobileUi, page: LinearLayout) {
         val context = page.context
         val card = design.card()
-        card.addView(design.text(context.getString(R.string.brand_edition), TypeStyle.TitleLarge).apply { isAccessibilityHeading = true })
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        card.addView(design.text(context.getString(R.string.brand_installed_version, version), TypeStyle.TitleLarge).apply { isAccessibilityHeading = true })
         card.addView(design.text(context.getString(R.string.edition_credits), TypeStyle.TitleMedium).apply { isAccessibilityHeading = true }, design.lp(top = Space.MD))
         card.addView(design.text(context.getString(R.string.edition_original_label), TypeStyle.BodySmall, design.p.onSurfaceVariant), design.lp(top = Space.MD))
         card.addView(design.text(context.getString(R.string.edition_original_name), TypeStyle.BodyLarge))
