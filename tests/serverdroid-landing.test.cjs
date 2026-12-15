@@ -10,8 +10,11 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const html=renderLanding(brand,release,catalog);
  const edition=brand.edition+' '+brand.editionVersion;
  assert.notEqual(release.version,brand.technicalVersion,'fixture stays on the last safe published release');
- assert.ok(html.includes(edition+' · Em preparação'));
- assert.ok(html.includes('HomeDroid '+release.version));
+ assert.ok(html.includes(edition+' · Nova versão em publicação'));
+ assert.ok(html.includes('ServerDroid — '+edition));
+ assert.ok(!html.includes('ainda não foi publicada'));
+ assert.ok(html.includes('em publicação. Os links abaixo são da última versão disponível, a '+release.version+'.'));
+ assert.ok(!html.includes('HomeDroid '+release.version));
  for(const a of release.apk) assert.ok(html.includes(a.url));
  assert.ok(!html.includes('/releases/download/v'+brand.technicalVersion+'/'));
  assert.match(html,/<details class="other-apks"><summary>Outras arquiteturas<\/summary>/);
@@ -35,7 +38,7 @@ test('new landing page marks the published APK edition and keeps the planned fal
  for(const a of published.apk) assert.ok(ready.includes(a.url));
  assert.ok(ready.includes(published.checksums));
  assert.equal(selectAndroidRelease([{...candidate,assets:candidate.assets.slice(0,-1)}]),null);
- assert.ok(renderLanding(brand,null,catalog).includes(edition+' · Em preparação'));
+ assert.ok(renderLanding(brand,null,catalog).includes(edition+' · Nova versão em publicação'));
  // Merchandising: every catalog app is named on the page, with the real count.
  assert.ok(html.includes('id="aplicativos"'));
  assert.ok(html.includes(catalog.length+' aplicativos prontos para instalar'));
