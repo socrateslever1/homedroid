@@ -103,12 +103,19 @@ object CapitalFlowUpdates {
         return try {
             val build = production()
             val current = File(base(alpine), "current/production-build")
+            val installedBuild = if (current.isFile) current.readText().trim().ifEmpty { null } else null
             // An already verified local installation can be current even before a new channel manifest exists.
-            if (current.isFile && current.readText().trim() == build) {
+            if (installedBuild == build) {
                 last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, installed, installed, checkedAt = now)
                 return null
             }
-            val manifest = CapitalFlowUpdateCore.verify(fetch(CHANNEL + "manifest.json", releaseHosts, 32768, "channel"), signer(ctx), build)
+            val manifest = CapitalFlowUpdateCore.verify(fetch(CHANNEL + "manifest.json", releaseHosts, 32768, "channel"), signer(ctx))
+            // The channel publishes on a schedule and lags production; take the newest
+            // signed package newer than the installed one, never a downgrade.
+            if (CapitalFlowUpdateCore.decide(installedBuild, build, manifest.build) != CapitalFlowUpdateCore.Decision.UPDATE) {
+                last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED, installed, build.take(12), checkedAt = now)
+                return if (apply) "A versão nova do CapitalFlow ainda está sendo publicada no canal assinado; tente novamente em alguns minutos." else null
+            }
             last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED, installed, manifest.commit.take(12), checkedAt = now)
             if (!apply) return null
             require(!Config(ctx).isDisabled(ID)) { "Start CapitalFlow before updating" }
@@ -129,7 +136,11 @@ object CapitalFlowUpdates {
                 "CF_BUILD" to manifest.build, "CF_SIZE" to manifest.size.toString()
             ))
             if (rc != 0) throw IOException("CapitalFlow update failed ($rc); previous version preserved if switch failed")
-            last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, manifest.commit.take(12), manifest.commit.take(12), checkedAt = now)
+            // Production may already be ahead of the channel again; say so instead of claiming current.
+            last = if (manifest.build == build)
+                AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, manifest.commit.take(12), manifest.commit.take(12), checkedAt = now)
+            else
+                AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED, manifest.commit.take(12), build.take(12), checkedAt = now)
             if (ownsJob) Jobs.finish(null)
             null
         } catch (e: Exception) {

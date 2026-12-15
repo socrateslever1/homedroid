@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.5",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "CapitalFlow interno volta a atualizar: instala o pacote assinado mais novo do canal, mesmo quando a produção já avançou.",
+        "Página oficial lista os 19 aplicativos da loja e mantém o APK em destaque."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Internal CapitalFlow updates again: installs the newest signed channel package even when production has moved ahead.",
+        "Official page lists the 19 store apps and keeps the APK download prominent."
+      ]
+    }
+  },
+  {
     "version": "2.0.4",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",
