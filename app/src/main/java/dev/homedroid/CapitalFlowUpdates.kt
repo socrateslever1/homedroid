@@ -103,7 +103,12 @@ object CapitalFlowUpdates {
         return try {
             val build = production()
             val current = File(base(alpine), "current/production-build")
-            val installedBuild = if (current.isFile) current.readText().trim().ifEmpty { null } else null
+            // The pinned first install has no production-build marker; its served
+            // version.json carries the same build id and keeps anti-downgrade honest.
+            val installedBuild = (if (current.isFile) current.readText().trim().ifEmpty { null } else null)
+                ?: runCatching {
+                    CapitalFlowUpdateCore.productionBuild(File(base(alpine), "current/site/version.json").readText())
+                }.getOrNull()
             // An already verified local installation can be current even before a new channel manifest exists.
             if (installedBuild == build) {
                 last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CURRENT, installed, installed, checkedAt = now)
@@ -114,7 +119,7 @@ object CapitalFlowUpdates {
             // signed package newer than the installed one, never a downgrade.
             if (CapitalFlowUpdateCore.decide(installedBuild, build, manifest.build) != CapitalFlowUpdateCore.Decision.UPDATE) {
                 last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED, installed, build.take(12), checkedAt = now)
-                return if (apply) "A versão nova do CapitalFlow ainda está sendo publicada no canal assinado; tente novamente em alguns minutos." else null
+                return if (apply) "A versão nova do CapitalFlow ainda está sendo publicada no canal assinado; tente novamente mais tarde." else null
             }
             last = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED, installed, manifest.commit.take(12), checkedAt = now)
             if (!apply) return null

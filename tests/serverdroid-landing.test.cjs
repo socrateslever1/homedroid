@@ -40,7 +40,7 @@ test('new landing page marks the published APK edition and keeps the planned fal
  assert.ok(html.includes('id="aplicativos"'));
  assert.ok(html.includes(catalog.length+' aplicativos prontos para instalar'));
  assert.ok(html.includes(catalog.length+' serviços na loja'));
- for(const app of catalog) assert.ok(html.includes(app.name),'missing app on landing: '+app.id);
+ for(const app of catalog){assert.ok(html.includes(app.name),'missing app on landing: '+app.id);assert.ok(!html.includes(app.description),'missing PT store copy: '+app.id);}
  assert.ok(html.includes('CapitalFlow Cloud'));
  assert.ok(html.includes('CleanYourTV'));
  const appsHtml=html.slice(html.indexOf('id="aplicativos"'));
