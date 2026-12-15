@@ -3,6 +3,12 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.5 — CapitalFlow interno atualizando e página com os aplicativos
+
+- Corrige a atualização do CapitalFlow Cloud interno: o canal assinado publica em agenda e fica atrás da produção, então exigir igualdade exata com a produção impedia quase toda atualização. Agora instala o pacote assinado mais novo que o instalado, sem rebaixar.
+- Página institucional lista os 19 aplicativos da loja de serviços, com categoria e descrição, além do CleanYourTV complementar.
+- [Notas da versão](docs/releases/v2.0.5.md).
+
 ## 2.0.4 — Atualização automática
 
 - Exibe a versão instalada no rótulo Sobre.

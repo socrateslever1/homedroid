@@ -6,7 +6,8 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const {selectAndroidRelease}=await import('../tools/marketing/android-release.mjs');
  const brand=JSON.parse(fs.readFileSync('app/src/main/assets/brand-release.json','utf8'));
  const release=selectAndroidRelease(JSON.parse(fs.readFileSync('tools/marketing/published-android.json','utf8')));
- const html=renderLanding(brand,release);
+ const catalog=JSON.parse(fs.readFileSync('app/src/main/assets/apps.json','utf8'));
+ const html=renderLanding(brand,release,catalog);
  const edition=brand.edition+' '+brand.editionVersion;
  assert.notEqual(release.version,brand.technicalVersion,'fixture stays on the last safe published release');
  assert.ok(html.includes(edition+' · Em preparação'));
@@ -29,10 +30,19 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const quarantined={...candidate,tag_name:'v2.0.2'};
  assert.equal(selectAndroidRelease([quarantined]),null);
  const published=selectAndroidRelease([candidate]);
- const ready=renderLanding(brand,published);
+ const ready=renderLanding(brand,published,catalog);
  assert.ok(ready.includes(edition+' · Disponível'));
  for(const a of published.apk) assert.ok(ready.includes(a.url));
  assert.ok(ready.includes(published.checksums));
  assert.equal(selectAndroidRelease([{...candidate,assets:candidate.assets.slice(0,-1)}]),null);
- assert.ok(renderLanding(brand,null).includes(edition+' · Em preparação'));
+ assert.ok(renderLanding(brand,null,catalog).includes(edition+' · Em preparação'));
+ // Merchandising: every catalog app is named on the page, with the real count.
+ assert.ok(html.includes('id="aplicativos"'));
+ assert.ok(html.includes(catalog.length+' aplicativos prontos para instalar'));
+ assert.ok(html.includes(catalog.length+' serviços na loja'));
+ for(const app of catalog){assert.ok(html.includes(app.name),'missing app on landing: '+app.id);assert.ok(!html.includes(app.description),'missing PT store copy: '+app.id);}
+ assert.ok(html.includes('CapitalFlow Cloud'));
+ assert.ok(html.includes('CleanYourTV'));
+ const appsHtml=html.slice(html.indexOf('id="aplicativos"'));
+ assert.ok(appsHtml.indexOf('CapitalFlow Cloud')<appsHtml.indexOf('Jellyfin'),'featured apps come first');
 });

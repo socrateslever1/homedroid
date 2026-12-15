@@ -16,6 +16,7 @@ const releases = 'https://github.com/' + repo + '/releases';
 const releaseFile = process.argv[3];
 const release = selectAndroidRelease(JSON.parse(fs.readFileSync(releaseFile || path.join(root,'tools/marketing/published-android.json'),'utf8')));
 const brand = JSON.parse(fs.readFileSync(path.join(root,'app/src/main/assets/brand-release.json'),'utf8'));
+const catalog = JSON.parse(fs.readFileSync(path.join(root,'app/src/main/assets/apps.json'),'utf8'));
 function localize(html, faq = false, landing = true) {
   let s = html
     .replaceAll(original + '/pt-br/', origin + '/')
@@ -73,7 +74,7 @@ fs.mkdirSync(path.join(out, 'faq'), { recursive: true });
 fs.mkdirSync(path.join(out, 'guides/serverdroid'), { recursive: true });
 const site = path.join(root, 'site');
 for (const [from, to, faq] of [['pt-br/index.html', 'index.html', false], ['pt-br/faq/index.html', 'faq/index.html', true]]) {
-  const html = faq ? localize(fs.readFileSync(path.join(site, from), 'utf8'), true) : renderLanding(brand, release);
+  const html = faq ? localize(fs.readFileSync(path.join(site, from), 'utf8'), true) : renderLanding(brand, release, catalog);
   if (!html.includes('<html lang="pt-BR">') || !html.includes(origin) || html.includes('github.com/sudiptacmd/homedroid/releases/download/') || html.includes('github.com/sudiptacmd/homedroid')) throw new Error('Invalid fork page: ' + from);
   if (!html.includes('Desenvolvimento e manutenção da edição brasileira:') || !html.includes('Sócrates Lever') || !html.includes('Sudipta Goswami')) throw new Error('Missing fork or original attribution: ' + from);
   if (!faq && !html.includes('id="edicao-brasileira"')) throw new Error('Missing fork differences');
