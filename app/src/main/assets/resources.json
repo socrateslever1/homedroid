@@ -144,5 +144,10 @@
     "ram": "30–100 MB",
     "cpu": "low",
     "note": "Estimated static frontend server; cloud database and integrations need internet."
+  },
+  "n8n": {
+    "ram": "250–450 MB",
+    "cpu": "medium",
+    "note": "Estimated; the editor stays resident and each running workflow adds its own share."
   }
 }

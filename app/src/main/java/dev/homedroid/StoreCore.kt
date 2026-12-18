@@ -55,7 +55,8 @@ object StoreCore {
         "mosquitto" to Entry("Automação", "Servidor MQTT para sensores e automação residencial.", "Use o endereço do celular, porta 1883 e a conta admin gerada no cliente MQTT ou Home Assistant. Utilize somente rede confiável ou VPN."),
         "capitalflow-cloud" to Entry("Finanças", "Frontend original do CapitalFlow hospedado no celular, com banco de dados em nuvem.", "Abra no próprio celular. Para outro aparelho, ative Tailscale e HTTPS privado no painel, conecte os dois à mesma rede Tailscale e use o endereço HTTPS exibido. O banco permanece na nuvem; recuperação de senha e integrações precisam de validação da origem."),
         "hermes-agent" to Entry("IA", "Agente local de terminal conectado à ponte privada do ServerDroid.", "Instale, abra Terminal → Alpine Linux e execute `hermes model`. Escolha Custom Endpoint e use MCP → Conectar Hermes para copiar a configuração."),
-        "stalwart" to Entry("Rede", "Servidor de e-mail e administração de domínios.", "Configure seu domínio, DNS e contas; o envio depende do provedor.")
+        "stalwart" to Entry("Rede", "Servidor de e-mail e administração de domínios.", "Configure seu domínio, DNS e contas; o envio depende do provedor."),
+        "n8n" to Entry("Automação", "Automação de fluxos com editor visual: conecte aplicativos e serviços, agende tarefas e receba webhooks.", "Crie a conta de dono no primeiro acesso. Webhooks públicos precisam de domínio ou túnel (WEBHOOK_URL); veja o guia de configuração no painel web.")
     )
     fun entry(id: String): Entry? = entries[id]
 
@@ -95,7 +96,8 @@ object StoreCore {
         "ntfy" to "https://github.com/binwiederhier/ntfy",
         "mosquitto" to "https://github.com/eclipse-mosquitto/mosquitto",
         "capitalflow-cloud" to "https://github.com/socrateslever1/CapitalFlow",
-        "hermes-agent" to "https://github.com/NousResearch/hermes-agent"
+        "hermes-agent" to "https://github.com/NousResearch/hermes-agent",
+        "n8n" to "https://github.com/n8n-io/n8n"
     )
     fun credentialFile(id: String): String? = when (id) {
         "radicale" -> "var/lib/radicale/.initial-password"

@@ -697,5 +697,54 @@
       "file": "/opt/capitalflow-cloud/current/source-commit",
       "target": "2aeef508f966fd8aaac10c66a77b0143653ec863"
     }
+  },
+  {
+    "id": "n8n",
+    "name": "n8n",
+    "description": "Workflow automation with a visual editor: connect apps and services, run schedules and webhooks. Preconfigured for this phone (America/Manaus time); create the owner account on first access.",
+    "port": 5678,
+    "size": "≈ 650 MB",
+    "arches": [
+      "arm64",
+      "amd64"
+    ],
+    "images": {
+      "server": "docker.n8n.io/n8nio/n8n:3.6.8"
+    },
+    "install": "true",
+    "uninstall": "true",
+    "data": [],
+    "run": [],
+    "services": [
+      {
+        "name": "server",
+        "image": "server",
+        "env": {
+          "HOME": "/home/node",
+          "GENERIC_TIMEZONE": "America/Manaus",
+          "TZ": "America/Manaus",
+          "N8N_PORT": "5678",
+          "N8N_PROTOCOL": "http",
+          "N8N_SECURE_COOKIE": "false",
+          "N8N_DIAGNOSTICS_ENABLED": "false",
+          "N8N_ENCRYPTION_KEY": "{{secret}}",
+          "N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS": "false",
+          "NODE_OPTIONS": "--max-old-space-size=512"
+        },
+        "binds": [
+          [
+            "@data/config",
+            "/home/node/.n8n"
+          ]
+        ]
+      }
+    ],
+    "notice": {
+      "pattern": "Editor is now accessible via",
+      "text": "Create the owner account on first access. Public webhooks need a domain or tunnel (WEBHOOK_URL); see Web dashboard → Modules → n8n → Setup guide."
+    },
+    "update": {
+      "kind": "oci"
+    }
   }
 ]

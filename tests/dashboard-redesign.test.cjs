@@ -299,3 +299,23 @@ test('Vaultwarden setup guide renders all steps and module card shows Setup guid
   assert.match(modCtx.exports.modCard(jfApp), /href="http:\/\/host:8096"/);
   assert.doesNotMatch(modCtx.exports.modCard({...jfApp, responding: false}), /href="http:\/\/host:8096"/);
 });
+test('n8n setup guide renders all steps and module card shows Setup guide button', () => {
+  const guidesSlice = script.slice(script.indexOf('const GUIDES ='), script.indexOf('/** The address this dashboard'));
+  const guideCtx = vm.createContext({
+    lanIp: () => '192.168.1.20',
+    tsDns: () => 'homedroid.tail1234.ts.net',
+    sshPort: () => 8022,
+    esc: s => String(s ?? ''),
+    ext: (url, label) => `<a href="${url}">${label}</a>`,
+  });
+  vm.runInContext(guidesSlice + '\nthis.GUIDES = GUIDES;', guideCtx);
+  const guide = guideCtx.GUIDES.n8n;
+  assert.ok(guide && guide.steps.length === 4);
+  const combined = guide.steps.map(s => `${s.title}\n${s.html()}`).join('\n');
+  assert.match(combined, /owner account/);
+  assert.match(combined, /America\/Manaus/);
+  assert.match(combined, /5678/);
+  assert.match(combined, /WEBHOOK_URL/);
+  assert.match(combined, /Cloudflare Tunnel/);
+  assert.match(combined, /http:\/\/localhost:5678/);
+});

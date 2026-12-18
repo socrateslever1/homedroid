@@ -2322,7 +2322,7 @@ function spark(series, max, cls = ['']) {
 }
 const rate = b => b < 1024 ? b + ' B/s' : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB/s' : (b / 1048576).toFixed(1) + ' MB/s';
 // ---- Modules ---------------------------------------------------------------------------
-const COLORS = {ai: '#9333ea', camera: '#0f766e', ssh: '#475569', web: '#0f766e', tunnel: '#c2410c', tailscale: '#1f2937', jellyfin: '#7c3aed', qbittorrent: '#4f46e5', prowlarr: '#c2410c', radarr: '#b45309', sonarr: '#0369a1', seerr: '#6d28d9', homeassistant: '#0e7490', immich: '#db2777', syncthing: '#0284c7', vaultwarden: '#175ddc'};
+const COLORS = {ai: '#9333ea', camera: '#0f766e', ssh: '#475569', web: '#0f766e', tunnel: '#c2410c', tailscale: '#1f2937', jellyfin: '#7c3aed', qbittorrent: '#4f46e5', prowlarr: '#c2410c', radarr: '#b45309', sonarr: '#0369a1', seerr: '#6d28d9', homeassistant: '#0e7490', immich: '#db2777', syncthing: '#0284c7', vaultwarden: '#175ddc', n8n: '#ea4b71'};
 const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
 let modules = null, modCheckedNode = Symbol();
@@ -2701,6 +2701,27 @@ const GUIDES = {
       <li>No email server is configured by default, so password hints and email verification stay off unless you add SMTP settings in <span class="mono">/admin</span>.</li>
       <li>Remember your master password: neither Vaultwarden nor ServerDroid can reset it without losing your encrypted vault.</li>
       <li>Once you have saved the initial admin token safely, delete <span class="mono">/var/lib/vaultwarden/.admin-token</span> inside <span class="mono">alpine</span> (<span class="mono">rm -f /var/lib/vaultwarden/.admin-token</span>). More in ${ext('https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/vaultwarden.md', 'the Vaultwarden guide')}.</li></ul>`},
+  ]},
+  n8n: {title: 'Set up n8n', steps: [
+    {title: 'Already configured', html: () => `
+      <p>n8n runs from its official pinned image through the same OCI/proot runtime as Immich and Seerr — no Docker daemon. ServerDroid preconfigures it for this phone: port <span class="mono">5678</span>, <span class="mono">America/Manaus</span> time for schedules, telemetry off, a generated encryption key kept by the store, and data preserved across updates.</p>
+      <p>The first start runs database migrations and can take a minute or two on a phone. Wait for the card to show <b>Responding</b> before opening it.</p>`},
+    {title: 'Create the owner account', html: () => `
+      <ol><li>Click <b>Open</b> on the n8n card (port 5678), or browse to <span class="mono">http://&lt;phone-ip&gt;:5678</span> on your home network.</li>
+      <li>On first access n8n asks you to create the <b>owner account</b> (name, email and password). It lives only on this phone.</li>
+      <li>Use a strong password: workflows can hold credentials for your other services.</li></ol>
+      <p class="hint">Local access is plain HTTP, so only sign in on networks you trust. For access away from home, use the <b>Tailscale</b> module instead of publishing the editor.</p>`},
+    {title: 'Your first workflow', html: () => `
+      <ol><li>Create a workflow and add a trigger: a schedule, a webhook, or another app's event.</li>
+      <li>Connect the services you use; credentials you save are encrypted with the key the store generated.</li>
+      <li>Activate the workflow so it runs on its own. Schedules follow <span class="mono">America/Manaus</span> time.</li></ol>
+      <p>Workflows, credentials and executions live in the app's preserved data folder. <b>Clear data</b> on the module card deletes them, and losing the encryption key makes saved credentials unreadable — export important workflows from n8n as a backup.</p>`},
+    {title: 'Public webhooks', html: () => `
+      <p>A webhook trigger only receives calls from the internet through a public address. The phone is usually behind CGNAT, so use a tunnel:</p>
+      <ol><li>Set up and turn on <b>Cloudflare Tunnel</b> in <b>Modules</b> (see its setup guide).</li>
+      <li>Add a public hostname, for example <span class="mono">n8n.example.com</span>, with service type <b>HTTP</b> and URL <span class="mono">http://localhost:5678</span>.</li>
+      <li>Give callers the production webhook URL on that hostname: <span class="mono">https://n8n.example.com/webhook/&lt;path&gt;</span>.</li></ol>
+      <p class="hint">Until <span class="mono">WEBHOOK_URL</span> is set to the public address, the editor may display the local URL — swap in your tunnel hostname, keeping the <span class="mono">/webhook/...</span> path. Publishing the hostname also publishes the editor login, so protect it with ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Access')} or keep n8n private with Tailscale and skip public webhooks.</p>`},
   ]},
 };
 /** The address this dashboard was opened on, if it's an IPv4 address; the guides show it. */

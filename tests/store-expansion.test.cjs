@@ -26,3 +26,31 @@ test('expanded catalogue: unique IDs and ports, official projects and update met
   }
   assert.equal(apps.find(a=>a.id==='mosquitto').openable,false);
 });
+
+test('n8n is a pinned, preconfigured OCI app with assisted setup copy', () => {
+  const a = apps.find(a=>a.id==='n8n');
+  assert.ok(a, 'n8n in catalog');
+  assert.equal(a.port, 5678);
+  assert.deepEqual(a.arches, ['arm64','amd64']);
+  assert.equal(a.update.kind, 'oci');
+  assert.match(a.images.server, /^docker\.n8n\.io\/n8nio\/n8n:\d+\.\d+\.\d+$/);
+  assert.equal(a.services.length, 1);
+  const svc = a.services[0];
+  assert.equal(svc.image, 'server');
+  assert.deepEqual(svc.binds, [['@data/config','/home/node/.n8n']]);
+  assert.equal(svc.env.HOME, '/home/node');
+  assert.equal(svc.env.GENERIC_TIMEZONE, 'America/Manaus');
+  assert.equal(svc.env.TZ, 'America/Manaus');
+  assert.equal(svc.env.N8N_PORT, '5678');
+  assert.equal(svc.env.N8N_PROTOCOL, 'http');
+  assert.equal(svc.env.N8N_SECURE_COOKIE, 'false');
+  assert.equal(svc.env.N8N_DIAGNOSTICS_ENABLED, 'false');
+  assert.equal(svc.env.N8N_ENCRYPTION_KEY, '{{secret}}');
+  assert.equal(svc.env.N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS, 'false');
+  assert.equal(svc.env.NODE_OPTIONS, '--max-old-space-size=512');
+  assert.ok(new RegExp(a.notice.pattern).test('Editor is now accessible via:'));
+  assert.match(a.notice.text, /owner account/);
+  assert.match(a.notice.text, /WEBHOOK_URL/);
+  assert.ok(core.includes('"n8n" to Entry("Automação"'), 'PT-BR store entry');
+  assert.ok(core.includes('"n8n" to "https://github.com/n8n-io/n8n"'), 'project link');
+});

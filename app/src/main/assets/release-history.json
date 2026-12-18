@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.6",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "n8n na loja: automação de fluxos pré-configurada para o celular (fuso America/Manaus), com guia de configuração.",
+        "Loja com 20 aplicativos; página oficial e links de download atualizados para a versão publicada 2.0.5."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "n8n in the store: workflow automation preconfigured for the phone (America/Manaus time), with a setup guide.",
+        "Store now has 20 apps; official page and download links updated to the published 2.0.5 release."
+      ]
+    }
+  },
+  {
     "version": "2.0.5",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",
