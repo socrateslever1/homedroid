@@ -741,7 +741,7 @@
     ],
     "notice": {
       "pattern": "Editor is now accessible via",
-      "text": "Create the owner account on first access. Public webhooks need a domain or tunnel (WEBHOOK_URL); see Web dashboard → Modules → n8n → Setup guide."
+      "text": "Create the owner account on first access. Public webhooks need a domain or tunnel (N8N_WEBHOOK_URL); see Web dashboard → Modules → n8n → Setup guide."
     },
     "update": {
       "kind": "oci"

@@ -315,7 +315,7 @@ test('n8n setup guide renders all steps and module card shows Setup guide button
   assert.match(combined, /owner account/);
   assert.match(combined, /America\/Manaus/);
   assert.match(combined, /5678/);
-  assert.match(combined, /WEBHOOK_URL/);
+  assert.match(combined, /N8N_WEBHOOK_URL/);
   assert.match(combined, /Cloudflare Tunnel/);
   assert.match(combined, /http:\/\/localhost:5678/);
 });

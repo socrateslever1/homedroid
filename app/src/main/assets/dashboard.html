@@ -2708,7 +2708,7 @@ const GUIDES = {
       <p>The first start runs database migrations and can take a minute or two on a phone. Wait for the card to show <b>Responding</b> before opening it.</p>`},
     {title: 'Create the owner account', html: () => `
       <ol><li>Click <b>Open</b> on the n8n card (port 5678), or browse to <span class="mono">http://&lt;phone-ip&gt;:5678</span> on your home network.</li>
-      <li>On first access n8n asks you to create the <b>owner account</b> (name, email and password). It lives only on this phone.</li>
+      <li>On first access n8n asks you to create the <b>owner account</b> (name, email and password). It lives only on this phone. Do this right away: until the owner account exists, anyone on your home network who opens n8n first could claim it.</li>
       <li>Use a strong password: workflows can hold credentials for your other services.</li></ol>
       <p class="hint">Local access is plain HTTP, so only sign in on networks you trust. For access away from home, use the <b>Tailscale</b> module instead of publishing the editor.</p>`},
     {title: 'Your first workflow', html: () => `
@@ -2721,7 +2721,7 @@ const GUIDES = {
       <ol><li>Set up and turn on <b>Cloudflare Tunnel</b> in <b>Modules</b> (see its setup guide).</li>
       <li>Add a public hostname, for example <span class="mono">n8n.example.com</span>, with service type <b>HTTP</b> and URL <span class="mono">http://localhost:5678</span>.</li>
       <li>Give callers the production webhook URL on that hostname: <span class="mono">https://n8n.example.com/webhook/&lt;path&gt;</span>.</li></ol>
-      <p class="hint">Until <span class="mono">WEBHOOK_URL</span> is set to the public address, the editor may display the local URL — swap in your tunnel hostname, keeping the <span class="mono">/webhook/...</span> path. Publishing the hostname also publishes the editor login, so protect it with ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Access')} or keep n8n private with Tailscale and skip public webhooks.</p>`},
+      <p class="hint">Until <span class="mono">N8N_WEBHOOK_URL</span> is set to the public address, the editor may display the local URL — swap in your tunnel hostname, keeping the <span class="mono">/webhook/...</span> path. Publishing the hostname also publishes the editor login, so protect it with ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Access')} or keep n8n private with Tailscale and skip public webhooks.</p>`},
   ]},
 };
 /** The address this dashboard was opened on, if it's an IPv4 address; the guides show it. */
