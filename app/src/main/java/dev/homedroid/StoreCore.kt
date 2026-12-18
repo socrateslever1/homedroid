@@ -70,11 +70,12 @@ object StoreCore {
         "aria2" -> "/jsonrpc"
         "ntfy" -> "/v1/health"
         "capitalflow-cloud" -> "/version.json"
+        "n8n" -> "/healthz"
         else -> "/"
     }
 
     fun healthyHttp(id: String, status: Int): Boolean =
-        if (id in setOf("immich", "jellyfin", "aria2", "ntfy", "capitalflow-cloud")) status in 200..299
+        if (id in setOf("immich", "jellyfin", "aria2", "ntfy", "capitalflow-cloud", "n8n")) status in 200..299
         else status in 200..399 || status == 401 || status == 403
 
     val sources = mapOf(
