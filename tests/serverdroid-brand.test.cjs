@@ -9,7 +9,7 @@ test('public edition and technical version agree',()=>{
   assert.equal(b.edition,'Heitor');
   assert.ok(!('editionVersion' in b),'edition has no number: Heitor only');
   assert.equal(g.match(/versionName = "([^"]+)"/)[1],b.technicalVersion);
-  assert.equal(Number(g.match(/versionCode = (\d+)/)[1]),b.technicalVersion.split('.').reduce((a,n)=>a*100+Number(n),0)*10,'versionCode follows technicalVersion (2.0.8 -> 20080)');
+  assert.equal(Number(g.match(/versionCode = (\d+)/)[1]),b.technicalVersion.split('.').reduce((a,n,i)=>a+Number(n)*[10000,100,10][i],0),'versionCode follows technicalVersion (2.0.8 -> 20080)');
   assert.match(g,/else "dev\.homedroid"/);
   for(const dir of ['values','values-pt-rBR']){
     const x=read('app/src/main/res/'+dir+'/strings.xml');
