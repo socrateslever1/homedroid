@@ -40,20 +40,20 @@ A localização ainda é parcial: tela principal, configurações, navegação e
 
 **Aviso:** a distribuição 2.0.2 foi retirada. Não desinstale nem tente rebaixar uma instalação mais recente. A página oficial com o APK e os aplicativos disponíveis é https://socrateslever1.github.io/homedroid/
 
-**Versão Android publicada: [2.0.4](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.4) — Android 9+**
+**Versão Android publicada: [2.0.5](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.5) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.4/homedroid-2.0.4-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.4/homedroid-2.0.4-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.4/homedroid-2.0.4-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.4/homedroid-2.0.4-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.4/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
-**HomeDroid Store:** 19 serviços, pesquisa e instalação automática com verificação de compatibilidade. O Hermes Agent instala sua CLI ARM64 fixada e conecta à IA local pelo MCP. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado; o backend integral permanece experimental.
+**HomeDroid Store:** 20 serviços, pesquisa e instalação automática com verificação de compatibilidade. O Hermes Agent instala sua CLI ARM64 fixada e conecta à IA local pelo MCP. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado; o backend integral permanece experimental.
 
 **[Guia completo de uso](site/pt-br/guides/serverdroid/index.html):** configuração de todas as ferramentas, Hermes, Tailscale, Cloudflare Tunnel e publicação online segura.
 
@@ -91,6 +91,7 @@ O Desktop tem publicação independente; não há arquivos Desktop desta versão
 | Radicale | Calendários e contatos | 5232 |
 | ntfy | Notificações privadas | 2586 |
 | Mosquitto | Broker MQTT | 1883 |
+| n8n | Automação de fluxos | 5678 |
 | IPCam | Câmera IP e monitoramento | 8800 |
 | MCP | Integração com assistentes, desativada por padrão | 8800 |
 | Cluster | Gerenciamento de vários celulares | 8801 |
@@ -133,6 +134,7 @@ Valores aproximados do catálogo original, mantidos na unidade e redação de re
 | radicale | 30–80 MB | Baixo (estimativa) |
 | ntfy | 30–100 MB | Baixo (estimativa) |
 | mosquitto | 5–25 MB | Baixo (estimativa) |
+| n8n | 250–450 MB | Médio (estimativa) |
 
 ## Interface
 

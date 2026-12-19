@@ -3,6 +3,12 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.6 — n8n na loja
+
+- n8n entra no catálogo como aplicativo OCI pré-configurado (imagem oficial fixada, fuso America/Manaus, chave de criptografia gerada pela loja, dados preservados), com categoria Automação, guia de configuração no painel web e aviso de primeiro acesso.
+- Loja passa a 20 aplicativos na página institucional; README e registro da versão publicada atualizados para 2.0.5.
+- [Notas da versão](docs/releases/v2.0.6.md).
+
 ## 2.0.5 — CapitalFlow interno atualizando e página com os aplicativos
 
 - Corrige a atualização do CapitalFlow Cloud interno: o canal assinado publica em agenda e fica atrás da produção, então exigir igualdade exata com a produção impedia quase toda atualização. Agora instala o pacote assinado mais novo que o instalado, sem rebaixar.

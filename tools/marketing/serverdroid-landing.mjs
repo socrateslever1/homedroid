@@ -32,7 +32,8 @@ const storeCopy={
  radicale:['Produtividade','Calendários e contatos privados via CalDAV e CardDAV.'],
  ntfy:['Automação','Central privada de notificações push.'],
  mosquitto:['Automação','Servidor MQTT para sensores e automação residencial.'],
- stalwart:['Rede','Servidor de e-mail e administração de domínios.']
+ stalwart:['Rede','Servidor de e-mail e administração de domínios.'],
+ n8n:['Automação','Automação de fluxos com editor visual, pré-configurada para o celular.']
 };
 const featured=['capitalflow-cloud','hermes-agent'];
 
