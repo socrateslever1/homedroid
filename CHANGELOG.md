@@ -3,6 +3,13 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.7 — Rotinas esperando a IA local e fontes só públicas
+
+- Rotina de IA não falha mais na hora quando o chat ou o Hermes está usando o modelo local: espera a vez por até 5 minutos (registrando no log se desistir), e cada resposta do Hermes passa a ter teto de 1536 tokens para não segurar o modelo por ~10 minutos.
+- Fontes web/RSS das rotinas só leem endereços públicos: loopback, rede local e demais faixas não públicas são recusados depois de resolver o nome e em cada redirecionamento (máx. 5 saltos, seguidos manualmente); endereço local já é recusado ao salvar a fonte.
+- README e registro da versão publicada atualizados para 2.0.6.
+- [Notas da versão](docs/releases/v2.0.7.md).
+
 ## 2.0.6 — n8n na loja
 
 - n8n entra no catálogo como aplicativo OCI pré-configurado (imagem oficial fixada, fuso America/Manaus, chave de criptografia gerada pela loja, dados preservados), com categoria Automação, guia de configuração no painel web e aviso de primeiro acesso.

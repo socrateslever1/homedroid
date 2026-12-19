@@ -2,36 +2,36 @@
     {
         "assets": [
             {
-                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-arm64-v8a.apk",
-                "digest": "sha256:5aa503a0337604a1c1598fea32fe1a8afe323e0d75a579899a47b4056639e4d2",
-                "name": "homedroid-2.0.5-arm64-v8a.apk",
-                "size": 50273898,
+                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-arm64-v8a.apk",
+                "digest": "sha256:be0cd1d04c64f130504647a21461a69fb356e4d53c0b0c055e0484c6e6dfe2ce",
+                "name": "homedroid-2.0.6-arm64-v8a.apk",
+                "size": 50275882,
                 "state": "uploaded"
             },
             {
-                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-armeabi-v7a.apk",
-                "digest": "sha256:4f85dd3d5793c16a97bd4f14502e49b85780eae8195655ede1bac8e37175c95e",
-                "name": "homedroid-2.0.5-armeabi-v7a.apk",
-                "size": 53285620,
+                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-armeabi-v7a.apk",
+                "digest": "sha256:e269dde86ebfd2e4f79dcf1e01138abe2042270a2184bb6258f65510e73e5758",
+                "name": "homedroid-2.0.6-armeabi-v7a.apk",
+                "size": 53287608,
                 "state": "uploaded"
             },
             {
-                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-universal.apk",
-                "digest": "sha256:6cdd23de34d5fa738d7578086e9b22f5b6df7efbcab181fa2cc75044d862801c",
-                "name": "homedroid-2.0.5-universal.apk",
-                "size": 154610918,
+                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-universal.apk",
+                "digest": "sha256:aadb44e2d8f0b0dbe378719d60ddce21c0b7f194de083ae988e9aa775621bc59",
+                "name": "homedroid-2.0.6-universal.apk",
+                "size": 154612926,
                 "state": "uploaded"
             },
             {
-                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-x86_64.apk",
-                "digest": "sha256:0ec0bed94c866c9945202115aac9ea865bb5a59224c35090c9fe57aff1461a92",
-                "name": "homedroid-2.0.5-x86_64.apk",
-                "size": 54786930,
+                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-x86_64.apk",
+                "digest": "sha256:dcc3a6427b98e1c57cb878cfa93686de98717e0e54402c07d40f8f4f86e48a3b",
+                "name": "homedroid-2.0.6-x86_64.apk",
+                "size": 54788918,
                 "state": "uploaded"
             },
             {
-                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/SHA256SUMS",
-                "digest": "sha256:6fba6c532e9b396d7ac63ad7c15d9556943b2b9e6e846864e42bc368fe9bda84",
+                "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/SHA256SUMS",
+                "digest": "sha256:2d8aee36ab22f8a7fe9e0562535d1a771a011742272b7d201c38b5220176a7dc",
                 "name": "SHA256SUMS",
                 "size": 706,
                 "state": "uploaded"
@@ -39,6 +39,6 @@
         ],
         "draft": false,
         "prerelease": false,
-        "tag_name": "v2.0.5"
+        "tag_name": "v2.0.6"
     }
 ]

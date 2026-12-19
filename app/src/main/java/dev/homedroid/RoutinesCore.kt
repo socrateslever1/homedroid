@@ -5,6 +5,8 @@ import org.w3c.dom.Element
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.net.InetAddress
+import java.net.URL
 import java.nio.charset.Charset
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -233,5 +235,178 @@ object RoutineText {
     fun imapQuote(s: String): String {
         require(s.none { it == '\r' || it == '\n' || it == '\u0000' }) { "invalid characters" }
         return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+    }
+}
+
+/**
+ * The guard on the web/RSS sources a routine reads: only public http/https addresses, checked
+ * after the name is resolved and again at every redirect, so a feed cannot point the phone at
+ * itself or at the home network (SSRF) directly, through DNS, or through a redirect.
+ *
+ * Blocked, as not globally reachable: IPv4 0.0.0.0/8, 10/8, 100.64/10 (carrier NAT space,
+ * where provider equipment often lives), 127/8, 169.254/16, 172.16/12, 192.0.0.0/24,
+ * 192.0.2/24, 192.88.99/24, 192.168/16, 198.18/15, 198.51.100/24, 203.0.113/24 and 224/4
+ * (multicast, reserved, broadcast); IPv6 ::/128, ::1/128, 64:ff9b:1::/48 (local-use NAT64),
+ * 100::/64, 2001:db8::/32, 2001:20::/28, fc00::/7, fe80::/10, fec0::/10 and ff00::/8.
+ * IPv4 embedded in IPv6 (mapped ::ffff:a.b.c.d, compatible ::a.b.c.d, NAT64 64:ff9b::/96 and
+ * 6to4 2002::/16) is judged by the IPv4 rules, so a DNS64 network's synthetic public addresses
+ * still work while an embedded private one is refused.
+ *
+ * Known limit: the name is resolved here and again by the connection, so a name whose answer
+ * changes between the two (DNS rebinding) is not fully pinned. Pinning would mean connecting
+ * to the checked address while keeping TLS name verification, which HttpURLConnection cannot
+ * do; the check still stops fixed private targets and redirect-to-LAN, the realistic feed risks.
+ */
+object WebSources {
+    const val MAX_REDIRECTS = 5
+    private val REDIRECTS = setOf(301, 302, 303, 307, 308)
+
+    /** One HTTP answer as the transport saw it; [body] is only read for a 2xx answer. */
+    class Response(val status: Int, val location: String?, val body: ByteArray)
+
+    /** Whether a raw 4- or 16-byte address is outside the public internet (see the list above). */
+    fun blockedAddress(address: ByteArray): Boolean = when (address.size) {
+        4 -> blockedV4(address)
+        16 -> blockedV6(address)
+        else -> true // an address shape we do not understand is not read
+    }
+
+    private fun blockedV4(a: ByteArray): Boolean {
+        val x = a.map { it.toInt() and 0xff }
+        return when {
+            x[0] == 0 || x[0] == 10 || x[0] == 127 -> true
+            x[0] == 100 && x[1] in 64..127 -> true // 100.64/10 carrier-grade NAT
+            x[0] == 169 && x[1] == 254 -> true
+            x[0] == 172 && x[1] in 16..31 -> true
+            x[0] == 192 && x[1] == 0 && (x[2] == 0 || x[2] == 2) -> true
+            x[0] == 192 && x[1] == 88 && x[2] == 99 -> true
+            x[0] == 192 && x[1] == 168 -> true
+            x[0] == 198 && (x[1] in 18..19 || x[1] == 51 && x[2] == 100) -> true
+            x[0] == 203 && x[1] == 0 && x[2] == 113 -> true
+            x[0] >= 224 -> true
+            else -> false
+        }
+    }
+
+    private fun blockedV6(a: ByteArray): Boolean {
+        val x = a.map { it.toInt() and 0xff }
+        fun embedded(from: Int) = blockedV4(a.copyOfRange(from, from + 4))
+        return when {
+            // ::a.b.c.d (covers :: and ::1: their embedded form is in 0.0.0.0/8) and ::ffff:a.b.c.d
+            x.take(12).all { it == 0 } -> embedded(12)
+            x.take(10).all { it == 0 } && x[10] == 0xff && x[11] == 0xff -> embedded(12)
+            // NAT64: the well-known 64:ff9b::/96 embeds the IPv4 address; anything else under
+            // 64:ff9b::/32 (including local-use 64:ff9b:1::/48) is translation space, not a feed.
+            x[0] == 0x00 && x[1] == 0x64 && x[2] == 0xff && x[3] == 0x9b ->
+                if (x.subList(4, 12).all { it == 0 }) embedded(12) else true
+            x[0] == 0x20 && x[1] == 0x02 -> embedded(2) // 6to4
+            x[0] == 0x01 && x.subList(1, 8).all { it == 0 } -> true // 100::/64 discard-only
+            x[0] == 0x20 && x[1] == 0x01 && x[2] == 0x0d && x[3] == 0xb8 -> true // documentation
+            x[0] == 0x20 && x[1] == 0x01 && x[2] == 0 && x[3] and 0xf0 == 0x20 -> true // ORCHIDv2
+            x[0] and 0xfe == 0xfc -> true // fc00::/7 unique local
+            x[0] == 0xfe && x[1] and 0xc0 == 0x80 -> true // fe80::/10 link local
+            x[0] == 0xfe && x[1] and 0xc0 == 0xc0 -> true // fec0::/10 site local (deprecated)
+            x[0] == 0xff -> true // multicast
+            else -> false
+        }
+    }
+
+    private fun isLocalhost(host: String): Boolean {
+        val h = host.lowercase().removeSuffix(".")
+        return h == "localhost" || h.endsWith(".localhost")
+    }
+
+    /**
+     * The address a literal-IP [host] names, or null when [host] is a name to resolve. Numeric
+     * forms are parsed the inet_aton way (decimal, octal and hex parts, 1–4 parts: "127.1",
+     * "0177.0.0.1", "0x7f000001" are all loopback), the most permissive reading any resolver on
+     * the phone might use, so no spelling of a private address slips past as a "name". A numeric
+     * host that does not parse is refused instead of being handed to DNS.
+     */
+    fun literalAddress(host: String): ByteArray? {
+        val h = host.removeSurrounding("[", "]").removeSuffix(".")
+        if (h.contains(':')) {
+            if (h.contains('%')) throw IOException(blockedMessage(host)) // a zone id names a local interface
+            return try { InetAddress.getByName(h).address }
+                catch (_: Exception) { throw IOException("not a valid address: $host") }
+        }
+        val parts = h.split('.')
+        if (parts.none { it.isNotEmpty() } ||
+            !parts.all { it.matches(Regex("0[xX][0-9a-fA-F]+|[0-9]+")) }) return null
+        if (parts.size > 4) throw IOException("not a valid address: $host")
+        val values = parts.map { part ->
+            val v = try {
+                when {
+                    part.startsWith("0x", true) -> part.substring(2).toLong(16)
+                    part.length > 1 && part.startsWith("0") -> part.toLong(8)
+                    else -> part.toLong(10)
+                }
+            } catch (_: NumberFormatException) { throw IOException("not a valid address: $host") }
+            v
+        }
+        // inet_aton: all but the last part are single bytes; the last fills the rest.
+        val lastLimit = 1L shl (8 * (5 - values.size))
+        if (values.dropLast(1).any { it > 255 } || values.last() >= lastLimit)
+            throw IOException("not a valid address: $host")
+        var address = values.last()
+        values.dropLast(1).forEachIndexed { i, v -> address = address or (v shl (24 - 8 * i)) }
+        return ByteArray(4) { (address shr (24 - 8 * it)).toByte() }
+    }
+
+    private fun blockedMessage(host: String) =
+        "$host is on this phone or the local network; routines only read public web addresses"
+
+    /**
+     * Validates [url] for reading: http/https, no user name, and every address [resolve] returns
+     * for its host public — one private answer refuses the whole name, so a name cannot answer
+     * public here and private to the connection by round-robin. Returns the parsed URL.
+     */
+    fun check(url: String, resolve: (String) -> List<ByteArray>): URL {
+        val parsed = try { URL(url) } catch (_: Exception) { throw IOException("not a web address: $url") }
+        if (parsed.protocol != "http" && parsed.protocol != "https") throw IOException("only web addresses")
+        if (parsed.userInfo != null) throw IOException("web addresses with a user name are not read")
+        val host = parsed.host?.takeIf { it.isNotEmpty() } ?: throw IOException("only web addresses")
+        if (isLocalhost(host)) throw IOException(blockedMessage(host))
+        val addresses = literalAddress(host)?.let { listOf(it) } ?: resolve(host)
+        if (addresses.isEmpty()) throw IOException("could not look up $host")
+        if (addresses.any(::blockedAddress)) throw IOException(blockedMessage(host))
+        return parsed
+    }
+
+    /**
+     * Whether [url]'s host is already known to be local without asking DNS (localhost or a
+     * literal private address), for refusing a source when it is saved rather than when it runs.
+     * Names are judged at fetch time by [check], when their addresses are known.
+     */
+    fun blockedLiteral(url: String): Boolean = try {
+        val host = URL(url).host.orEmpty()
+        isLocalhost(host) || literalAddress(host)?.let(::blockedAddress) == true
+    } catch (_: Exception) { true }
+
+    /**
+     * GETs [url] through [transport], following redirects by hand: automatic following is off in
+     * the transport, each hop (relative ones included) is validated by [check] before it is
+     * requested, and more than [maxRedirects] hops is refused. A non-2xx answer that is not a
+     * redirect fails as "HTTP <status>", as the old direct read did.
+     */
+    fun fetch(
+        url: String,
+        resolve: (String) -> List<ByteArray>,
+        transport: (URL) -> Response,
+        maxRedirects: Int = MAX_REDIRECTS,
+    ): ByteArray {
+        var current = check(url, resolve)
+        var redirects = 0
+        while (true) {
+            val response = transport(current)
+            val location = response.location?.takeIf { it.isNotBlank() }
+            if (response.status in REDIRECTS && location != null) {
+                if (++redirects > maxRedirects) throw IOException("too many redirects")
+                current = check(URL(current, location).toString(), resolve)
+                continue
+            }
+            if (response.status !in 200..299) throw IOException("HTTP ${response.status}")
+            return response.body
+        }
     }
 }
