@@ -1,4 +1,4 @@
-# ServerDroid Desktop — Heitor 2.0
+# ServerDroid Desktop — Heitor
 
 Aplicativo auxiliar leve em Rust (um único binário estático de ~1 MB, sem runtime externo) que conecta o computador ao celular rodando **ServerDroid** (edição brasileira do projeto original [Homedroid](https://github.com/sudiptacmd/homedroid)):
 

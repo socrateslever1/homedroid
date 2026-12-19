@@ -41,7 +41,7 @@ export function renderLanding(brand,release,catalog=[]){
  const origin='https://socrateslever1.github.io/homedroid';
  const github='https://github.com/socrateslever1/homedroid';
  const ready=release && release.version === brand.technicalVersion;
- const edition=escape(brand.edition+' '+brand.editionVersion);
+ const edition=escape(brand.edition);
  const labels={'arm64-v8a':['ARM64','Celulares modernos'],'armeabi-v7a':['ARM 32 bits','Aparelhos antigos'],'x86_64':['x86_64','Emuladores compatíveis'],universal:['Universal','Todas as arquiteturas incluídas']};
  const apkLink=a=>'<a class="apk" href="'+escape(a.url)+'">'+icon('download')+'<span><strong>'+labels[a.abi][0]+'</strong><small>'+labels[a.abi][1]+'</small></span><span aria-hidden="true">↓</span></a>';
  const primary=release?.apk.find(a=>a.abi==='arm64-v8a');

@@ -3,7 +3,7 @@ name = "homedroid-desktop"
 version = "2.0.1"
 edition = "2021"
 license = "GPL-3.0-only"
-description = "ServerDroid Desktop (Heitor 2.0): lightweight webcam and MacroPads companion"
+description = "ServerDroid Desktop (Heitor): lightweight webcam and MacroPads companion"
 
 [workspace]
 members = ["vcam-win"]

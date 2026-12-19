@@ -3,6 +3,13 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.8 — Versão Heitor, sem número de edição
+
+- Correção de marca (ordem do mantenedor, 19/12/2026): a edição se chama só **Heitor**. O número de edição saiu do aplicativo, da página oficial, do Desktop, do README e do nome das próximas versões; títulos de versões passadas ficam como histórico.
+- Numeração técnica contínua: esta versão é a 2.0.8.
+- README e registro da versão publicada atualizados para a 2.0.7.
+- [Notas da versão](docs/releases/v2.0.8.md).
+
 ## 2.0.7 — Rotinas esperando a IA local e fontes só públicas
 
 - Rotina de IA não falha mais na hora quando o chat ou o Hermes está usando o modelo local: espera a vez por até 5 minutos (registrando no log se desistir), e cada resposta do Hermes passa a ter teto de 1536 tokens para não segurar o modelo por ~10 minutos.

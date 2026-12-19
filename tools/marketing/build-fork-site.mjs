@@ -59,7 +59,7 @@ function localize(html, faq = false, landing = true) {
   s = s.replace('base livre do ServerDroid', 'base livre do HomeDroid');
   if (!faq && landing) {
     const released = release?.version === brand.technicalVersion;
-    const edition = brand.edition + ' ' + brand.editionVersion + (released ? '' : ' · em preparação');
+    const edition = brand.edition + (released ? '' : ' · em preparação');
     s = s.replace('</main>', '<section class="wrap section"><h2>ServerDroid — '+edition+'</h2><p>Um servidor no Android.</p><p>Versão '+edition+'</p></section></main>');
     if (released) s = s.replace('<h2>ServerDroid '+release.version+'</h2>', '<h2>ServerDroid — '+edition+'</h2><p>Versão técnica '+release.version+'</p>');
   }
