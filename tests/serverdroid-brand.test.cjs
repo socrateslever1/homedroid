@@ -9,7 +9,7 @@ test('public edition and technical version agree',()=>{
   assert.equal(b.edition,'Heitor');
   assert.ok(!('editionVersion' in b),'edition has no number: Heitor only');
   assert.equal(g.match(/versionName = "([^"]+)"/)[1],b.technicalVersion);
-  assert.ok(Number(g.match(/versionCode = (\d+)/)[1])>=10000);
+  assert.equal(Number(g.match(/versionCode = (\d+)/)[1]),b.technicalVersion.split('.').reduce((a,n)=>a*100+Number(n),0)*10,'versionCode follows technicalVersion (2.0.8 -> 20080)');
   assert.match(g,/else "dev\.homedroid"/);
   for(const dir of ['values','values-pt-rBR']){
     const x=read('app/src/main/res/'+dir+'/strings.xml');
@@ -48,9 +48,10 @@ test('no numbered edition on current surfaces (history keeps its titles)',()=>{
     'desktop/Cargo.toml','docs/BRAND_STANDARD.md','site/img/serverdroid-social.svg',
     'app/src/main/assets/brand-release.json',
     'app/src/main/res/values/strings.xml','app/src/main/res/values-pt-rBR/strings.xml',
-    'tools/marketing/serverdroid-landing.mjs','tools/marketing/build-fork-site.mjs'
+    'tools/marketing/serverdroid-landing.mjs','tools/marketing/build-fork-site.mjs',
+    'site/pt-br/index.html','docs/releases/v'+JSON.parse(read('app/src/main/assets/brand-release.json')).technicalVersion+'.md'
   ];
-  for(const f of surfaces) assert.doesNotMatch(read(f),/Heitor \d|editionVersion/,f);
+  for(const f of surfaces) assert.doesNotMatch(read(f),/heitor[\s-]+\d|editionVersion/i,f);
   assert.match(read('README.md'),/^# ServerDroid — Heitor$/m);
   // PENDENTE (token sem escopo workflow): em .github/workflows/release.yml,
   // trocar jq -r '.edition + " " + .editionVersion' por jq -r '.edition'
