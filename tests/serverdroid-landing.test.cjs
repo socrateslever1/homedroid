@@ -8,7 +8,7 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const release=selectAndroidRelease(JSON.parse(fs.readFileSync('tools/marketing/published-android.json','utf8')));
  const catalog=JSON.parse(fs.readFileSync('app/src/main/assets/apps.json','utf8'));
  const html=renderLanding(brand,release,catalog);
- const edition=brand.edition+' '+brand.editionVersion;
+ const edition=brand.edition;
  assert.notEqual(release.version,brand.technicalVersion,'fixture stays on the last safe published release');
  assert.ok(html.includes(edition+' · Nova versão em publicação'));
  assert.ok(html.includes('ServerDroid — '+edition));
@@ -20,6 +20,9 @@ test('new landing page marks the published APK edition and keeps the planned fal
  assert.match(html,/<details class="other-apks"><summary>Outras arquiteturas<\/summary>/);
  assert.ok(html.indexOf(release.apk.find(a=>a.abi==='arm64-v8a').url)<html.indexOf('<details class="other-apks">'));
  assert.ok(html.includes('Versão '+edition));
+ assert.ok(html.includes('<title>ServerDroid — Heitor</title>'));
+ assert.ok(html.includes('EDIÇÃO HEITOR'));
+ assert.doesNotMatch(html,/Heitor \d/);
  assert.doesNotMatch(html,/Em homenagem a/);
  assert.match(html,/Sudipta Goswami/);
  assert.match(html,/Sócrates Lever/);
@@ -35,6 +38,9 @@ test('new landing page marks the published APK edition and keeps the planned fal
  const published=selectAndroidRelease([candidate]);
  const ready=renderLanding(brand,published,catalog);
  assert.ok(ready.includes(edition+' · Disponível'));
+ assert.ok(ready.includes('Heitor · Disponível'));
+ assert.doesNotMatch(ready,/Heitor \d/);
+ assert.doesNotMatch(renderLanding(brand,null,catalog),/Heitor \d/);
  for(const a of published.apk) assert.ok(ready.includes(a.url));
  assert.ok(ready.includes(published.checksums));
  assert.equal(selectAndroidRelease([{...candidate,assets:candidate.assets.slice(0,-1)}]),null);

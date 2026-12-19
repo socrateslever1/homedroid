@@ -9,7 +9,7 @@ mod ui;
 
 use std::{io, sync::atomic::Ordering, time::Duration};
 
-const HELP: &str = "ServerDroid Desktop (Heitor 2.0): webcam + MacroPads companion for ServerDroid
+const HELP: &str = "ServerDroid Desktop (Heitor): webcam + MacroPads companion for ServerDroid
 
 Usage:
   homedroid-desktop [ui]                    Open the local control page (also runs MacroPads)
@@ -197,7 +197,7 @@ fn run() -> io::Result<()> {
         }
         "--version" | "-V" => {
             println!(
-                "ServerDroid Desktop (Heitor 2.0) — homedroid-desktop {}",
+                "ServerDroid Desktop (Heitor) — homedroid-desktop {}",
                 env!("CARGO_PKG_VERSION")
             );
             Ok(())

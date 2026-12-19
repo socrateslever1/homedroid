@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.8",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Correção de marca: a edição se chama só Heitor, sem número, em todo o aplicativo, página oficial, Desktop e nome das próximas versões; a numeração técnica continua (2.0.8).",
+        "README e registro da versão publicada atualizados para a 2.0.7."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Brand fix: the edition is called simply Heitor, with no number, across the app, official page, Desktop and future release names; technical numbering continues (2.0.8).",
+        "README and the published-release record updated to 2.0.7."
+      ]
+    }
+  },
+  {
     "version": "2.0.7",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",
