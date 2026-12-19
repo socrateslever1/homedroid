@@ -40,16 +40,16 @@ A localização ainda é parcial: tela principal, configurações, navegação e
 
 **Aviso:** a distribuição 2.0.2 foi retirada. Não desinstale nem tente rebaixar uma instalação mais recente. A página oficial com o APK e os aplicativos disponíveis é https://socrateslever1.github.io/homedroid/
 
-**Versão Android publicada: [2.0.5](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.5) — Android 9+**
+**Versão Android publicada: [2.0.6](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.6) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/homedroid-2.0.5-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/homedroid-2.0.6-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.5/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.6/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 

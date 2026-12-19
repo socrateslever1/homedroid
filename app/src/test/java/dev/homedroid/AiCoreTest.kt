@@ -140,4 +140,52 @@ class AiCoreTest {
         }
         assertEquals(AiCore.CATALOG.size, AiCore.CATALOG.map { it.id }.toSet().size)
     }
+
+    @Test fun aRoutineWaitsForABusyLocalModelAndGetsItsTurn() {
+        var now = 0L
+        val log = mutableListOf<String>()
+        // Chat/Hermes holds the model for the first 90 seconds, then frees it.
+        val got = AiCore.awaitLocal({ now >= 90_000 }, AiCore.ROUTINE_WAIT_MS,
+            nowMs = { now }, sleepMs = { now += it }, log = log::add)
+        assertTrue(got)
+        assertEquals(90_000L, now)
+        assertTrue(log.isEmpty())
+    }
+
+    @Test fun aRoutineGivesUpAfterTheWaitAndLogsIt() {
+        var now = 0L
+        val log = mutableListOf<String>()
+        val got = AiCore.awaitLocal({ false }, AiCore.ROUTINE_WAIT_MS,
+            nowMs = { now }, sleepMs = { now += it }, log = log::add)
+        assertFalse(got)
+        assertEquals(AiCore.ROUTINE_WAIT_MS, now)
+        assertEquals(1, log.size)
+        assertTrue(log[0], log[0].contains("stayed busy for 300 s"))
+    }
+
+    @Test fun withoutAWaitABusyModelFailsAtOnce() {
+        var slept = false
+        val log = mutableListOf<String>()
+        assertFalse(AiCore.awaitLocal({ false }, 0, nowMs = { 0 }, sleepMs = { slept = true }, log = log::add))
+        assertTrue(AiCore.awaitLocal({ true }, 0, nowMs = { 0 }, sleepMs = { slept = true }, log = log::add))
+        assertFalse(slept)
+        assertTrue(log.isEmpty())
+    }
+
+    @Test fun hermesAnswersAreCappedWhicheverFieldAsks() {
+        val cap = AiCore.HERMES_MAX_TOKENS
+        fun capped(body: JSONObject) = AiCore.clampMaxTokens(body, cap).getInt("max_tokens")
+        assertEquals(cap, capped(JSONObject())) // no limit asked
+        assertEquals(100, capped(JSONObject().put("max_tokens", 100))) // smaller ask kept
+        assertEquals(cap, capped(JSONObject().put("max_tokens", 999_999)))
+        assertEquals(cap, capped(JSONObject().put("max_tokens", -1))) // llama.cpp reads -1 as unlimited
+        assertEquals(cap, capped(JSONObject().put("max_tokens", "lots")))
+        assertEquals(cap, capped(JSONObject().put("n_predict", 999_999))) // no walking around via another field
+        assertEquals(50, capped(JSONObject().put("max_tokens", 999_999).put("max_completion_tokens", 50)))
+        val body = JSONObject().put("max_tokens", 999_999)
+        val out = AiCore.clampMaxTokens(body, cap)
+        assertEquals(cap, out.getInt("max_completion_tokens"))
+        assertEquals(cap, out.getInt("n_predict"))
+        assertEquals(999_999, body.getInt("max_tokens")) // the caller's body is untouched
+    }
 }

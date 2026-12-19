@@ -91,4 +91,134 @@ class RoutinesCoreTest {
         val s = RoutineText.weather("Dhaka", o)
         assertTrue(s, s.contains("light rain") && s.contains("22.1 to 29.8") && s.contains("80%"))
     }
+
+    // --- web/RSS source guard ---------------------------------------------------------------
+
+    private fun ip(vararg parts: Int) = ByteArray(parts.size) { parts[it].toByte() }
+    private val publicIp = ip(93, 184, 216, 34)
+
+    @Test fun publicSourcesAreRead() {
+        val resolve = { _: String -> listOf(publicIp) }
+        assertEquals("example.com", WebSources.check("https://example.com/feed", resolve).host)
+        val body = WebSources.fetch("https://example.com/feed", resolve,
+            transport = { WebSources.Response(200, null, "feed".toByteArray()) })
+        assertEquals("feed", String(body))
+        // Public literal addresses need no lookup.
+        val noLookup = { _: String -> throw AssertionError("literal address resolved") }
+        WebSources.check("http://8.8.8.8/feed", noLookup)
+        WebSources.check("http://[2606:4700:4700::1111]/feed", noLookup)
+    }
+
+    @Test fun privateLoopbackAndLocalAddressesAreBlocked() {
+        for (address in listOf(
+            ip(127, 0, 0, 1), ip(10, 0, 0, 5), ip(172, 16, 0, 1), ip(172, 31, 255, 1),
+            ip(192, 168, 1, 1), ip(169, 254, 169, 254), ip(100, 64, 0, 1), ip(0, 0, 0, 0),
+            ip(198, 18, 0, 1), ip(224, 0, 0, 1), ip(255, 255, 255, 255),
+        )) assertTrue(address.joinToString("."), WebSources.blockedAddress(address))
+        for (address in listOf(publicIp, ip(8, 8, 8, 8), ip(172, 32, 0, 1), ip(100, 128, 0, 1)))
+            assertFalse(address.joinToString("."), WebSources.blockedAddress(address))
+        // IPv6: loopback, unique local, link local, and IPv4-mapped/NAT64/6to4 embeddings.
+        assertTrue(WebSources.blockedAddress(ByteArray(16).also { it[15] = 1 })) // ::1
+        assertTrue(WebSources.blockedAddress(ByteArray(16))) // ::
+        assertTrue(WebSources.blockedAddress(ip(0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)))
+        assertTrue(WebSources.blockedAddress(ip(0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)))
+        val mapped = ByteArray(16).also { it[10] = 0xff.toByte(); it[11] = 0xff.toByte() }
+        assertTrue(WebSources.blockedAddress(mapped.copyOf().also { ip(127, 0, 0, 1).copyInto(it, 12) }))
+        assertFalse(WebSources.blockedAddress(mapped.copyOf().also { ip(8, 8, 8, 8).copyInto(it, 12) }))
+        val nat64 = ip(0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0, 169, 254, 169, 254)
+        assertTrue(WebSources.blockedAddress(nat64))
+        assertFalse(WebSources.blockedAddress(nat64.copyOf().also { publicIp.copyInto(it, 12) }))
+    }
+
+    @Test fun namesAreJudgedByEveryAddressTheyResolveTo() {
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.check("https://feed.example/rss") { listOf(ip(192, 168, 0, 10)) }
+        }
+        // One private answer among public ones refuses the name.
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.check("https://feed.example/rss") { listOf(publicIp, ip(127, 0, 0, 1)) }
+        }
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.check("https://feed.example/rss") { emptyList() }
+        }
+        // localhost is refused without asking DNS at all.
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.check("http://localhost:8090/feed") { throw AssertionError("localhost resolved") }
+        }
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.check("http://printer.localhost./feed") { listOf(publicIp) }
+        }
+    }
+
+    @Test fun literalSpellingsOfLocalAddressesAreBlocked() {
+        val noLookup = { _: String -> throw AssertionError("literal address resolved") }
+        for (url in listOf(
+            "http://127.0.0.1/feed", "http://127.1/feed", "http://0177.0.0.1/feed",
+            "http://0x7f000001/feed", "http://2130706433/feed", "http://0.0.0.0/feed",
+            "http://[::1]/feed", "http://[fe80::1]/feed", "http://[::ffff:127.0.0.1]/feed",
+            "http://192.168.1.1/feed", "http://100.64.1.1/feed",
+        )) assertThrows(url, java.io.IOException::class.java) { WebSources.check(url, noLookup) }
+        assertThrows(java.io.IOException::class.java) { WebSources.check("ftp://example.com/feed") { listOf(publicIp) } }
+        assertThrows(java.io.IOException::class.java) { WebSources.check("https://user@example.com/feed") { listOf(publicIp) } }
+        // The same judgement at save time, without DNS.
+        assertTrue(WebSources.blockedLiteral("http://192.168.1.1/feed"))
+        assertTrue(WebSources.blockedLiteral("http://localhost/feed"))
+        assertFalse(WebSources.blockedLiteral("https://example.com/feed"))
+        assertFalse(WebSources.blockedLiteral("http://8.8.8.8/feed"))
+    }
+
+    @Test fun redirectsAreValidatedHopByHop() {
+        val resolve = { _: String -> listOf(publicIp) }
+        // A redirect to a local address is refused and never requested.
+        var requested = mutableListOf<String>()
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.fetch("https://example.com/feed", resolve, transport = { url ->
+                requested += url.toString()
+                WebSources.Response(302, "http://169.254.169.254/latest/meta-data/", ByteArray(0))
+            })
+        }
+        assertEquals(listOf("https://example.com/feed"), requested)
+        // A redirect to a name that resolves privately is refused too.
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.fetch("https://example.com/feed",
+                resolve = { host -> if (host == "example.com") listOf(publicIp) else listOf(ip(10, 0, 0, 1)) },
+                transport = { WebSources.Response(301, "https://inside.example/feed", ByteArray(0)) })
+        }
+        // Relative redirects to public addresses are followed.
+        val body = WebSources.fetch("https://example.com/old", resolve, transport = { url ->
+            if (url.path == "/old") WebSources.Response(302, "/new", ByteArray(0))
+            else WebSources.Response(200, null, "ok".toByteArray())
+        })
+        assertEquals("ok", String(body))
+        // A redirect to another scheme is refused.
+        assertThrows(java.io.IOException::class.java) {
+            WebSources.fetch("https://example.com/feed", resolve,
+                transport = { WebSources.Response(302, "file:///etc/passwd", ByteArray(0)) })
+        }
+    }
+
+    @Test fun redirectChainsStopAtFiveHops() {
+        val resolve = { _: String -> listOf(publicIp) }
+        var hops = 0
+        val body = WebSources.fetch("https://example.com/0", resolve, transport = {
+            if (++hops <= WebSources.MAX_REDIRECTS) WebSources.Response(302, "/$hops", ByteArray(0))
+            else WebSources.Response(200, null, "done".toByteArray())
+        })
+        assertEquals("done", String(body))
+        var endless = 0
+        val e = assertThrows(java.io.IOException::class.java) {
+            WebSources.fetch("https://example.com/0", resolve, transport = {
+                endless++
+                WebSources.Response(302, "/next", ByteArray(0))
+            })
+        }
+        assertTrue(e.message!!, e.message!!.contains("too many redirects"))
+        assertEquals(WebSources.MAX_REDIRECTS + 1, endless)
+        // A non-2xx answer that is not a redirect keeps the old error shape.
+        val notFound = assertThrows(java.io.IOException::class.java) {
+            WebSources.fetch("https://example.com/feed", resolve,
+                transport = { WebSources.Response(404, null, ByteArray(0)) })
+        }
+        assertEquals("HTTP 404", notFound.message)
+    }
 }

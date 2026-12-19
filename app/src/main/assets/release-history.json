@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.7",
+    "pt": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "Rotinas de IA esperam a vez do modelo local por até 5 minutos quando o chat ou o Hermes está usando, em vez de falhar na hora; respostas do Hermes têm limite de tamanho para não segurar o modelo.",
+        "Fontes web/RSS das rotinas só leem endereços públicos: destinos no próprio celular ou na rede local são recusados, inclusive por redirecionamento."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor 2.0",
+      "notes": [
+        "AI routines wait up to 5 minutes for the local model when chat or Hermes is using it, instead of failing at once; Hermes answers are size-capped so they cannot hold the model.",
+        "Routine web/RSS sources only read public addresses: targets on the phone itself or the local network are refused, including through redirects."
+      ]
+    }
+  },
+  {
     "version": "2.0.6",
     "pt": {
       "title": "ServerDroid — Heitor 2.0",

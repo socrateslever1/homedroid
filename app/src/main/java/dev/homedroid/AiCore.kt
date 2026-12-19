@@ -53,6 +53,66 @@ object AiCore {
     const val PORT = 8090
     const val LOCAL_PORT = 8091
 
+    /**
+     * How long a routine waits for the local model when chat or Hermes is using it, instead of
+     * failing at once. Five minutes covers one capped Hermes answer (see [HERMES_MAX_TOKENS])
+     * at the slowest usable writing speed, without holding the routine queue forever.
+     */
+    const val ROUTINE_WAIT_MS = 300_000L
+
+    /**
+     * Most tokens one Hermes answer may write. Hermes is an agent, so it needs room for a tool
+     * call and a reply; at roughly 5–10 tokens/s on a phone, 1536 tokens hold the model for
+     * about 2½–5 minutes instead of the ~10 minutes an uncapped answer can take (the local
+     * read timeout). A truncated answer comes back with finish_reason "length" and the agent
+     * can ask to continue.
+     */
+    const val HERMES_MAX_TOKENS = 1536
+
+    /**
+     * Tries [tryAcquire] now and, while it keeps failing, again every [pollMs] until [waitMs]
+     * has passed; true when a try succeeds. With [waitMs] 0 this is a single try, as chat and
+     * the MCP agent expect. Giving up after actually waiting is written to [log] so a routine
+     * that skipped its turn leaves a trace. Clock, sleeping and the log are parameters so tests
+     * need no real time. An interrupt from [sleepMs] propagates to the caller.
+     */
+    fun awaitLocal(
+        tryAcquire: () -> Boolean,
+        waitMs: Long,
+        pollMs: Long = 1_000,
+        nowMs: () -> Long,
+        sleepMs: (Long) -> Unit,
+        log: (String) -> Unit,
+    ): Boolean {
+        if (tryAcquire()) return true
+        if (waitMs <= 0) return false
+        val deadline = nowMs() + waitMs
+        while (true) {
+            val remaining = deadline - nowMs()
+            if (remaining <= 0) break
+            sleepMs(minOf(pollMs, remaining))
+            if (tryAcquire()) return true
+        }
+        log("AI: local model stayed busy for ${waitMs / 1000} s; giving up")
+        return false
+    }
+
+    /**
+     * A copy of [body] whose answer is capped at [cap] tokens. Every spelling llama.cpp and
+     * OpenAI clients use is clamped (`max_tokens`, `max_completion_tokens`, `n_predict`), so a
+     * client cannot walk around the cap with another field; a missing, non-numeric or
+     * non-positive value counts as uncapped (llama.cpp reads -1 as "no limit") and becomes the
+     * cap. A smaller request is kept as asked.
+     */
+    fun clampMaxTokens(body: JSONObject, cap: Int): JSONObject {
+        val asked = listOf("max_tokens", "max_completion_tokens", "n_predict")
+            .mapNotNull { (body.opt(it) as? Number)?.toInt()?.takeIf { n -> n > 0 } }
+            .minOrNull()
+        val limit = minOf(asked ?: cap, cap)
+        return JSONObject(body.toString())
+            .put("max_tokens", limit).put("max_completion_tokens", limit).put("n_predict", limit).put("n", 1)
+    }
+
     private const val HF = "https://huggingface.co"
     val CATALOG = listOf(
         LocalModel("qwen2.5-0.5b", "Qwen2.5 0.5B Instruct", "$HF/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",

@@ -209,8 +209,12 @@ class Ai(context: Context) {
         }
     }
 
-    /** Forwards an OpenAI chat request, streaming the answer (server-sent events when asked). */
-    fun proxyChat(body: JSONObject, localOnly: Boolean = false): Response {
+    /**
+     * Forwards an OpenAI chat request, streaming the answer (server-sent events when asked).
+     * Interactive callers never queue: a busy local model answers 429 at once. [maxTokensCap]
+     * bounds one answer's length (Hermes), so an agent cannot hold the model for ~10 minutes.
+     */
+    fun proxyChat(body: JSONObject, localOnly: Boolean = false, maxTokensCap: Int? = null): Response {
         val t = try { target(body.optString("model"), localOnly) } catch (e: IllegalArgumentException) {
             return Response.error(404, e.message ?: "Unknown model")
         } catch (e: IllegalStateException) { return Response.error(503, e.message ?: "Not available") }
@@ -219,7 +223,7 @@ class Ai(context: Context) {
         var handedOff = false
         try {
             if (t.local) checkLocalResources()
-            val active = open(t, body)
+            val active = open(t, maxTokensCap?.let { AiCore.clampMaxTokens(body, it) } ?: body)
             conn = active
             val status = active.responseCode
             if (status !in 200..299) {
@@ -259,13 +263,25 @@ class Ai(context: Context) {
     fun chat(model: String, messages: JSONArray, maxTokens: Int = 700): Pair<String, AiCore.Target> {
         val t = target(model)
         val body = JSONObject().put("messages", messages).put("stream", false).put("max_tokens", maxTokens).put("temperature", 0.3)
-        return AiCore.content(complete(t, body)) to t
+        return AiCore.content(complete(t, body, AiCore.ROUTINE_WAIT_MS)) to t
     }
 
-    /** One non-streaming chat completion, whole: the MCP agent reads its tool calls. */
-    fun complete(t: AiCore.Target, body: JSONObject): JSONObject {
+    /**
+     * One non-streaming chat completion, whole: the MCP agent reads its tool calls. A busy local
+     * model is waited for up to [waitMs] (routines pass [AiCore.ROUTINE_WAIT_MS], so a chat or
+     * Hermes answer in progress no longer fails the routine); the default 0 keeps the old
+     * fail-at-once behaviour for interactive callers. Giving up is logged by [AiCore.awaitLocal].
+     */
+    fun complete(t: AiCore.Target, body: JSONObject, waitMs: Long = 0): JSONObject {
         if (!t.local) return completeRequest(t, body)
-        if (!localCompletionLock.tryAcquire()) throw IOException("Local AI is busy")
+        val acquired = try {
+            AiCore.awaitLocal(localCompletionLock::tryAcquire, waitMs,
+                nowMs = { System.nanoTime() / 1_000_000 }, sleepMs = { Thread.sleep(it) }, log = Jobs::line)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw IOException("Interrupted while waiting for the local AI")
+        }
+        if (!acquired) throw IOException("Local AI is busy")
         try {
             checkLocalResources()
             return completeRequest(t, body)
@@ -297,7 +313,8 @@ class Ai(context: Context) {
                     put(JSONObject().put("id", it).put("object", "model").put("owned_by", "ServerDroid")
                         .put("context_length", cfg.contextSize))
                 } }))
-            r.method == "POST" && r.path == "/v1/chat/completions" -> proxyChat(r.json(), localOnly = true)
+            r.method == "POST" && r.path == "/v1/chat/completions" ->
+                proxyChat(r.json(), localOnly = true, maxTokensCap = AiCore.HERMES_MAX_TOKENS)
             else -> Response.error(404, "No such Hermes endpoint")
         }
     }

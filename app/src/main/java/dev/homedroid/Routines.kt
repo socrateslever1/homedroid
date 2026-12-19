@@ -10,6 +10,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 import java.net.URLEncoder
 import java.time.ZonedDateTime
@@ -132,9 +133,11 @@ class Routines(context: Context, private val ai: Ai) {
         val target = ai.target(model, localOnly = r.optBoolean("localOnly", false))
         if (r.optBoolean("localOnly", false) && !target.local) throw IOException("Routine requires a local model")
         // Resolve once: sensitive input must not fall back to a cloud model mid-run.
+        // A routine waits its turn for the local model (chat/Hermes may be mid-answer) instead
+        // of failing; each call waits up to the limit, and giving up is logged in Ai.
         fun complete(messages: JSONArray, maxTokens: Int): String =
             AiCore.content(ai.complete(target, JSONObject().put("messages", messages).put("stream", false)
-                .put("max_tokens", maxTokens).put("temperature", 0.3)))
+                .put("max_tokens", maxTokens).put("temperature", 0.3), AiCore.ROUTINE_WAIT_MS))
         val sources = r.optJSONArray("sources") ?: JSONArray()
         if ((0 until sources.length()).any { sources.getJSONObject(it).optString("type") == "email" } &&
             !target.local && !r.optBoolean("cloudEmail")) throw IOException("Email requires a local model")
@@ -205,22 +208,29 @@ class Routines(context: Context, private val ai: Ai) {
         else -> throw IOException("unknown source")
     }
 
-    private fun get(url: String): ByteArray {
-        require(url.startsWith("https://") || url.startsWith("http://")) { "only web addresses" }
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "Homedroid/0.9 (+https://github.com/sudiptacmd/homedroid)")
-        }
-        try {
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
-            return conn.inputStream.use { s ->
-                val out = java.io.ByteArrayOutputStream()
-                val buf = ByteArray(1 shl 14)
-                while (out.size() < 2_000_000) { val n = s.read(buf); if (n < 0) break; out.write(buf, 0, n) }
-                out.toByteArray()
+    /**
+     * Reads a public web address (feed, page, weather): [WebSources] refuses loopback/private
+     * targets after resolving the name and at every redirect, which is followed by hand here —
+     * automatic following would jump to a local address unchecked.
+     */
+    private fun get(url: String): ByteArray = WebSources.fetch(url,
+        resolve = { host -> InetAddress.getAllByName(host).map { it.address } },
+        transport = { target ->
+            val conn = (target.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = false
+                setRequestProperty("User-Agent", "Homedroid/0.9 (+https://github.com/sudiptacmd/homedroid)")
             }
-        } finally { conn.disconnect() }
-    }
+            try {
+                val status = conn.responseCode
+                if (status !in 200..299) WebSources.Response(status, conn.getHeaderField("Location"), ByteArray(0))
+                else WebSources.Response(status, null, conn.inputStream.use { s ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(1 shl 14)
+                    while (out.size() < 2_000_000) { val n = s.read(buf); if (n < 0) break; out.write(buf, 0, n) }
+                    out.toByteArray()
+                })
+            } finally { conn.disconnect() }
+        })
 
     private fun phoneStatus(): String {
         val d = Device(ctx)
@@ -397,6 +407,9 @@ class Routines(context: Context, private val ai: Ai) {
                 "rss", "web" -> {
                     val url = s.optString("url").trim()
                     if (!Regex("https?://[^\\s]{3,500}").matches(url)) return Response.error(400, "Enter a web address like https://example.com/feed")
+                    // A name is judged when the routine runs (its addresses are known then); an
+                    // address that is already local is refused now, with the reason.
+                    if (WebSources.blockedLiteral(url)) return Response.error(400, "That address is on this phone or your local network; routines only read public web addresses")
                     sources.put(JSONObject().put("type", s.getString("type")).put("url", url))
                 }
                 "weather" -> {
