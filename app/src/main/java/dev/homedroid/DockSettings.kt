@@ -42,7 +42,7 @@ class DockSettings(private val screen: DockScreen, private val host: DockScreen.
     init {
         scrim.setBackgroundColor(0x99000000.toInt())
         scrim.setOnClickListener { hide() }
-        scrim.contentDescription = "Close settings"
+        scrim.contentDescription = ctx.getString(R.string.dock_close_settings)
         content.orientation = LinearLayout.VERTICAL
         content.setPadding(dp(24), dp(20), dp(24), dp(32))
         scroll.addView(content)
@@ -104,79 +104,98 @@ class DockSettings(private val screen: DockScreen, private val host: DockScreen.
     private fun build() {
         content.removeAllViews()
         val header = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(text("Dock", 24f, c.ink, 700), LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(pill("Done", true) { hide() })
+        header.addView(text(ctx.getString(R.string.label_dock), 24f, c.ink, 700), LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(pill(ctx.getString(R.string.common_done), true) { hide() })
         content.addView(header)
-        content.addView(text("Your server, as a bedside clock.", 14f, c.muted, 400).apply { setPadding(0, dp(4), 0, 0) })
+        content.addView(text(ctx.getString(R.string.dock_settings_subtitle), 14f, c.muted, 400).apply { setPadding(0, dp(4), 0, 0) })
 
-        section("Clock face")
-        chips(DockFaces.IDS.map { it to DockFaces.NAMES.getValue(it) }, prefs.face) { prefs.face = it; changed() }
+        section(ctx.getString(R.string.dock_section_face))
+        chips(DockFaces.IDS.map { it to faceName(it) }, prefs.face) { prefs.face = it; changed() }
 
-        section("Accent")
+        section(ctx.getString(R.string.dock_section_accent))
         val swatches = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
-        val options = DockCore.PALETTES.map { Triple(it.id, it.name, it.primary) }.toMutableList()
-        if (Build.VERSION.SDK_INT >= 31) options.add(0, Triple(DockCore.DYNAMIC, "Wallpaper", ctx.getColor(android.R.color.system_accent1_200)))
+        val options = DockCore.PALETTES.map { Triple(it.id, paletteName(it.id), it.primary) }.toMutableList()
+        if (Build.VERSION.SDK_INT >= 31) options.add(0, Triple(DockCore.DYNAMIC, ctx.getString(R.string.dock_palette_wallpaper), ctx.getColor(android.R.color.system_accent1_200)))
         for ((id, name, color) in options) {
             swatches.addView(Swatch(ctx, color, id == prefs.palette, c.ink, id == DockCore.DYNAMIC).apply {
-                contentDescription = "$name accent"
+                contentDescription = ctx.getString(R.string.dock_accent_named, name)
                 setOnClickListener { prefs.palette = id; changed() }
             }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(6) })
         }
         content.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(swatches) })
-        val current = options.firstOrNull { it.first == prefs.palette }?.second ?: "Mint"
-        content.addView(text(if (prefs.palette == DockCore.DYNAMIC) "Wallpaper colours (Android 12+)" else current, 13f, c.muted, 500).apply { setPadding(dp(2), dp(8), 0, 0) })
+        val current = options.firstOrNull { it.first == prefs.palette }?.second ?: ctx.getString(R.string.dock_palette_heitor)
+        content.addView(text(if (prefs.palette == DockCore.DYNAMIC) ctx.getString(R.string.dock_wallpaper_colours) else current, 13f, c.muted, 500).apply { setPadding(dp(2), dp(8), 0, 0) })
 
-        section("Time")
-        toggle("24-hour clock", null, prefs.use24h) { prefs.use24h = it; changed() }
-        toggle("Show seconds", "Redraws every second instead of every minute", prefs.showSeconds) { prefs.showSeconds = it; changed() }
+        section(ctx.getString(R.string.dock_section_time))
+        toggle(ctx.getString(R.string.dock_24h), null, prefs.use24h) { prefs.use24h = it; changed() }
+        toggle(ctx.getString(R.string.dock_show_seconds), ctx.getString(R.string.dock_show_seconds_detail), prefs.showSeconds) { prefs.showSeconds = it; changed() }
 
-        section("Tiles")
-        content.addView(text("Up to ${DockCore.MAX_TILES}, in this order.", 13f, c.muted, 400).apply { setPadding(0, 0, 0, dp(6)) })
+        section(ctx.getString(R.string.dock_section_tiles))
+        content.addView(text(ctx.getString(R.string.dock_tiles_intro, DockCore.MAX_TILES), 13f, c.muted, 400).apply { setPadding(0, 0, 0, dp(6)) })
         val on = prefs.tiles
         for (t in on + DockCore.Tile.entries.filter { it !in on }) tileRow(t, on)
 
-        section("Night")
-        chips(listOf(DockCore.NIGHT_OFF to "Off", DockCore.NIGHT_AUTO to "Scheduled", DockCore.NIGHT_ALWAYS to "Always"), prefs.night) { prefs.night = it; changed() }
+        section(ctx.getString(R.string.dock_section_night))
+        chips(listOf(DockCore.NIGHT_OFF to ctx.getString(R.string.dock_off), DockCore.NIGHT_AUTO to ctx.getString(R.string.dock_night_scheduled), DockCore.NIGHT_ALWAYS to ctx.getString(R.string.dock_night_always)), prefs.night) { prefs.night = it; changed() }
         if (prefs.night == DockCore.NIGHT_AUTO) {
-            action("Dim from", DockCore.clockLabel(prefs.nightStart, prefs.use24h)) { pickTime(prefs.nightStart) { prefs.nightStart = it; changed() } }
-            action("Until", DockCore.clockLabel(prefs.nightEnd, prefs.use24h)) { pickTime(prefs.nightEnd) { prefs.nightEnd = it; changed() } }
+            action(ctx.getString(R.string.dock_dim_from), DockCore.clockLabel(prefs.nightStart, prefs.use24h)) { pickTime(prefs.nightStart) { prefs.nightStart = it; changed() } }
+            action(ctx.getString(R.string.dock_until), DockCore.clockLabel(prefs.nightEnd, prefs.use24h)) { pickTime(prefs.nightEnd) { prefs.nightEnd = it; changed() } }
         }
-        content.addView(text("Night mode switches to deep red and turns the backlight right down.", 13f, c.muted, 400).apply { setPadding(0, dp(8), 0, 0) })
+        content.addView(text(ctx.getString(R.string.dock_night_note), 13f, c.muted, 400).apply { setPadding(0, dp(8), 0, 0) })
 
-        section("OLED care")
-        toggle("OLED care", "Guards OLED screens against burn-in. Harmless on LCD screens.", prefs.oledCare) { prefs.oledCare = it; changed() }
+        section(ctx.getString(R.string.dock_section_oled))
+        toggle(ctx.getString(R.string.dock_oled_care), ctx.getString(R.string.dock_oled_care_detail), prefs.oledCare) { prefs.oledCare = it; changed() }
         if (prefs.oledCare) {
-            toggle("Pixel shift", "Everything drifts a few pixels each minute", prefs.burnIn) { prefs.burnIn = it; changed() }
-            toggle("Swap layout", "Clock and tiles trade places every ${DockCore.SWAP_MINUTES} minutes", prefs.layoutSwap) { prefs.layoutSwap = it; changed() }
-            toggle("Dim text", "Lower brightness for the clock and tiles", prefs.dimText) { prefs.dimText = it; changed() }
-            toggle("Fade labels when idle", "Tile backgrounds and labels fade after a few seconds", prefs.fadeChrome) { prefs.fadeChrome = it; changed() }
-            content.addView(text("Dim when nobody touches it for", 14f, c.ink, 500).apply { setPadding(dp(2), dp(14), 0, dp(8)) })
-            chips(listOf("0" to "Never", "5" to "5 min", "10" to "10 min", "30" to "30 min"), prefs.autoDim.toString()) { prefs.autoDim = it.toInt(); changed() }
-            content.addView(text("Thin strokes and dimmer colours on every face; true black everywhere else.", 13f, c.muted, 400).apply { setPadding(0, dp(10), 0, 0) })
+            toggle(ctx.getString(R.string.dock_pixel_shift), ctx.getString(R.string.dock_pixel_shift_detail), prefs.burnIn) { prefs.burnIn = it; changed() }
+            toggle(ctx.getString(R.string.dock_swap_layout), ctx.getString(R.string.dock_swap_layout_detail, DockCore.SWAP_MINUTES), prefs.layoutSwap) { prefs.layoutSwap = it; changed() }
+            toggle(ctx.getString(R.string.dock_dim_text), ctx.getString(R.string.dock_dim_text_detail), prefs.dimText) { prefs.dimText = it; changed() }
+            toggle(ctx.getString(R.string.dock_fade_labels), ctx.getString(R.string.dock_fade_labels_detail), prefs.fadeChrome) { prefs.fadeChrome = it; changed() }
+            content.addView(text(ctx.getString(R.string.dock_auto_dim_title), 14f, c.ink, 500).apply { setPadding(dp(2), dp(14), 0, dp(8)) })
+            chips(listOf("0" to ctx.getString(R.string.dock_never)) + listOf(5, 10, 30).map { it.toString() to ctx.getString(R.string.dock_minutes_short, it) }, prefs.autoDim.toString()) { prefs.autoDim = it.toInt(); changed() }
+            content.addView(text(ctx.getString(R.string.dock_oled_note), 13f, c.muted, 400).apply { setPadding(0, dp(10), 0, 0) })
         }
 
-        section("Screen off hours")
-        chips(listOf(DockCore.SCREEN_OFF_NONE to "Off", DockCore.SCREEN_OFF_BLANK to "Go black", DockCore.SCREEN_OFF_SLEEP to "Let it sleep"), prefs.screenOff) { prefs.screenOff = it; changed() }
+        section(ctx.getString(R.string.dock_section_screen_off))
+        chips(listOf(DockCore.SCREEN_OFF_NONE to ctx.getString(R.string.dock_off), DockCore.SCREEN_OFF_BLANK to ctx.getString(R.string.dock_screen_black), DockCore.SCREEN_OFF_SLEEP to ctx.getString(R.string.dock_screen_sleep)), prefs.screenOff) { prefs.screenOff = it; changed() }
         if (prefs.screenOff != DockCore.SCREEN_OFF_NONE) {
-            action("From", DockCore.clockLabel(prefs.offStart, prefs.use24h)) { pickTime(prefs.offStart) { prefs.offStart = it; changed() } }
-            action("Until", DockCore.clockLabel(prefs.offEnd, prefs.use24h)) { pickTime(prefs.offEnd) { prefs.offEnd = it; changed() } }
-            content.addView(text(if (prefs.screenOff == DockCore.SCREEN_OFF_BLANK) "The screen shows pure black; tap to see the clock for a minute."
-                else "The phone's normal screen timeout applies, then the screen turns off.", 13f, c.muted, 400).apply { setPadding(0, dp(8), 0, 0) })
+            action(ctx.getString(R.string.dock_from), DockCore.clockLabel(prefs.offStart, prefs.use24h)) { pickTime(prefs.offStart) { prefs.offStart = it; changed() } }
+            action(ctx.getString(R.string.dock_until), DockCore.clockLabel(prefs.offEnd, prefs.use24h)) { pickTime(prefs.offEnd) { prefs.offEnd = it; changed() } }
+            content.addView(text(if (prefs.screenOff == DockCore.SCREEN_OFF_BLANK) ctx.getString(R.string.dock_screen_black_note)
+                else ctx.getString(R.string.dock_screen_sleep_note), 13f, c.muted, 400).apply { setPadding(0, dp(8), 0, 0) })
         }
 
-        section("Charging")
-        toggle("Open when charging", "While the server runs, plugging in offers Dock mode", prefs.openOnCharge) {
+        section(ctx.getString(R.string.dock_section_charging))
+        toggle(ctx.getString(R.string.dock_open_charging), ctx.getString(R.string.dock_open_charging_detail), prefs.openOnCharge) {
             prefs.openOnCharge = it
             if (it) host.requestNotificationPermission()
             changed()
         }
         if (prefs.openOnCharge && Build.VERSION.SDK_INT >= 34 && !ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()) {
-            action("Allow full-screen", "Needed to open over the lock screen") {
+            action(ctx.getString(R.string.dock_allow_full_screen), ctx.getString(R.string.dock_allow_full_screen_detail)) {
                 launch(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")))
             }
         }
-        action("Use as screen saver", "Most reliable: shows whenever the phone charges") { launch(Intent(Settings.ACTION_DREAM_SETTINGS)) }
+        action(ctx.getString(R.string.dock_use_screensaver), ctx.getString(R.string.dock_use_screensaver_detail)) { launch(Intent(Settings.ACTION_DREAM_SETTINGS)) }
     }
+
+    private fun faceName(id: String): String = ctx.getString(when (id) {
+        DockFaces.ANALOG -> R.string.dock_face_analog
+        DockFaces.SPLIT -> R.string.dock_face_split
+        DockFaces.RING -> R.string.dock_face_ring
+        DockFaces.MONO -> R.string.dock_face_mono
+        else -> R.string.dock_face_bold
+    })
+
+    private fun paletteName(id: String): String = ctx.getString(when (id) {
+        "mint" -> R.string.dock_palette_mint
+        "ember" -> R.string.dock_palette_ember
+        "iris" -> R.string.dock_palette_iris
+        "tide" -> R.string.dock_palette_tide
+        "citrus" -> R.string.dock_palette_citrus
+        "bloom" -> R.string.dock_palette_bloom
+        "paper" -> R.string.dock_palette_paper
+        else -> R.string.dock_palette_heitor
+    })
 
     private fun launch(i: Intent) {
         try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: ActivityNotFoundException) {
@@ -196,7 +215,7 @@ class DockSettings(private val screen: DockScreen, private val host: DockScreen.
     }
 
     private fun section(title: String) {
-        content.addView(text(title.uppercase(), 12f, c.accent, 700).apply { letterSpacing = 0.12f; setPadding(dp(2), dp(28), 0, dp(12)) })
+        content.addView(text(title.uppercase(screen.copy.locale), 12f, c.accent, 700).apply { letterSpacing = 0.12f; setPadding(dp(2), dp(28), 0, dp(12)) })
     }
 
     private fun shape(color: Int, radius: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
@@ -258,23 +277,28 @@ class DockSettings(private val screen: DockScreen, private val host: DockScreen.
     private fun tileRow(t: DockCore.Tile, on: List<DockCore.Tile>) {
         val enabled = t in on
         val full = on.size >= DockCore.MAX_TILES
-        val (row, words) = rowBase(t.title, if (enabled) "#${on.indexOf(t) + 1}" else if (full) "Turn another off first" else null)
+        val title = screen.copy.label(t)
+        val (row, words) = rowBase(title, when {
+            enabled -> ctx.getString(R.string.dock_tile_position, on.indexOf(t) + 1)
+            full -> ctx.getString(R.string.dock_tile_full)
+            else -> null
+        })
         if (!enabled && full) words.alpha = 0.5f
         if (enabled) {
-            fun arrow(glyph: String, label: String, delta: Int, active: Boolean) = text(glyph, 20f, c.ink, 500).apply {
+            fun arrow(glyph: String, description: String, delta: Int, active: Boolean) = text(glyph, 20f, c.ink, 500).apply {
                 gravity = Gravity.CENTER
-                contentDescription = "$label ${t.title}"
+                contentDescription = description
                 alpha = if (active) 1f else 0.25f
                 isEnabled = active
                 background = touch(c.surface, 20)
                 setOnClickListener { prefs.tiles = DockCore.move(prefs.tiles, t, delta); changed() }
                 row.addView(this, LinearLayout.LayoutParams(dp(48), dp(48)))
             }
-            arrow("↑", "Move up", -1, on.indexOf(t) > 0)
-            arrow("↓", "Move down", 1, on.indexOf(t) < on.size - 1)
+            arrow("↑", ctx.getString(R.string.dock_move_up, title), -1, on.indexOf(t) > 0)
+            arrow("↓", ctx.getString(R.string.dock_move_down, title), 1, on.indexOf(t) < on.size - 1)
         }
         row.addView(switchView(enabled), LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(4) })
-        row.contentDescription = "${t.title} tile"
+        row.contentDescription = ctx.getString(R.string.dock_tile_named, title)
         row.accessibilityDelegate = checkedDelegate(enabled)
         row.setOnClickListener { if (enabled || !full) { prefs.tiles = DockCore.toggle(on, t, !enabled); changed() } }
     }

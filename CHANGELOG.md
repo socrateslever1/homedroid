@@ -3,6 +3,13 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.9 — Tela Dock redesenhada e em português
+
+- Redesenho da tela Dock (relógio de descanso): relógio em tamanho proporcional com a linha de marca ServerDroid · Heitor, cartões largos em duas colunas com ícones discretos, cartão do servidor em destaque no verde da marca Heitor (#91EF22) sobre painéis azul-marinho, barras consistentes e nenhum texto cortado com reticências (o detalhe quebra em duas linhas ou a fonte encolhe).
+- A tela Dock inteira passa a seguir o idioma do aplicativo — cartões, controles, mostradores e folha de personalização em português brasileiro por padrão, com inglês selecionável. Números usam vírgula decimal em PT-BR (ex.: 8,6 GB de 11 GB).
+- README e registro da versão publicada atualizados para 2.0.8.
+- [Notas da versão](docs/releases/v2.0.9.md).
+
 ## 2.0.8 — Versão Heitor, sem número de edição
 
 - Correção de marca (ordem do mantenedor, 19/12/2026): a edição se chama só **Heitor**. O número de edição saiu do aplicativo, da página oficial, do Desktop, do README e do nome das próximas versões; títulos de versões passadas ficam como histórico.

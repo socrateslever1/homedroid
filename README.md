@@ -24,7 +24,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.8) e a assinatura seguem contínuas.
+**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.9) e a assinatura seguem contínuas.
 
 ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 
@@ -34,22 +34,22 @@ ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/hom
 - Distribuição de produção com certificado de assinatura próprio e permanente.
 - Código aberto, com a licença GPL-3.0 e os créditos do projeto original preservados.
 
-A localização ainda é parcial: tela principal, configurações, navegação e bloqueio do aplicativo estão disponíveis em português. O painel web, a biblioteca de aplicativos, MacroPads e outras telas ainda podem apresentar conteúdo em inglês.
+A localização ainda é parcial: tela principal, configurações, navegação, bloqueio do aplicativo e a tela Dock (relógio de descanso) estão disponíveis em português. O painel web, a biblioteca de aplicativos, MacroPads e outras telas ainda podem apresentar conteúdo em inglês.
 
 ## Download
 
 **Aviso:** a distribuição 2.0.2 foi retirada. Não desinstale nem tente rebaixar uma instalação mais recente. A página oficial com o APK e os aplicativos disponíveis é https://socrateslever1.github.io/homedroid/
 
-**Versão Android publicada: [2.0.7](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.7) — Android 9+**
+**Versão Android publicada: [2.0.8](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.8) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.7/homedroid-2.0.7-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.7/homedroid-2.0.7-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.7/homedroid-2.0.7-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.7/homedroid-2.0.7-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.7/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 

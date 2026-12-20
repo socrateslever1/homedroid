@@ -148,6 +148,8 @@ object DockCore {
     data class Palette(val id: String, val name: String, val primary: Int, val secondary: Int)
 
     val PALETTES = listOf(
+        // The ServerDroid/Heitor brand lime (#91EF22 on the deep-navy mark); the default accent.
+        Palette("heitor", "Heitor", 0xFF91EF22.toInt(), 0xFF53CC25.toInt()),
         Palette("mint", "Mint", 0xFF78E0C5.toInt(), 0xFF3E9C8A.toInt()),
         Palette("ember", "Ember", 0xFFFF9466.toInt(), 0xFFC4553A.toInt()),
         Palette("iris", "Iris", 0xFFB3A6FF.toInt(), 0xFF7466D6.toInt()),
@@ -185,11 +187,11 @@ object DockCore {
 
     // ---- Tiles -----------------------------------------------------------------------------
 
-    enum class Tile(val id: String, val title: String) {
-        SERVER("server", "Server"), BATTERY("battery", "Battery"), CPU("cpu", "CPU"), RAM("ram", "Memory"),
-        STORAGE("storage", "Storage"), NETWORK("network", "Network"), UPTIME("uptime", "Uptime"),
-        ADDRESS("address", "Dashboard"), TAILSCALE("tailscale", "Tailscale"), ALARM("alarm", "Next alarm"),
-        DATE("date", "Date");
+    enum class Tile(val id: String) {
+        SERVER("server"), BATTERY("battery"), CPU("cpu"), RAM("ram"),
+        STORAGE("storage"), NETWORK("network"), UPTIME("uptime"),
+        ADDRESS("address"), TAILSCALE("tailscale"), ALARM("alarm"),
+        DATE("date");
 
         companion object { fun of(id: String) = entries.firstOrNull { it.id == id } }
     }
@@ -222,8 +224,52 @@ object DockCore {
 
     enum class Tone { OK, WARN, BAD, NEUTRAL }
 
-    /** One tile as drawn: small caps [label], big [value], a [detail] line and an optional 0..1 bar. */
+    /** One tile as drawn: a [label], big [value], a [detail] line and an optional 0..1 bar. */
     data class TileText(val label: String, val value: String, val detail: String, val tone: Tone, val progress: Float = -1f)
+
+    /**
+     * Every word the tiles show, supplied by the Android layer from the string catalogue
+     * (PT-BR by default, English selectable), so this file stays pure and testable.
+     */
+    interface Copy {
+        val locale: Locale
+        fun label(t: Tile): String
+        fun online(): String
+        fun starting(): String
+        fun stopped(): String
+        fun servicesRunning(running: Int, total: Int): String
+        fun noServicesOn(): String
+        fun attention(count: Int): String
+        fun serverStartingDetail(): String
+        fun serverStoppedDetail(): String
+        fun unavailable(): String
+        fun measuring(): String
+        fun batteryFull(): String
+        fun charging(): String
+        fun onBattery(): String
+        fun withTemperature(text: String, tempC: Int): String
+        fun cores(count: Int): String
+        fun memoryDetail(used: String, total: String): String
+        fun storageDetail(total: String): String
+        fun uptimeDetail(): String
+        fun offline(): String
+        fun noNetwork(): String
+        fun port(port: Int): String
+        fun off(): String
+        fun notSetUp(): String
+        fun connected(): String
+        fun peersOnline(count: Int): String
+        fun signIn(): String
+        fun approvePhone(): String
+        fun checking(): String
+        fun serverStopped(): String
+        fun alarmNone(): String
+        fun alarmNoneDetail(): String
+        fun durationDays(days: Long, hours: Long): String
+        fun durationHours(hours: Long, minutes: Long): String
+        fun durationHoursOnly(hours: Long): String
+        fun durationMinutes(minutes: Long): String
+    }
 
     /** Everything the tiles show, sampled off the main thread. Unknown values are -1 / null. */
     data class Snapshot(
@@ -256,86 +302,123 @@ object DockCore {
         val dateDetail: String = "",
     )
 
-    fun tile(t: Tile, s: Snapshot): TileText = when (t) {
-        Tile.SERVER -> when {
-            s.serverRunning && s.attention > 0 -> TileText("SERVER", "Online", "${s.attention} need${if (s.attention == 1) "s" else ""} attention", Tone.WARN)
-            s.serverRunning -> TileText("SERVER", "Online",
-                if (s.servicesTotal == 0) "No services on" else "${s.servicesRunning} of ${s.servicesTotal} running", Tone.OK)
-            s.serverActive -> TileText("SERVER", "Starting", "Bringing services up", Tone.WARN)
-            else -> TileText("SERVER", "Stopped", "Open the app to start", Tone.NEUTRAL)
-        }
-        Tile.BATTERY -> if (s.battery < 0) TileText("BATTERY", "—", "Unavailable", Tone.NEUTRAL) else {
-            val temp = if (s.batteryTempC.isNaN() || s.batteryTempC <= 0f) "" else " · ${s.batteryTempC.roundToInt()} °C"
-            val state = when { s.charging && s.battery >= 100 -> "Full"; s.charging -> "Charging"; else -> "On battery" }
-            val tone = when {
-                !s.batteryTempC.isNaN() && s.batteryTempC >= 45f -> Tone.BAD
-                s.battery <= 15 && !s.charging -> Tone.WARN
-                else -> Tone.OK
+    fun tile(t: Tile, s: Snapshot, copy: Copy): TileText {
+        val label = copy.label(t)
+        return when (t) {
+            Tile.SERVER -> when {
+                s.serverRunning && s.attention > 0 -> TileText(label, copy.online(), copy.attention(s.attention), Tone.WARN)
+                s.serverRunning -> TileText(label, copy.online(),
+                    if (s.servicesTotal == 0) copy.noServicesOn() else copy.servicesRunning(s.servicesRunning, s.servicesTotal), Tone.OK)
+                s.serverActive -> TileText(label, copy.starting(), copy.serverStartingDetail(), Tone.WARN)
+                else -> TileText(label, copy.stopped(), copy.serverStoppedDetail(), Tone.NEUTRAL)
             }
-            TileText("BATTERY", "${s.battery}%", state + temp, tone, s.battery / 100f)
+            Tile.BATTERY -> if (s.battery < 0) TileText(label, "—", copy.unavailable(), Tone.NEUTRAL) else {
+                val state = when { s.charging && s.battery >= 100 -> copy.batteryFull(); s.charging -> copy.charging(); else -> copy.onBattery() }
+                val detail = if (s.batteryTempC.isNaN() || s.batteryTempC <= 0f) state
+                    else copy.withTemperature(state, s.batteryTempC.roundToInt())
+                val tone = when {
+                    !s.batteryTempC.isNaN() && s.batteryTempC >= 45f -> Tone.BAD
+                    s.battery <= 15 && !s.charging -> Tone.WARN
+                    else -> Tone.OK
+                }
+                TileText(label, "${s.battery}%", detail, tone, s.battery / 100f)
+            }
+            Tile.CPU -> if (s.cpuPercent < 0) TileText(label, "—", copy.measuring(), Tone.NEUTRAL) else {
+                val cores = copy.cores(s.cores)
+                val detail = s.cpuTempC?.let { copy.withTemperature(cores, it.roundToInt()) } ?: cores
+                TileText(label, "${s.cpuPercent.roundToInt()}%", detail,
+                    if (s.cpuPercent >= 85 || (s.cpuTempC ?: 0.0) >= 70) Tone.WARN else Tone.OK, (s.cpuPercent / 100).toFloat())
+            }
+            Tile.RAM -> if (s.ramTotalMb <= 0) TileText(label, "—", copy.unavailable(), Tone.NEUTRAL) else {
+                val used = (s.ramTotalMb - s.ramFreeMb).coerceAtLeast(0)
+                val pct = used * 100 / s.ramTotalMb
+                TileText(label, "$pct%", copy.memoryDetail(size(used, copy.locale), size(s.ramTotalMb, copy.locale)),
+                    if (pct >= 90) Tone.WARN else Tone.OK, pct / 100f)
+            }
+            Tile.STORAGE -> if (s.storageTotalMb <= 0) TileText(label, "—", copy.unavailable(), Tone.NEUTRAL) else {
+                val used = 1f - s.storageFreeMb.toFloat() / s.storageTotalMb
+                TileText(label, size(s.storageFreeMb, copy.locale), copy.storageDetail(size(s.storageTotalMb, copy.locale)),
+                    if (s.storageFreeMb < 2048) Tone.WARN else Tone.OK, used)
+            }
+            Tile.NETWORK -> if (s.rxBps < 0) TileText(label, "—", copy.measuring(), Tone.NEUTRAL)
+                else TileText(label, "↓ ${rate(s.rxBps, copy.locale)}", "↑ ${rate(s.txBps, copy.locale)}", Tone.NEUTRAL)
+            Tile.UPTIME -> if (s.uptimeS < 0) TileText(label, "—", "", Tone.NEUTRAL)
+                else TileText(label, uptime(s.uptimeS, copy), copy.uptimeDetail(), Tone.NEUTRAL)
+            Tile.ADDRESS -> if (s.ip == null) TileText(label, copy.offline(), copy.noNetwork(), Tone.WARN)
+                else TileText(label, s.ip, copy.port(s.port), if (s.serverRunning) Tone.OK else Tone.NEUTRAL)
+            Tile.TAILSCALE -> when {
+                !s.tailscaleEnabled -> TileText(label, copy.off(), copy.notSetUp(), Tone.NEUTRAL)
+                s.tailscaleState == "Running" -> TileText(label, copy.connected(), copy.peersOnline(s.tailscalePeersOnline), Tone.OK)
+                s.tailscaleState == "NeedsLogin" || s.tailscaleState == "NeedsMachineAuth" ->
+                    TileText(label, copy.signIn(), copy.approvePhone(), Tone.WARN)
+                s.tailscaleState == null -> TileText(label, "—", copy.checking(), Tone.NEUTRAL)
+                else -> TileText(label, s.tailscaleState.ifEmpty { copy.stopped() },
+                    if (s.serverRunning) copy.starting() else copy.serverStopped(), Tone.NEUTRAL)
+            }
+            Tile.ALARM -> if (s.alarmLabel == null) TileText(label, copy.alarmNone(), copy.alarmNoneDetail(), Tone.NEUTRAL)
+                else TileText(label, s.alarmLabel, s.alarmDetail.orEmpty(), Tone.NEUTRAL)
+            Tile.DATE -> TileText(label, s.dateValue, s.dateDetail, Tone.NEUTRAL)
         }
-        Tile.CPU -> if (s.cpuPercent < 0) TileText("CPU", "—", "Measuring…", Tone.NEUTRAL) else {
-            val temp = s.cpuTempC?.let { " · ${it.roundToInt()} °C" }.orEmpty()
-            TileText("CPU", "${s.cpuPercent.roundToInt()}%", "${s.cores} cores$temp",
-                if (s.cpuPercent >= 85 || (s.cpuTempC ?: 0.0) >= 70) Tone.WARN else Tone.OK, (s.cpuPercent / 100).toFloat())
-        }
-        Tile.RAM -> if (s.ramTotalMb <= 0) TileText("MEMORY", "—", "Unavailable", Tone.NEUTRAL) else {
-            val used = (s.ramTotalMb - s.ramFreeMb).coerceAtLeast(0)
-            val pct = used * 100 / s.ramTotalMb
-            TileText("MEMORY", "$pct%", "${size(used)} of ${size(s.ramTotalMb)}", if (pct >= 90) Tone.WARN else Tone.OK, pct / 100f)
-        }
-        Tile.STORAGE -> if (s.storageTotalMb <= 0) TileText("STORAGE", "—", "Unavailable", Tone.NEUTRAL) else {
-            val used = 1f - s.storageFreeMb.toFloat() / s.storageTotalMb
-            TileText("STORAGE", size(s.storageFreeMb), "free of ${size(s.storageTotalMb)}",
-                if (s.storageFreeMb < 2048) Tone.WARN else Tone.OK, used)
-        }
-        Tile.NETWORK -> if (s.rxBps < 0) TileText("NETWORK", "—", "Measuring…", Tone.NEUTRAL)
-            else TileText("NETWORK", "↓ ${rate(s.rxBps)}", "↑ ${rate(s.txBps)}", Tone.NEUTRAL)
-        Tile.UPTIME -> if (s.uptimeS < 0) TileText("UPTIME", "—", "", Tone.NEUTRAL) else TileText("UPTIME", uptime(s.uptimeS), "since last boot", Tone.NEUTRAL)
-        Tile.ADDRESS -> if (s.ip == null) TileText("DASHBOARD", "Offline", "No network connection", Tone.WARN)
-            else TileText("DASHBOARD", s.ip, "port ${s.port}", if (s.serverRunning) Tone.OK else Tone.NEUTRAL)
-        Tile.TAILSCALE -> when {
-            !s.tailscaleEnabled -> TileText("TAILSCALE", "Off", "Not set up", Tone.NEUTRAL)
-            s.tailscaleState == "Running" -> TileText("TAILSCALE", "Connected",
-                "${s.tailscalePeersOnline} peer${if (s.tailscalePeersOnline == 1) "" else "s"} online", Tone.OK)
-            s.tailscaleState == "NeedsLogin" || s.tailscaleState == "NeedsMachineAuth" -> TileText("TAILSCALE", "Sign in", "Approve this phone", Tone.WARN)
-            s.tailscaleState == null -> TileText("TAILSCALE", "—", "Checking…", Tone.NEUTRAL)
-            else -> TileText("TAILSCALE", s.tailscaleState.ifEmpty { "Stopped" }, if (s.serverRunning) "Starting" else "Server stopped", Tone.NEUTRAL)
-        }
-        Tile.ALARM -> if (s.alarmLabel == null) TileText("NEXT ALARM", "None", "No alarm set", Tone.NEUTRAL)
-            else TileText("NEXT ALARM", s.alarmLabel, s.alarmDetail.orEmpty(), Tone.NEUTRAL)
-        Tile.DATE -> TileText("TODAY", s.dateValue, s.dateDetail, Tone.NEUTRAL)
     }
 
-    /** "512 MB", "3.4 GB", "1.2 TB". */
-    fun size(mb: Long): String = when {
-        mb >= 1024L * 1024 -> "%.1f TB".format(Locale.ROOT, mb / 1048576.0)
+    /** "512 MB", "3,4 GB" (PT-BR decimal comma), "1.2 TB". */
+    fun size(mb: Long, locale: Locale = Locale.ROOT): String = when {
+        mb >= 1024L * 1024 -> "%.1f TB".format(locale, mb / 1048576.0)
         mb >= 10 * 1024 -> "${(mb / 1024.0).roundToInt()} GB"
-        mb >= 1024 -> "%.1f GB".format(Locale.ROOT, mb / 1024.0)
+        mb >= 1024 -> "%.1f GB".format(locale, mb / 1024.0)
         else -> "$mb MB"
     }
 
-    /** "0 B/s", "820 B/s", "14 KB/s", "1.2 MB/s". */
-    fun rate(bps: Long): String = when {
+    /** "0 B/s", "820 B/s", "14 KB/s", "1,2 MB/s". */
+    fun rate(bps: Long, locale: Locale = Locale.ROOT): String = when {
         bps >= 10L shl 20 -> "${bps shr 20} MB/s"
-        bps >= 1L shl 20 -> "%.1f MB/s".format(Locale.ROOT, bps / 1048576.0)
+        bps >= 1L shl 20 -> "%.1f MB/s".format(locale, bps / 1048576.0)
         bps >= 1024 -> "${bps shr 10} KB/s"
         else -> "${bps.coerceAtLeast(0)} B/s"
     }
 
-    /** "42m", "5h 12m", "3d 4h". */
-    fun uptime(s: Long): String {
+    /** "42 min", "5 h 12 min", "3 d 4 h" in the catalogue's words. */
+    fun uptime(s: Long, copy: Copy): String {
         val d = s / 86400; val h = s % 86400 / 3600; val m = s % 3600 / 60
-        return when { d > 0 -> "${d}d ${h}h"; h > 0 -> "${h}h ${m}m"; else -> "${m}m" }
+        return when { d > 0 -> copy.durationDays(d, h); h > 0 -> copy.durationHours(h, m); else -> copy.durationMinutes(m) }
     }
 
     /** Server line for faces that summarise it (Mono, Ring). */
-    fun serverLine(s: Snapshot): String = tile(Tile.SERVER, s).let { "${it.value.lowercase()} · ${it.detail.lowercase()}" }
+    fun serverLine(s: Snapshot, copy: Copy): String =
+        tile(Tile.SERVER, s, copy).let { "${it.value.lowercase(copy.locale)} · ${it.detail.lowercase(copy.locale)}" }
 
-    /** Tile grid shape: columns × rows for [n] tiles in a [landscape] or portrait area. */
+    /**
+     * Tile grid shape: columns × rows for [n] tiles. Two wide columns in portrait (the old
+     * three-column band squeezed every label into an ellipsis); landscape keeps two columns
+     * beside the clock, one when there are at most two tiles.
+     */
     fun grid(n: Int, landscape: Boolean): Pair<Int, Int> {
         if (n <= 0) return 0 to 0
-        val cols = if (landscape) (if (n <= 3) 1 else 2) else (if (n <= 2) n else if (n <= 4) 2 else 3)
+        val cols = if (landscape) (if (n <= 2) 1 else 2) else (if (n == 1) 1 else 2)
         return cols to (n + cols - 1) / cols
+    }
+
+    /**
+     * Greedy word wrap into at most [maxLines] lines, given a [fits] width test for one line.
+     * Returns null when the text cannot fit, so the caller can shrink the font and retry —
+     * tile text is never cut off with an ellipsis.
+     */
+    fun wrap(text: String, maxLines: Int, fits: (String) -> Boolean): List<String>? {
+        if (text.isEmpty()) return emptyList()
+        if (fits(text)) return listOf(text)
+        val words = text.split(' ')
+        if (words.size == 1 || maxLines < 2) return null
+        val lines = ArrayList<String>()
+        var line = ""
+        for (word in words) {
+            val next = if (line.isEmpty()) word else "$line $word"
+            when {
+                fits(next) -> line = next
+                line.isEmpty() -> return null // one word wider than the tile
+                else -> { lines += line; line = word; if (!fits(line)) return null }
+            }
+        }
+        if (line.isNotEmpty()) lines += line
+        return if (lines.size <= maxLines) lines else null
     }
 }

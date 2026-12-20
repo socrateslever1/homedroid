@@ -4,3 +4,6 @@ app/src/main/java/dev/homedroid/MainActivity.kt
 app/src/main/java/dev/homedroid/SettingsActivity.kt
 app/src/main/java/dev/homedroid/MobileUi.kt
 app/src/main/java/dev/homedroid/LockActivity.kt
+app/src/main/java/dev/homedroid/DockScreen.kt
+app/src/main/java/dev/homedroid/DockSettings.kt
+app/src/main/java/dev/homedroid/DockFaces.kt

@@ -13,12 +13,12 @@ import kotlin.math.sin
 /** The dock's live colours. Faces and tiles read these on every draw, so a crossfade is just new values here. */
 class DockColors {
     var bg = 0xFF000000.toInt()
-    var ink = 0xFFF2F4F3.toInt()
-    var muted = 0xFF8D9894.toInt()
-    var accent = 0xFF78E0C5.toInt()
-    var secondary = 0xFF3E9C8A.toInt()
-    var surface = 0xFF0C1714.toInt()
-    var track = 0xFF16302A.toInt()
+    var ink = 0xFFF0F7FB.toInt()
+    var muted = 0xFF9DB4C0.toInt()
+    var accent = 0xFF91EF22.toInt()
+    var secondary = 0xFF53CC25.toInt()
+    var surface = 0xFF0D1E29.toInt()
+    var track = 0xFF24495A.toInt()
     var warn = 0xFFFFC35A.toInt()
     var bad = 0xFFFF6B6B.toInt()
     /** Opacity of static chrome (tile surfaces, labels, tracks); fades to 0 under OLED care. */
@@ -55,8 +55,9 @@ class DockColors {
     companion object {
         fun day(primary: Int, secondary: Int) = DockColors().apply {
             accent = primary; this.secondary = secondary
-            surface = DockCore.blend(primary, bg, 0.09f)
-            track = DockCore.blend(primary, bg, 0.2f)
+            // Brand navy panels (#102631 family) whatever the accent; the track follows it.
+            surface = DockCore.blend(0xFF102631.toInt(), bg, 0.88f)
+            track = DockCore.blend(primary, 0xFF102631.toInt(), 0.28f)
         }
 
         fun night() = DockColors().apply {
@@ -86,6 +87,8 @@ class ClockState {
     /** Seconds and/or AM-PM for faces that show them together, e.g. "07 PM". */
     var secondsLine = ""
     var prompt = "homedroid:~$ date"
+    /** "ServerDroid · Heitor", from the string catalogue. */
+    var brand = ""
 }
 
 /** Hosts one clock face; redraws only when told the time or data changed. */
@@ -138,7 +141,6 @@ object DockFaces {
     const val RING = "ring"
     const val MONO = "mono"
     val IDS = listOf(BOLD, ANALOG, SPLIT, RING, MONO)
-    val NAMES = mapOf(BOLD to "Bold", ANALOG to "Analog", SPLIT to "Split", RING to "Ring", MONO to "Mono")
 
     fun create(id: String, v: ClockView): Face = when (id) {
         ANALOG -> Analog(v)
@@ -173,11 +175,12 @@ object DockFaces {
         /** Text size at which [width] (measured at size 100) fits [maxW] and its digits fit [maxH]. */
         fun fit(width100: Float, maxW: Float, maxH: Float) = min(maxW / width100 * 100f, maxH / CAP)
 
-        /** Shrinks [p] (down to [min]) until [text] fits [maxW]; ellipsizes if it still doesn't. */
+        /** Shrinks [p] until [text] fits [maxW] whole — dock text is never cut with an ellipsis. */
         fun fitLine(p: Paint, text: String, maxW: Float, min: Float): String {
             while (p.textSize > min && p.measureText(text) > maxW) p.textSize = (p.textSize * 0.92f).coerceAtLeast(min)
-            if (p.measureText(text) <= maxW) return text
-            return android.text.TextUtils.ellipsize(text, android.text.TextPaint(p), maxW, android.text.TextUtils.TruncateAt.END).toString()
+            if (p.measureText(text) > maxW && text.isNotEmpty())
+                p.textSize = (p.textSize * maxW / p.measureText(text)).coerceAtLeast(sp(8f))
+            return text
         }
     }
 
@@ -188,8 +191,9 @@ object DockFaces {
         private val minutes = paint(sans(250))
         private val small = paint(sans(600))
         private val date = paint(sans(500), Paint.Align.CENTER)
+        private val brand = paint(sans(700), Paint.Align.CENTER)
         private var x0 = 0f; private var xc = 0f; private var xm = 0f; private var xs = 0f
-        private var base = 0f; private var dateBase = 0f; private var size = 0f; private var cx = 0f
+        private var base = 0f; private var dateBase = 0f; private var brandBase = 0f; private var size = 0f; private var cx = 0f
         private var dateText = ""
 
         override fun layout(w: Float, h: Float) {
@@ -199,22 +203,29 @@ object DockFaces {
                 val side = if (s.showSeconds || s.time.suffix.isNotEmpty()) sz * 0.06f + small.measureText("00") else 0f
                 return hours.measureText(s.time.hours) + colon.measureText(":") + minutes.measureText(s.time.minutes) + side
             }
-            size = fit(measure(100f), w * 0.9f, h * 0.56f)
+            // A confident clock, not a billboard: capped well below the old full-bleed size,
+            // with the brand line above and the date below as one centred block.
+            size = fit(measure(100f), w * 0.92f, h * 0.5f).coerceAtMost(sp(104f))
             val total = measure(size)
             cx = w / 2
             x0 = (w - total) / 2
             xc = x0 + hours.measureText(s.time.hours)
             xm = xc + colon.measureText(":")
             xs = xm + minutes.measureText(s.time.minutes) + size * 0.06f
-            date.textSize = (size * 0.13f).coerceIn(sp(14f), sp(34f))
-            date.letterSpacing = 0.04f
-            dateText = fitLine(date, s.date, w * 0.92f, sp(11f))
-            val block = size * CAP + size * 0.22f + date.textSize * CAP
-            base = (h - block) / 2 + size * CAP
-            dateBase = base + size * 0.22f + date.textSize * CAP
+            brand.textSize = sp(12f); brand.letterSpacing = 0.18f
+            date.textSize = (size * 0.17f).coerceIn(sp(15f), sp(21f))
+            date.letterSpacing = 0.02f
+            dateText = fitLine(date, s.date, w * 0.92f, sp(12f))
+            val brandGap = sp(14f); val dateGap = size * 0.16f
+            val block = brand.textSize * CAP + brandGap + size * CAP + dateGap + date.textSize * CAP
+            brandBase = (h - block) / 2 + brand.textSize * CAP
+            base = brandBase + brandGap + size * CAP
+            dateBase = base + dateGap + date.textSize * CAP
         }
 
         override fun draw(canvas: Canvas) {
+            brand.color = c.faded(c.accent)
+            if (s.brand.isNotEmpty()) canvas.drawText(s.brand.uppercase(), cx, brandBase, brand)
             hours.color = c.ink; colon.color = c.accent; minutes.color = c.ink; date.color = c.muted
             canvas.drawText(s.time.hours, x0, base, hours)
             canvas.drawText(":", xc, base - size * 0.04f, colon)
@@ -367,7 +378,7 @@ object DockFaces {
             time.textSize = 100f
             time.textSize = fit(time.measureText(s.hhmm), ri * 1.45f, ri * 0.62f)
             meta.textSize = (ri * 0.09f).coerceAtLeast(sp(11f)); meta.letterSpacing = 0.1f
-            while (meta.textSize > sp(9f) && meta.measureText("BATTERY 100% · CPU 100%") > ri * 1.6f) meta.textSize *= 0.92f
+            while (meta.textSize > sp(9f) && s.ringLine.isNotEmpty() && meta.measureText(s.ringLine) > ri * 1.6f) meta.textSize *= 0.92f
         }
 
         override fun draw(canvas: Canvas) {
@@ -416,10 +427,16 @@ object DockFaces {
             val per = big.measureText("0")
             big.textSize = fit(per * chars, w * 0.88f, h * 0.36f)
             small.textSize = (big.textSize * 0.16f).coerceIn(sp(13f), sp(26f))
-            val line = small.textSize * 1.6f
             val blockW = big.measureText("0") * chars
             x = ((w - blockW) / 2).coerceAtLeast(dp(16f))
             maxW = w - x - dp(8f)
+            promptText = s.prompt
+            dateText = s.date.lowercase()
+            // Shrink the small lines until the longest fits whole; never cut with an ellipsis.
+            val longest = listOf(promptText, dateText, s.serverLine).maxByOrNull { small.measureText(it) }.orEmpty()
+            if (longest.isNotEmpty() && small.measureText(longest) > maxW)
+                small.textSize = (small.textSize * maxW / small.measureText(longest)).coerceAtLeast(sp(9f))
+            val line = small.textSize * 1.6f
             val total = line * 2 + big.textSize * CAP + line * 3
             y1 = (h - total) / 2 + small.textSize
             y2 = y1 + line * 0.9f + big.textSize * CAP + small.textSize * 0.4f
@@ -431,12 +448,7 @@ object DockFaces {
             suffixX = secX + (if (s.showSeconds) colonW + big.measureText(s.time.seconds) else 0f) + small.measureText(" ")
             cursorW = small.measureText("0")
             promptW = small.measureText("$ ")
-            promptText = ellipsize(s.prompt)
-            dateText = ellipsize(s.date.lowercase())
         }
-
-        private fun ellipsize(t: String) =
-            android.text.TextUtils.ellipsize(t, android.text.TextPaint(small), maxW, android.text.TextUtils.TruncateAt.END).toString()
 
         override fun draw(canvas: Canvas) {
             val hero = if (v.oled) DockCore.blend(c.accent, c.bg, 0.75f) else c.accent

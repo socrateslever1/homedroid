@@ -5,9 +5,55 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 import kotlin.math.abs
 
 class DockCoreTest {
+    /** The PT-BR catalogue words, as DockCopy reads them from resources on the phone. */
+    private val pt = object : DockCore.Copy {
+        override val locale: Locale = Locale.forLanguageTag("pt-BR")
+        override fun label(t: Tile) = when (t) {
+            Tile.SERVER -> "Servidor"; Tile.BATTERY -> "Bateria"; Tile.CPU -> "Processador"
+            Tile.RAM -> "Memória"; Tile.STORAGE -> "Armazenamento"; Tile.NETWORK -> "Rede"
+            Tile.UPTIME -> "Tempo ativo"; Tile.ADDRESS -> "Painel"; Tile.TAILSCALE -> "Tailscale"
+            Tile.ALARM -> "Próximo alarme"; Tile.DATE -> "Hoje"
+        }
+        override fun online() = "Online"
+        override fun starting() = "Iniciando"
+        override fun stopped() = "Parado"
+        override fun servicesRunning(running: Int, total: Int) = "$running de $total rodando"
+        override fun noServicesOn() = "Nenhum serviço ligado"
+        override fun attention(count: Int) = if (count == 1) "$count precisa de atenção" else "$count precisam de atenção"
+        override fun serverStartingDetail() = "Subindo os serviços"
+        override fun serverStoppedDetail() = "Abra o app para iniciar"
+        override fun unavailable() = "Indisponível"
+        override fun measuring() = "Medindo…"
+        override fun batteryFull() = "Cheia"
+        override fun charging() = "Carregando"
+        override fun onBattery() = "Na bateria"
+        override fun withTemperature(text: String, tempC: Int) = "$text · $tempC °C"
+        override fun cores(count: Int) = if (count == 1) "$count núcleo" else "$count núcleos"
+        override fun memoryDetail(used: String, total: String) = "$used de $total"
+        override fun storageDetail(total: String) = "livres de $total"
+        override fun uptimeDetail() = "desde que ligou"
+        override fun offline() = "Sem conexão"
+        override fun noNetwork() = "Sem conexão de rede"
+        override fun port(port: Int) = "porta $port"
+        override fun off() = "Desligado"
+        override fun notSetUp() = "Não configurado"
+        override fun connected() = "Conectado"
+        override fun peersOnline(count: Int) = if (count == 1) "$count par online" else "$count pares online"
+        override fun signIn() = "Entrar"
+        override fun approvePhone() = "Aprove este celular"
+        override fun checking() = "Verificando…"
+        override fun serverStopped() = "Servidor parado"
+        override fun alarmNone() = "Nenhum"
+        override fun alarmNoneDetail() = "Nenhum alarme definido"
+        override fun durationDays(days: Long, hours: Long) = "$days d $hours h"
+        override fun durationHours(hours: Long, minutes: Long) = "$hours h $minutes min"
+        override fun durationMinutes(minutes: Long) = "$minutes min"
+        override fun durationHoursOnly(hours: Long) = "$hours h"
+    }
     @Test fun timeIn12And24Hours() {
         assertEquals(DockCore.TimeText("07", "05", "09", ""), DockCore.time(7, 5, 9, true))
         assertEquals(DockCore.TimeText("7", "05", "09", "AM"), DockCore.time(7, 5, 9, false))
@@ -151,55 +197,56 @@ class DockCoreTest {
 
     @Test fun serverTile() {
         val s = DockCore.Snapshot(serverActive = true, serverRunning = true, servicesRunning = 4, servicesTotal = 5)
-        assertEquals(DockCore.TileText("SERVER", "Online", "4 of 5 running", DockCore.Tone.OK), DockCore.tile(Tile.SERVER, s))
-        assertEquals("2 need attention", DockCore.tile(Tile.SERVER, s.copy(attention = 2)).detail)
-        assertEquals("1 needs attention", DockCore.tile(Tile.SERVER, s.copy(attention = 1)).detail)
-        assertEquals(DockCore.Tone.WARN, DockCore.tile(Tile.SERVER, s.copy(attention = 1)).tone)
-        assertEquals("Starting", DockCore.tile(Tile.SERVER, s.copy(serverRunning = false)).value)
-        assertEquals("Stopped", DockCore.tile(Tile.SERVER, DockCore.Snapshot()).value)
-        assertEquals("online · 4 of 5 running", DockCore.serverLine(s))
+        assertEquals(DockCore.TileText("Servidor", "Online", "4 de 5 rodando", DockCore.Tone.OK), DockCore.tile(Tile.SERVER, s, pt))
+        assertEquals("2 precisam de atenção", DockCore.tile(Tile.SERVER, s.copy(attention = 2), pt).detail)
+        assertEquals("1 precisa de atenção", DockCore.tile(Tile.SERVER, s.copy(attention = 1), pt).detail)
+        assertEquals(DockCore.Tone.WARN, DockCore.tile(Tile.SERVER, s.copy(attention = 1), pt).tone)
+        assertEquals("Iniciando", DockCore.tile(Tile.SERVER, s.copy(serverRunning = false), pt).value)
+        assertEquals("Parado", DockCore.tile(Tile.SERVER, DockCore.Snapshot(), pt).value)
+        assertEquals("online · 4 de 5 rodando", DockCore.serverLine(s, pt))
     }
 
     @Test fun batteryTile() {
         val s = DockCore.Snapshot(battery = 84, charging = true, batteryTempC = 31.4f)
-        val t = DockCore.tile(Tile.BATTERY, s)
+        val t = DockCore.tile(Tile.BATTERY, s, pt)
         assertEquals("84%", t.value)
-        assertEquals("Charging · 31 °C", t.detail)
+        assertEquals("Carregando · 31 °C", t.detail)
         assertEquals(0.84f, t.progress, 0.001f)
         assertEquals(DockCore.Tone.OK, t.tone)
-        assertEquals("Full · 31 °C", DockCore.tile(Tile.BATTERY, s.copy(battery = 100)).detail)
-        assertEquals(DockCore.Tone.WARN, DockCore.tile(Tile.BATTERY, s.copy(battery = 10, charging = false)).tone)
-        assertEquals(DockCore.Tone.BAD, DockCore.tile(Tile.BATTERY, s.copy(batteryTempC = 47f)).tone)
-        assertEquals("—", DockCore.tile(Tile.BATTERY, DockCore.Snapshot()).value)
+        assertEquals("Cheia · 31 °C", DockCore.tile(Tile.BATTERY, s.copy(battery = 100), pt).detail)
+        assertEquals(DockCore.Tone.WARN, DockCore.tile(Tile.BATTERY, s.copy(battery = 10, charging = false), pt).tone)
+        assertEquals(DockCore.Tone.BAD, DockCore.tile(Tile.BATTERY, s.copy(batteryTempC = 47f), pt).tone)
+        assertEquals("—", DockCore.tile(Tile.BATTERY, DockCore.Snapshot(), pt).value)
     }
 
     @Test fun otherTiles() {
         val s = DockCore.Snapshot(cpuPercent = 12.6, cores = 8, cpuTempC = 48.2, ramFreeMb = 2048, ramTotalMb = 8192,
             storageFreeMb = 41 * 1024, storageTotalMb = 128 * 1024, rxBps = 1_258_291, txBps = 24 * 1024, uptimeS = 3 * 86400 + 4 * 3600,
             ip = "192.168.1.20", port = 8800, serverRunning = true, tailscaleEnabled = true, tailscaleState = "Running", tailscalePeersOnline = 1,
-            alarmLabel = "7:00 AM", alarmDetail = "Tomorrow · in 8h 2m", dateValue = "Tue 24", dateDetail = "November 2026")
-        val cpu = DockCore.tile(Tile.CPU, s)
+            alarmLabel = "05:30", alarmDetail = "Amanhã · em 9 h", dateValue = "sáb. 19", dateDetail = "dezembro de 2026")
+        val cpu = DockCore.tile(Tile.CPU, s, pt)
         assertEquals("13%", cpu.value)
-        assertEquals("8 cores · 48 °C", cpu.detail)
+        assertEquals("8 núcleos · 48 °C", cpu.detail)
         assertEquals(0.126f, cpu.progress, 0.0001f)
-        assertEquals(DockCore.Tone.WARN, DockCore.tile(Tile.CPU, s.copy(cpuPercent = 92.0)).tone)
-        assertEquals("75%", DockCore.tile(Tile.RAM, s).value)
-        assertEquals("6.0 GB of 8.0 GB", DockCore.tile(Tile.RAM, s).detail)
-        assertEquals("41 GB", DockCore.tile(Tile.STORAGE, s).value)
-        assertEquals("free of 128 GB", DockCore.tile(Tile.STORAGE, s).detail)
-        assertEquals("↓ 1.2 MB/s", DockCore.tile(Tile.NETWORK, s).value)
-        assertEquals("↑ 24 KB/s", DockCore.tile(Tile.NETWORK, s).detail)
-        assertEquals("3d 4h", DockCore.tile(Tile.UPTIME, s).value)
-        assertEquals("192.168.1.20", DockCore.tile(Tile.ADDRESS, s).value)
-        assertEquals("port 8800", DockCore.tile(Tile.ADDRESS, s).detail)
-        assertEquals("Offline", DockCore.tile(Tile.ADDRESS, s.copy(ip = null)).value)
-        assertEquals("1 peer online", DockCore.tile(Tile.TAILSCALE, s).detail)
-        assertEquals("Sign in", DockCore.tile(Tile.TAILSCALE, s.copy(tailscaleState = "NeedsLogin")).value)
-        assertEquals("Off", DockCore.tile(Tile.TAILSCALE, s.copy(tailscaleEnabled = false)).value)
-        assertEquals("7:00 AM", DockCore.tile(Tile.ALARM, s).value)
-        assertEquals("None", DockCore.tile(Tile.ALARM, s.copy(alarmLabel = null)).value)
-        assertEquals("Tue 24", DockCore.tile(Tile.DATE, s).value)
-        assertEquals("—", DockCore.tile(Tile.CPU, DockCore.Snapshot()).value)
+        assertEquals(DockCore.Tone.WARN, DockCore.tile(Tile.CPU, s.copy(cpuPercent = 92.0), pt).tone)
+        assertEquals("75%", DockCore.tile(Tile.RAM, s, pt).value)
+        assertEquals("6,0 GB de 8,0 GB", DockCore.tile(Tile.RAM, s, pt).detail)
+        assertEquals("41 GB", DockCore.tile(Tile.STORAGE, s, pt).value)
+        assertEquals("livres de 128 GB", DockCore.tile(Tile.STORAGE, s, pt).detail)
+        assertEquals("↓ 1,2 MB/s", DockCore.tile(Tile.NETWORK, s, pt).value)
+        assertEquals("↑ 24 KB/s", DockCore.tile(Tile.NETWORK, s, pt).detail)
+        assertEquals("3 d 4 h", DockCore.tile(Tile.UPTIME, s, pt).value)
+        assertEquals("192.168.1.20", DockCore.tile(Tile.ADDRESS, s, pt).value)
+        assertEquals("porta 8800", DockCore.tile(Tile.ADDRESS, s, pt).detail)
+        assertEquals("Sem conexão", DockCore.tile(Tile.ADDRESS, s.copy(ip = null), pt).value)
+        assertEquals("1 par online", DockCore.tile(Tile.TAILSCALE, s, pt).detail)
+        assertEquals("Entrar", DockCore.tile(Tile.TAILSCALE, s.copy(tailscaleState = "NeedsLogin"), pt).value)
+        assertEquals("Desligado", DockCore.tile(Tile.TAILSCALE, s.copy(tailscaleEnabled = false), pt).value)
+        assertEquals("05:30", DockCore.tile(Tile.ALARM, s, pt).value)
+        assertEquals("Nenhum", DockCore.tile(Tile.ALARM, s.copy(alarmLabel = null), pt).value)
+        assertEquals("Nenhum alarme definido", DockCore.tile(Tile.ALARM, s.copy(alarmLabel = null), pt).detail)
+        assertEquals("sáb. 19", DockCore.tile(Tile.DATE, s, pt).value)
+        assertEquals("—", DockCore.tile(Tile.CPU, DockCore.Snapshot(), pt).value)
     }
 
     @Test fun unitFormatting() {
@@ -211,17 +258,18 @@ class DockCoreTest {
         assertEquals("820 B/s", DockCore.rate(820))
         assertEquals("14 KB/s", DockCore.rate(14 * 1024))
         assertEquals("12 MB/s", DockCore.rate(12L shl 20))
-        assertEquals("42m", DockCore.uptime(42 * 60))
-        assertEquals("5h 12m", DockCore.uptime(5 * 3600 + 12 * 60))
+        assertEquals("42 min", DockCore.uptime(42 * 60, pt))
+        assertEquals("5 h 12 min", DockCore.uptime(5 * 3600 + 12 * 60, pt))
     }
 
     @Test fun gridShapes() {
         assertEquals(0 to 0, DockCore.grid(0, true))
-        assertEquals(1 to 3, DockCore.grid(3, true))
+        assertEquals(2 to 2, DockCore.grid(3, true))
         assertEquals(2 to 3, DockCore.grid(6, true))
         assertEquals(2 to 1, DockCore.grid(2, false))
         assertEquals(2 to 2, DockCore.grid(4, false))
-        assertEquals(3 to 2, DockCore.grid(5, false))
+        assertEquals(2 to 3, DockCore.grid(5, false))
+        assertEquals(2 to 3, DockCore.grid(6, false)) // two wide columns, never three squeezed ones
     }
 
     @Test fun palettesAreReadableOnBlack() {
@@ -229,8 +277,16 @@ class DockCoreTest {
         // Night red stays legible but dim.
         val c = DockCore.contrast(DockCore.NIGHT_INK, 0xFF000000.toInt())
         assertTrue(c in 3.0..5.0)
-        assertEquals("mint", DockCore.palette("nope").id)
+        assertEquals("heitor", DockCore.palette("nope").id)
         assertEquals(0xFF808080.toInt(), DockCore.blend(0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0.5f))
         assertEquals(0xFF000000.toInt(), DockCore.blend(0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0f))
+    }
+    @Test fun detailWrapsInsteadOfEllipsizing() {
+        val fits = { line: String -> line.length <= 18 }
+        assertEquals(listOf("Na bateria"), DockCore.wrap("Na bateria", 2, fits))
+        assertEquals(listOf("Amanhã · em 9 h 10", "min"), DockCore.wrap("Amanhã · em 9 h 10 min", 2, fits))
+        assertEquals(null, DockCore.wrap("uma palavraenormequenãocabe aqui", 2, fits))
+        assertEquals(null, DockCore.wrap("um dois três quatro cinco seis", 2) { it.length <= 7 })
+        assertEquals(emptyList<String>(), DockCore.wrap("", 2, fits))
     }
 }
