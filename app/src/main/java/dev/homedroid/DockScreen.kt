@@ -754,7 +754,7 @@ object DockData {
             val day = when (days) {
                 0 -> ctx.getString(R.string.dock_tile_today)
                 1 -> ctx.getString(R.string.dock_tomorrow)
-                else -> DateFormat.format("EEEE", a).toString()
+                else -> DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEE"), a).toString()
             }
             val inMin = ((alarm - now) / 60_000).coerceAtLeast(0)
             // Whole hours once it is an hour away, so the detail stays on one line.
