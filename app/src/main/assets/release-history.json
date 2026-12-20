@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.9",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Tela Dock redesenhada: relógio em tamanho proporcional com a marca ServerDroid · Heitor, cartões largos em duas colunas com ícones, servidor em destaque no verde da marca e nenhum texto cortado.",
+        "Tela Dock inteira em português (cartões, controles e personalização), seguindo o idioma do aplicativo; inglês continua disponível.",
+        "README e registro da versão publicada atualizados para a 2.0.8."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Dock screen redesigned: a proportioned clock with the ServerDroid · Heitor brand line, wide two-column cards with icons, the server highlighted in the brand lime and no clipped text.",
+        "The whole Dock screen now follows the app language (cards, controls and customisation), in Brazilian Portuguese by default; English remains available.",
+        "README and the published-release record updated to 2.0.8."
+      ]
+    }
+  },
+  {
     "version": "2.0.8",
     "pt": {
       "title": "ServerDroid — Heitor",

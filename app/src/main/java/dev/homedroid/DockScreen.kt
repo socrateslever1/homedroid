@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.TextPaint
-import android.text.TextUtils
 import android.text.format.DateFormat
 import android.view.GestureDetector
 import android.view.Gravity
@@ -35,7 +34,10 @@ import kotlin.math.max
  * The dock: a clock face, vital tiles, and (when [interactive]) tap-to-show controls and the
  * customisation sheet. Shared by [DockActivity] and the [DockDream] screen saver.
  */
-class DockScreen(val ctx: Context, private val interactive: Boolean, private val host: Host) {
+class DockScreen(baseCtx: Context, private val interactive: Boolean, private val host: Host) {
+    /** The app language (PT-BR by default), not just the phone's: tiles and sheet follow it. */
+    val ctx: Context = AppLocale.wrap(baseCtx, Config(baseCtx).language)
+    val copy: DockCore.Copy = DockCopy(ctx)
     interface Host {
         fun exit()
         /** Night mode or auto-dim changed: lower the backlight while [low] is true. */
@@ -97,6 +99,7 @@ class DockScreen(val ctx: Context, private val interactive: Boolean, private val
             insets
         }
         clock.state.prompt = "${DockData.host(ctx)}:~$ date"
+        clock.state.brand = ctx.getString(R.string.dock_brand)
         if (interactive) buildControls()
         applyPrefs()
         colorAnim?.cancel()
@@ -113,7 +116,7 @@ class DockScreen(val ctx: Context, private val interactive: Boolean, private val
         tick.run()
         sampler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "dock-sampler").apply { isDaemon = true } }.also {
             it.scheduleWithFixedDelay({
-                val s = runCatching { DockData.sample(ctx, prefs.use24h) }.getOrNull() ?: return@scheduleWithFixedDelay
+                val s = runCatching { DockData.sample(ctx, prefs.use24h, copy) }.getOrNull() ?: return@scheduleWithFixedDelay
                 snapshot = s
                 ui.post { if (running) showData(s) }
             }, 0, SAMPLE_SECONDS, TimeUnit.SECONDS)
@@ -180,7 +183,7 @@ class DockScreen(val ctx: Context, private val interactive: Boolean, private val
     }
 
     private fun onMinute(now: Calendar, minuteOfDay: Int) {
-        val locale = Locale.getDefault()
+        val locale = copy.locale
         clock.state.date = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), now).toString()
         clock.state.dateShort = DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEd"), now).toString().uppercase(locale)
         clock.contentDescription = "${DockCore.spoken(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), prefs.use24h)}, ${clock.state.date}"
@@ -209,7 +212,7 @@ class DockScreen(val ctx: Context, private val interactive: Boolean, private val
     private fun arrangeTiles() {
         layout.mirrored = DockCore.mirrored(slot)
         layout.removeViews(1, layout.childCount - 1)
-        for (t in DockCore.rotate(tiles, slot)) layout.addView(tileViews.getOrPut(t) { TileView(ctx, colors) })
+        for (t in DockCore.rotate(tiles, slot)) layout.addView(tileViews.getOrPut(t) { TileView(ctx, colors, t) })
         layout.requestLayout()
     }
 
@@ -280,14 +283,18 @@ class DockScreen(val ctx: Context, private val interactive: Boolean, private val
         st.battery = s.battery
         st.charging = s.charging
         st.cpu = if (s.cpuPercent < 0) -1f else (s.cpuPercent / 100).toFloat()
-        st.batteryLine = if (s.battery < 0) "" else "${s.battery}%" + if (s.charging) " · CHARGING" else ""
-        st.serverLine = DockCore.serverLine(s)
+        st.batteryLine = when {
+            s.battery < 0 -> ""
+            s.charging -> ctx.getString(R.string.dock_battery_charging_line, s.battery)
+            else -> "${s.battery}%"
+        }
+        st.serverLine = DockCore.serverLine(s, copy)
         st.ringLine = listOfNotNull(
-            if (s.battery >= 0) "BATTERY ${s.battery}%" else null,
-            if (s.cpuPercent >= 0) "CPU ${s.cpuPercent.toInt()}%" else null,
+            if (s.battery >= 0) ctx.getString(R.string.dock_ring_battery, s.battery) else null,
+            if (s.cpuPercent >= 0) ctx.getString(R.string.dock_ring_cpu, s.cpuPercent.toInt()) else null,
         ).joinToString(" · ")
         clock.invalidate()
-        for (t in tiles) tileViews[t]?.set(DockCore.tile(t, s))
+        for (t in tiles) tileViews[t]?.set(DockCore.tile(t, s, copy))
     }
 
     // ---- Controls --------------------------------------------------------------------------
@@ -305,15 +312,15 @@ class DockScreen(val ctx: Context, private val interactive: Boolean, private val
             setOnClickListener { action(); scheduleHide() }
             controls.addView(this, LinearLayout.LayoutParams(dp(52f), dp(52f)).apply { marginStart = dp(8f) })
         }
-        button(IconButton.MOON, "Night mode") {
+        button(IconButton.MOON, ctx.getString(R.string.dock_night_mode)) {
             prefs.night = if (night) DockCore.NIGHT_OFF else DockCore.NIGHT_ALWAYS
             applyPrefs()
         }
-        button(IconButton.TUNE, "Customize dock") { openSettings() }
-        button(IconButton.CLOSE, "Close dock") { host.exit() }
+        button(IconButton.TUNE, ctx.getString(R.string.dock_customize)) { openSettings() }
+        button(IconButton.CLOSE, ctx.getString(R.string.dock_close)) { host.exit() }
         root.addView(controls, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
 
-        hint.text = "Tap for controls  ·  long-press to customize  ·  swipe down to close"
+        hint.text = ctx.getString(R.string.dock_hint)
         hint.textSize = 13f
         hint.setTextColor(colors.muted)
         hint.gravity = Gravity.CENTER
@@ -393,8 +400,10 @@ class DockRoot(ctx: Context) : FrameLayout(ctx) {
 }
 
 /**
- * Places the clock and the tiles: tiles in a column on the right in landscape, in a band
- * along the bottom in portrait; the clock takes all the space when no tiles are chosen.
+ * Places the clock and the tiles. Portrait: a proportioned clock block (brand, time, date)
+ * over two wide columns of tiles that fill the rest of the screen — no dead space in the
+ * middle and no squeezed third column. Landscape: the clock beside the same two columns.
+ * Under OLED care the two blocks trade places every [DockCore.SWAP_MINUTES] minutes.
  */
 class DockLayout(ctx: Context) : ViewGroup(ctx) {
     /** OLED care: clock on the right (landscape) or bottom (portrait), tiles on the other side. */
@@ -419,10 +428,12 @@ class DockLayout(ctx: Context) : ViewGroup(ctx) {
         val landscape = w > h
         val (cols, rows) = DockCore.grid(n, landscape)
         if (n <= 0) { rects += intArrayOf(0, 0, w, h); return }
+        // Cards never grow past a comfortable height; spare room goes to the clock block.
+        val maxCellH = (176 * density).toInt()
         if (landscape) {
-            val areaW = min((w * 0.36f).toInt(), (cols * 210 * density).toInt())
+            val areaW = min((w * 0.44f).toInt(), (cols * 240 * density).toInt())
             val cellW = (areaW - gap * (cols - 1)) / cols
-            val cellH = min(((h - gap * (rows - 1)) / rows), (124 * density).toInt())
+            val cellH = min((h - gap * (rows - 1)) / rows, maxCellH)
             val top = (h - (cellH * rows + gap * (rows - 1))) / 2
             val clockX = if (mirrored) areaW + gap * 2 else 0
             val tilesX = if (mirrored) 0 else w - areaW
@@ -434,11 +445,14 @@ class DockLayout(ctx: Context) : ViewGroup(ctx) {
             }
         } else {
             val cellW = (w - gap * (cols - 1)) / cols
-            val cellH = min(((h * 0.36f).toInt() - gap * (rows - 1)) / rows, (116 * density).toInt())
+            // The clock block takes about a third of the height; the tiles fill the rest.
+            var clockH = (h * 0.32f).toInt()
+            val cellH = min((h - clockH - gap * 2 - gap * (rows - 1)) / rows, maxCellH)
             val areaH = cellH * rows + gap * (rows - 1)
+            clockH = h - areaH - gap * 2
             val clockY = if (mirrored) areaH + gap * 2 else 0
-            val tilesY = if (mirrored) 0 else h - areaH
-            rects += intArrayOf(0, clockY, w, clockY + h - areaH - gap * 2)
+            val tilesY = if (mirrored) 0 else clockH + gap * 2
+            rects += intArrayOf(0, clockY, w, clockY + clockH)
             for (i in 0 until n) {
                 val c = i % cols; val r = i / cols
                 // A short last row is centred.
@@ -458,66 +472,86 @@ class DockLayout(ctx: Context) : ViewGroup(ctx) {
     }
 }
 
-/** One vital: a small label, a big value, a detail line and an optional bar. Canvas-drawn. */
-class TileView(ctx: Context, private val colors: DockColors) : View(ctx) {
+/**
+ * One vital as a card: a small icon and label on top, the value and its detail anchored to
+ * the bottom over an optional progress bar. Text shrinks or wraps to two lines — it is
+ * never cut off with an ellipsis. The server card carries the accent, so the server's
+ * state is the first thing read wherever OLED rotation puts it. Canvas-drawn.
+ */
+class TileView(ctx: Context, private val colors: DockColors, private val tile: DockCore.Tile) : View(ctx) {
     private val density = ctx.resources.displayMetrics.density
+    private fun dp(v: Float) = v * density
     private var data = DockCore.TileText("", "", "", DockCore.Tone.NEUTRAL)
     private val bg = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = DockFaces.sans(700); letterSpacing = 0.12f }
-    private val value = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = DockFaces.sans(600); fontFeatureSettings = "tnum" }
+    private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val icon = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+    private val label = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = DockFaces.sans(600); letterSpacing = 0.02f }
+    private val value = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = DockFaces.sans(650); fontFeatureSettings = "tnum" }
     private val detail = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = DockFaces.sans(400) }
     private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
     private val rect = RectF()
-    private var shownValue = ""; private var shownDetail = ""; private var shownLabel = ""
-    private var pad = 0f; private var yLabel = 0f; private var yValue = 0f; private var yDetail = 0f; private var yBar = 0f
-    private var radius = 0f; private var dotR = 0f; private var showDetail = true
-    private var valueSize = 0f
+    private var detailLines: List<String> = emptyList()
+    private var pad = 0f; private var radius = 0f; private var dotR = 0f
+    private var yLabel = 0f; private var yValue = 0f; private var yDetail = 0f; private var yBar = 0f
+    private var labelSize = 0f; private var valueSize = 0f; private var detailSize = 0f
 
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES }
 
     fun set(t: DockCore.TileText) {
         if (t == data) return
-        val resize = t.value.length != data.value.length || t.detail != data.detail
         data = t
-        contentDescription = "${t.label.lowercase()}: ${t.value}, ${t.detail}"
-        if (resize) fitText() else shownValue = fitValue(t.value)
+        contentDescription = "${t.label}: ${t.value}, ${t.detail}"
+        fitText()
         invalidate()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         rect.set(0f, 0f, w.toFloat(), h.toFloat())
-        radius = min(h * 0.22f, 26 * density)
-        pad = min(16 * density, h * 0.15f)
-        label.textSize = (h * 0.1f).coerceIn(10 * density, 13 * density)
-        valueSize = (h * 0.25f).coerceIn(15 * density, 30 * density)
-        value.textSize = valueSize
-        detail.textSize = (h * 0.11f).coerceIn(11 * density, 14 * density)
-        yLabel = pad + label.textSize * 0.8f
-        yValue = yLabel + valueSize * 1.12f
-        yDetail = yValue + detail.textSize * 1.45f
-        yBar = h - pad * 0.7f
-        showDetail = yDetail + detail.textSize * 0.3f < yBar - 2 * density
-        dotR = 3.5f * density
-        bar.strokeWidth = 3 * density
+        radius = dp(20f)
+        pad = dp(16f).coerceAtMost(w * 0.09f)
+        dotR = dp(4f)
+        bar.strokeWidth = dp(4f)
+        icon.strokeWidth = dp(1.8f)
         fitText()
     }
 
-    private fun ellipsize(s: String, p: TextPaint) = if (width <= 0) s else TextUtils.ellipsize(s, p, width - pad * 2, TextUtils.TruncateAt.END).toString()
-
-    /** Shrinks a long value (down to 60%) before cutting it short: "↓ 103 B/s" beats "↓ 103…". */
-    private fun fitValue(s: String): String {
-        if (width <= 0 || valueSize <= 0f) return s
-        value.textSize = valueSize
-        val room = width - pad * 2
-        val w = value.measureText(s)
-        if (w > room) value.textSize = max(valueSize * 0.6f, valueSize * room / w)
-        return ellipsize(s, value)
-    }
-
+    /** Sizes every line to the card: shrink first, wrap the detail, never ellipsize. */
     private fun fitText() {
-        shownValue = fitValue(data.value); shownDetail = ellipsize(data.detail, detail)
-        // Leave room for the status dot at the top right.
-        shownLabel = if (width <= 0) data.label else TextUtils.ellipsize(data.label, label, width - pad * 2 - dotR * 3, TextUtils.TruncateAt.END).toString()
+        if (width <= 0 || height <= 0) return
+        val room = width - pad * 2
+        // Label sits beside a 20dp icon, clear of the status dot.
+        labelSize = dp(13f)
+        label.textSize = labelSize
+        val labelRoom = room - dp(28f) - if (toneColor() != 0) dotR * 3 else 0f
+        while (label.textSize > dp(10f) && label.measureText(data.label) > labelRoom) label.textSize *= 0.94f
+        labelSize = label.textSize
+        // Value: one line, shrunk as far as needed (a long IP address still fits whole).
+        valueSize = dp(30f).coerceAtMost(height * 0.26f)
+        value.textSize = valueSize
+        if (value.measureText(data.value) > room && data.value.isNotEmpty())
+            value.textSize = (valueSize * room / value.measureText(data.value)).coerceAtLeast(dp(12f))
+        valueSize = value.textSize
+        // Detail: up to two wrapped lines, shrinking before it would ever need cutting.
+        detailSize = dp(14f)
+        detailLines = emptyList()
+        while (detailSize >= dp(10.5f)) {
+            detail.textSize = detailSize
+            val wrapped = DockCore.wrap(data.detail, 2) { detail.measureText(it) <= room }
+            if (wrapped != null) { detailLines = wrapped; break }
+            detailSize *= 0.92f
+        }
+        if (detailLines.isEmpty() && data.detail.isNotEmpty()) {
+            detail.textSize = detailSize
+            detailLines = listOf(data.detail)
+        }
+        // Anchor value + detail + bar to the bottom; the label row stays on top.
+        yLabel = pad + labelSize * 0.85f
+        yBar = height - pad
+        val barRoom = if (data.progress >= 0f) dp(16f) else 0f
+        val detailH = detailLines.size * detailSize * 1.3f
+        yDetail = yBar - barRoom - detailH + detailSize * 0.85f
+        yValue = yDetail - detailSize * 0.85f - dp(6f)
+        if (detailLines.isEmpty()) yValue = yBar - barRoom
     }
 
     private fun toneColor() = when (data.tone) {
@@ -529,21 +563,74 @@ class TileView(ctx: Context, private val colors: DockColors) : View(ctx) {
 
     override fun onDraw(canvas: Canvas) {
         // Surfaces, labels and tracks are static "chrome": under OLED care they fade when idle.
-        bg.color = colors.faded(colors.surface)
+        val server = tile == DockCore.Tile.SERVER
+        bg.color = colors.faded(if (server) DockCore.blend(colors.accent, colors.surface, 0.16f) else colors.surface)
         canvas.drawRoundRect(rect, radius, radius, bg)
-        label.color = colors.faded(colors.muted)
-        canvas.drawText(shownLabel, pad, yLabel, label)
+        if (server) {
+            border.color = colors.faded(DockCore.blend(colors.accent, colors.bg, 0.55f))
+            border.strokeWidth = dp(1.5f)
+            val inset = border.strokeWidth / 2
+            canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, border)
+        }
         val tone = toneColor()
-        if (tone != 0) { bg.color = tone; canvas.drawCircle(width - pad - dotR, yLabel - label.textSize * 0.32f, dotR, bg) }
+        icon.color = colors.faded(if (tone != 0) tone else colors.muted)
+        drawIcon(canvas, pad, pad - dp(2f), dp(20f))
+        label.color = colors.faded(colors.muted)
+        label.textSize = labelSize
+        canvas.drawText(data.label, pad + dp(28f), yLabel, label)
+        if (tone != 0) { bg.color = tone; canvas.drawCircle(width - pad - dotR, yLabel - labelSize * 0.32f, dotR, bg) }
         value.color = colors.ink
-        canvas.drawText(shownValue, pad, yValue, value)
-        if (showDetail) { detail.color = colors.muted; canvas.drawText(shownDetail, pad, yDetail, detail) }
+        value.textSize = valueSize
+        canvas.drawText(data.value, pad, yValue, value)
+        detail.color = colors.muted
+        detail.textSize = detailSize
+        for ((i, line) in detailLines.withIndex())
+            canvas.drawText(line, pad, yDetail + i * detailSize * 1.3f, detail)
         if (data.progress >= 0f) {
             val x0 = pad; val x1 = width - pad
             bar.color = colors.faded(colors.track)
             canvas.drawLine(x0, yBar, x1, yBar, bar)
             bar.color = if (tone != 0 && data.tone != DockCore.Tone.OK) tone else colors.accent
             canvas.drawLine(x0, yBar, x0 + (x1 - x0) * data.progress.coerceIn(0.01f, 1f), yBar, bar)
+        }
+    }
+
+    /** A discreet line icon per tile, drawn in a [s]×[s] box at ([x], [y]). */
+    private fun drawIcon(canvas: Canvas, x: Float, y: Float, s: Float) {
+        val u = s / 24f
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) =
+            canvas.drawLine(x + x1 * u, y + y1 * u, x + x2 * u, y + y2 * u, icon)
+        fun box(x1: Float, y1: Float, x2: Float, y2: Float, r: Float = 3f) =
+            canvas.drawRoundRect(x + x1 * u, y + y1 * u, x + x2 * u, y + y2 * u, r * u, r * u, icon)
+        fun circle(cx: Float, cy: Float, r: Float) = canvas.drawCircle(x + cx * u, y + cy * u, r * u, icon)
+        when (tile) {
+            DockCore.Tile.SERVER -> { box(3f, 4f, 21f, 10f); box(3f, 14f, 21f, 20f); line(6.5f, 7f, 6.6f, 7f); line(6.5f, 17f, 6.6f, 17f) }
+            DockCore.Tile.BATTERY -> {
+                box(2f, 8f, 19f, 16f, 2.5f); line(21.5f, 11f, 21.5f, 13f)
+                if (data.progress > 0f) {
+                    bg.color = icon.color
+                    val w = (15f * data.progress.coerceIn(0f, 1f)).coerceAtLeast(1.5f)
+                    canvas.drawRoundRect(x + 3.5f * u, y + 9.5f * u, x + (3.5f + w) * u, y + 14.5f * u, 1.5f * u, 1.5f * u, bg)
+                }
+            }
+            DockCore.Tile.CPU -> {
+                box(6f, 6f, 18f, 18f); box(10f, 10f, 14f, 14f, 1.5f)
+                for (p in floatArrayOf(9f, 12f, 15f)) { line(p, 2.5f, p, 6f); line(p, 18f, p, 21.5f); line(2.5f, p, 6f, p); line(18f, p, 21.5f, p) }
+            }
+            DockCore.Tile.RAM -> { box(2f, 7f, 22f, 15f, 2f); for (p in floatArrayOf(7f, 11f, 15f, 19f)) line(p, 10f, p, 12f); for (p in floatArrayOf(6f, 12f, 18f)) line(p, 15f, p, 18.5f) }
+            DockCore.Tile.STORAGE -> { box(3f, 5f, 21f, 19f, 4f); line(3f, 12f, 21f, 12f) }
+            DockCore.Tile.NETWORK -> {
+                line(8f, 19f, 8f, 6f); line(4.5f, 9.5f, 8f, 5.5f); line(11.5f, 9.5f, 8f, 5.5f)
+                line(16f, 5f, 16f, 18f); line(12.5f, 14.5f, 16f, 18.5f); line(19.5f, 14.5f, 16f, 18.5f)
+            }
+            DockCore.Tile.UPTIME -> { circle(12f, 12f, 8.5f); line(12f, 7.5f, 12f, 12f); line(12f, 12f, 15.5f, 14f) }
+            DockCore.Tile.ADDRESS -> { box(3f, 4.5f, 21f, 16f); line(9f, 20f, 15f, 20f); line(12f, 16f, 12f, 20f) }
+            DockCore.Tile.TAILSCALE -> {
+                circle(6f, 6f, 2.6f); circle(18f, 9f, 2.6f); circle(9f, 18f, 2.6f)
+                line(8.3f, 7f, 15.6f, 8.3f); line(7f, 8.4f, 8.3f, 15.6f); line(11.3f, 16.6f, 16f, 11.2f)
+            }
+            DockCore.Tile.ALARM -> { circle(12f, 13f, 7.5f); line(12f, 9.5f, 12f, 13f); line(12f, 13f, 15f, 15f); line(5f, 3.5f, 7.5f, 6f); line(19f, 3.5f, 16.5f, 6f) }
+            DockCore.Tile.DATE -> { box(3.5f, 5f, 20.5f, 20f); line(3.5f, 10f, 20.5f, 10f); line(8f, 2.5f, 8f, 7f); line(16f, 2.5f, 16f, 7f) }
         }
     }
 }
@@ -586,6 +673,59 @@ class IconButton(ctx: Context, private val kind: Int, private val colors: DockCo
     companion object { const val MOON = 0; const val TUNE = 1; const val CLOSE = 2 }
 }
 
+/** The tile words, from the string catalogue in the app language. */
+class DockCopy(private val ctx: Context) : DockCore.Copy {
+    override val locale: Locale = ctx.resources.configuration.locales[0] ?: Locale.getDefault()
+    override fun label(t: DockCore.Tile): String = ctx.getString(when (t) {
+        DockCore.Tile.SERVER -> R.string.dock_tile_server
+        DockCore.Tile.BATTERY -> R.string.dock_tile_battery
+        DockCore.Tile.CPU -> R.string.dock_tile_cpu
+        DockCore.Tile.RAM -> R.string.dock_tile_memory
+        DockCore.Tile.STORAGE -> R.string.dock_tile_storage
+        DockCore.Tile.NETWORK -> R.string.dock_tile_network
+        DockCore.Tile.UPTIME -> R.string.dock_tile_uptime
+        DockCore.Tile.ADDRESS -> R.string.dock_tile_dashboard
+        DockCore.Tile.TAILSCALE -> R.string.dock_tile_tailscale
+        DockCore.Tile.ALARM -> R.string.dock_tile_alarm
+        DockCore.Tile.DATE -> R.string.dock_tile_today
+    })
+    override fun online() = ctx.getString(R.string.dock_online)
+    override fun starting() = ctx.getString(R.string.dock_starting)
+    override fun stopped() = ctx.getString(R.string.dock_stopped)
+    override fun servicesRunning(running: Int, total: Int) = ctx.getString(R.string.dock_services_running, running, total)
+    override fun noServicesOn() = ctx.getString(R.string.dock_no_services_on)
+    override fun attention(count: Int) = ctx.resources.getQuantityString(R.plurals.dock_attention, count, count)
+    override fun serverStartingDetail() = ctx.getString(R.string.dock_server_starting_detail)
+    override fun serverStoppedDetail() = ctx.getString(R.string.dock_server_stopped_detail)
+    override fun unavailable() = ctx.getString(R.string.dock_unavailable)
+    override fun measuring() = ctx.getString(R.string.dock_measuring)
+    override fun batteryFull() = ctx.getString(R.string.dock_battery_full)
+    override fun charging() = ctx.getString(R.string.dock_charging)
+    override fun onBattery() = ctx.getString(R.string.dock_on_battery)
+    override fun withTemperature(text: String, tempC: Int) = ctx.getString(R.string.dock_with_temperature, text, tempC)
+    override fun cores(count: Int) = ctx.resources.getQuantityString(R.plurals.dock_cores, count, count)
+    override fun memoryDetail(used: String, total: String) = ctx.getString(R.string.dock_memory_detail, used, total)
+    override fun storageDetail(total: String) = ctx.getString(R.string.dock_storage_detail, total)
+    override fun uptimeDetail() = ctx.getString(R.string.dock_uptime_detail)
+    override fun offline() = ctx.getString(R.string.dock_offline)
+    override fun noNetwork() = ctx.getString(R.string.dock_no_network)
+    override fun port(port: Int) = ctx.getString(R.string.dock_port, port)
+    override fun off() = ctx.getString(R.string.dock_off)
+    override fun notSetUp() = ctx.getString(R.string.dock_not_set_up)
+    override fun connected() = ctx.getString(R.string.dock_connected)
+    override fun peersOnline(count: Int) = ctx.resources.getQuantityString(R.plurals.dock_peers_online, count, count)
+    override fun signIn() = ctx.getString(R.string.dock_sign_in)
+    override fun approvePhone() = ctx.getString(R.string.dock_approve_phone)
+    override fun checking() = ctx.getString(R.string.dock_checking)
+    override fun serverStopped() = ctx.getString(R.string.dock_server_stopped)
+    override fun alarmNone() = ctx.getString(R.string.dock_alarm_none)
+    override fun alarmNoneDetail() = ctx.getString(R.string.dock_alarm_none_detail)
+    override fun durationDays(days: Long, hours: Long) = ctx.getString(R.string.dock_duration_days, days, hours)
+    override fun durationHours(hours: Long, minutes: Long) = ctx.getString(R.string.dock_duration_hours, hours, minutes)
+    override fun durationMinutes(minutes: Long) = ctx.getString(R.string.dock_duration_minutes, minutes)
+    override fun durationHoursOnly(hours: Long) = ctx.getString(R.string.dock_duration_hours_only, hours)
+}
+
 /** Reads the live figures behind the tiles. Slow-ish (files, sockets): call off the main thread. */
 object DockData {
     private var tailscaleAt = 0L
@@ -593,7 +733,7 @@ object DockData {
 
     fun host(ctx: Context): String = (Cluster.instance?.name ?: Build.MODEL).lowercase(Locale.ROOT).replace(Regex("[^a-z0-9-]+"), "-").trim('-').ifEmpty { "homedroid" }
 
-    fun sample(ctx: Context, use24h: Boolean): DockCore.Snapshot {
+    fun sample(ctx: Context, use24h: Boolean, copy: DockCore.Copy): DockCore.Snapshot {
         val dev = Device(ctx)
         val m = Metrics.sample(ctx)
         val cfg = Config(ctx)
@@ -605,15 +745,21 @@ object DockData {
         }
         val alarm = ctx.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.triggerTime
         val cal = Calendar.getInstance()
-        val locale = Locale.getDefault()
+        val locale = copy.locale
         var alarmLabel: String? = null; var alarmDetail: String? = null
         if (alarm != null) {
             val a = Calendar.getInstance().apply { timeInMillis = alarm }
             alarmLabel = DockCore.clockLabel(a.get(Calendar.HOUR_OF_DAY) * 60 + a.get(Calendar.MINUTE), use24h)
             val days = a.get(Calendar.DAY_OF_YEAR) - cal.get(Calendar.DAY_OF_YEAR) + if (a.get(Calendar.YEAR) != cal.get(Calendar.YEAR)) cal.getActualMaximum(Calendar.DAY_OF_YEAR) else 0
-            val day = when (days) { 0 -> "Today"; 1 -> "Tomorrow"; else -> DateFormat.format("EEEE", a).toString() }
+            val day = when (days) {
+                0 -> ctx.getString(R.string.dock_tile_today)
+                1 -> ctx.getString(R.string.dock_tomorrow)
+                else -> DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEE"), a).toString()
+            }
             val inMin = ((alarm - now) / 60_000).coerceAtLeast(0)
-            alarmDetail = if (inMin < 24 * 60) "$day · in ${DockCore.uptime(inMin * 60)}" else day
+            // Whole hours once it is an hour away, so the detail stays on one line.
+            val away = if (inMin >= 60) copy.durationHoursOnly(inMin / 60) else copy.durationMinutes(inMin)
+            alarmDetail = if (inMin < 24 * 60) ctx.getString(R.string.dock_alarm_in, day, away) else day
         }
         return DockCore.Snapshot(
             serverActive = ServerService.active,
