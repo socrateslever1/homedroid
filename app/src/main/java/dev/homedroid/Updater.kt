@@ -21,11 +21,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Updates the app from the web dashboard: downloads the APK for this phone's CPU from the
- * latest GitHub release (or takes one uploaded from the browser), checks it is Homedroid
+ * latest GitHub release (or takes one uploaded from the browser), checks it is ServerDroid
  * signed with the same key, and hands it to PackageInstaller.
  *
  * Android asks for confirmation on the phone (a notification opens the prompt), except on
- * Android 12 and later once Homedroid itself installed the version being replaced.
+ * Android 12 and later once ServerDroid itself installed the version being replaced.
  */
 object Updater {
     private const val REPO = "socrateslever1/homedroid"
@@ -307,7 +307,7 @@ object Updater {
         // Android 10 leaves signingInfo empty for archives unless GET_SIGNATURES is asked for too.
         val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
             ?: throw IOException("That file isn't an Android app")
-        if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not Homedroid")
+        if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not ServerDroid")
         if (expectedVersion != null && info.versionName != expectedVersion) throw IOException("Unexpected update version")
         val mine = installed(ctx)
         if (info.longVersionCode < mine.longVersionCode) {
@@ -330,7 +330,7 @@ object Updater {
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
-            session.openWrite("homedroid.apk", 0, apk.length()).use { out ->
+            session.openWrite("serverdroid.apk", 0, apk.length()).use { out ->
                 apk.inputStream().use { it.copyTo(out) }
                 session.fsync(out)
             }
@@ -352,7 +352,7 @@ object Updater {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 30_000
-        conn.setRequestProperty("User-Agent", "Homedroid/${installed(ctx).versionName}")
+        conn.setRequestProperty("User-Agent", "ServerDroid/${installed(ctx).versionName}")
         conn.setRequestProperty("Accept", if ("api.github.com" in url) "application/vnd.github+json" else "application/octet-stream")
         try {
             val status = conn.responseCode
@@ -418,7 +418,7 @@ object Updater {
 
         /**
          * Android won't let a background app open the prompt itself, so a notification does;
-         * if the Homedroid screen is open, the prompt appears straight away.
+         * if the ServerDroid screen is open, the prompt appears straight away.
          */
         private fun askOnPhone(ctx: Context, confirm: Intent) {
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

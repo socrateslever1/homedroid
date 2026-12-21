@@ -1,5 +1,5 @@
 ---
-name: homedroid-ui-review
+name: serverdroid-ui-review
 description: Revisar alterações de UI com evidências, prevenção de regressões e verificação de publicação.
 ---
 # Revisão

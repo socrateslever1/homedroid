@@ -726,7 +726,7 @@ class ServerService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Homedroid server running")
+            .setContentTitle("ServerDroid server running")
             .setContentIntent(open)
             .setOngoing(true)
             .build()

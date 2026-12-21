@@ -710,7 +710,7 @@ class Dashboard(private val ctx: Context) {
         }
         if (body.has("sshPort")) {
             val port = body.optInt("sshPort", -1)
-            if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use")
+            if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that ServerDroid doesn't use")
             if (port != cfg.sshPort) {
                 if (!portFree(port) || deploys.usesPort(port)) return Response.error(409, "Another app on the phone is already using port $port")
                 cfg.sshPort = port

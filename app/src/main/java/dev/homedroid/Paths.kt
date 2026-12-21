@@ -22,7 +22,7 @@ class Paths(ctx: Context) {
     val www = File(home, "www")
     val tmp: File = ctx.cacheDir
     val caddyfile = File(etc, "Caddyfile")
-    /** Caddy snippets Homedroid manages, imported at the end of [caddyfile]. */
+    /** Caddy snippets ServerDroid manages, imported at the end of [caddyfile]. */
     val caddyDir = File(etc, "Caddyfile.d")
     val hostKey = File(etc, "ssh_host_ed25519_key")
     val authorizedKeys = File(home, ".ssh/authorized_keys")
@@ -110,7 +110,7 @@ class Paths(ctx: Context) {
             ("tailscale" to "tailscaled")
 
         private const val DEFAULT_INDEX =
-            "<!doctype html><title>Homedroid</title><h1>It works!</h1>" +
+            "<!doctype html><title>ServerDroid</title><h1>It works!</h1>" +
                 "<p>Served by Caddy from an Android phone. Edit ~/www over SFTP.</p>\n"
     }
 }

@@ -3,7 +3,7 @@ package dev.homedroid
 import android.service.dreams.DreamService
 
 /**
- * Dock mode as the phone's screen saver (Settings → Display → Screen saver → Homedroid Dock).
+ * Dock mode as the phone's screen saver (Settings → Display → Screen saver → ServerDroid Dock).
  * Android starts it by itself while the phone charges or sits in a dock, which is more reliable
  * than any app-started activity. Touching the screen ends it, as with any screen saver.
  */

@@ -1,4 +1,4 @@
-# Expansão da HomeDroid Store
+# Expansão da ServerDroid Store
 
 Primeira leva: Navidrome, Radicale, ntfy e Mosquitto — receitas integradas, testes de catálogo e smoke em Alpine. Não declarar compatibilidade com Android até a validação em PRoot. Os demais candidatos ainda não são oferecidos como instaláveis.
 

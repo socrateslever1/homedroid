@@ -147,7 +147,7 @@ class DomainsCoreTest {
         assertFalse("existing servers block is left alone", out.contains("trusted_proxies"))
         assertFalse("a site that logs isn't given a second log", out.contains("import homedroid-site"))
         assertTrue(out.startsWith("# my server\n{\n\tadmin localhost:2019"))
-        assertTrue(out.contains("}\n\n# Sites managed by Homedroid (Domains in the dashboard).\n${DomainsCore.IMPORT}\n\n:8080 {"))
+        assertTrue(out.contains("}\n\n# Sites managed by ServerDroid (Domains in the dashboard).\n${DomainsCore.IMPORT}\n\n:8080 {"))
         assertTrue(out.contains("example.org:8080 {\n\trespond \"hi\"\n}"))
         assertEquals(out, DomainsCore.ensureCaddyfile(out))
 

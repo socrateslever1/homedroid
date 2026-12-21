@@ -47,14 +47,14 @@ test('deployments: env, steps, balancing, hooks and workflow', () => {
   assert.equal(H.balanceBody({on: false}), null); assert.deepEqual(JSON.parse(JSON.stringify(H.balanceBody({on: true, port: '9000', policy: '', healthUri: '', interval: ''}))), {port: 9000, policy: 'round_robin', healthUri: '/', interval: 10});
   assert.equal(H.hookOrigin({protocol: 'http:', port: '8800', origin: 'http://me:8800'}, null), 'http://me:8800'); assert.equal(H.hookOrigin({protocol: 'http:', port: '8800'}, '10.0.0.2'), 'http://10.0.0.2:8800');
   const y = H.ghActionsYaml({source: 'git', branch: 'main', hooks: {deploy: '/hooks/deploy/x', artifact: '/hooks/deploy/x/artifact'}}, 'https://h.example');
-  assert.match(y, /https:\/\/h\.example\/hooks\/deploy\/x\?wait=1/); assert.match(y, /secrets\.HOMEDROID_DEPLOY_TOKEN/); assert.match(y, /branches: \[main\]/);
+  assert.match(y, /https:\/\/h\.example\/hooks\/deploy\/x\?wait=1/); assert.match(y, /secrets\.SERVERDROID_DEPLOY_TOKEN/); assert.match(y, /branches: \[main\]/);
   assert.match(H.ghActionsYaml({source: 'upload', branch: 'main', hooks: {deploy: '/d', artifact: '/a'}}, 'https://h'), /--data-binary @site\.zip/);
   assert.equal(H.fmtMs(0.2), '<1 ms'); assert.equal(H.fmtMs(1500), '1.50 s'); assert.equal(H.statusClass(404), '4xx');
 });
 test('mcp snippets and agent history', () => {
   const s = H.mcpSnippets('http://h:8800/mcp', 'hdm_x');
-  assert.match(s.claude, /claude mcp add --transport http homedroid http:\/\/h:8800\/mcp/); assert.match(s.claude, /Bearer hdm_x/);
-  assert.equal(JSON.parse(s.cursor).mcpServers.homedroid.headers.Authorization, 'Bearer hdm_x'); assert.equal(JSON.parse(s.vscode).servers.homedroid.type, 'http'); assert.ok(JSON.parse(s.desktop).mcpServers.homedroid.args.includes('--allow-http'));
+  assert.match(s.claude, /claude mcp add --transport http serverdroid http:\/\/h:8800\/mcp/); assert.match(s.claude, /Bearer hdm_x/);
+  assert.equal(JSON.parse(s.cursor).mcpServers.serverdroid.headers.Authorization, 'Bearer hdm_x'); assert.equal(JSON.parse(s.vscode).servers.serverdroid.type, 'http'); assert.ok(JSON.parse(s.desktop).mcpServers.serverdroid.args.includes('--allow-http'));
   assert.match(H.mcpSnippets('u').claude, /hdm_…/);
   assert.deepEqual(JSON.parse(JSON.stringify(H.agentHistory([{role: 'user', content: 'a'}, {role: 'assistant', error: 'x'}, {role: 'assistant', content: 'b', toolCalls: []}]))), [{role: 'user', content: 'a'}, {role: 'assistant', content: 'b'}]);
 });

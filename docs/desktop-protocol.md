@@ -1,6 +1,6 @@
-# Homedroid Desktop protocol (v1)
+# ServerDroid Desktop protocol (v1)
 
-Homedroid Desktop is a small companion program for Windows, Linux and macOS. It turns the
+ServerDroid Desktop is a small companion program for Windows, Linux and macOS. It turns the
 phone's camera into a webcam on the computer and carries out MacroPads buttons (hotkeys,
 media keys, typing, launching apps) on the computer.
 

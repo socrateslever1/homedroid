@@ -27,7 +27,7 @@ class McpCoreTest {
         val r = send(server(), req(1, "initialize", JSONObject().put("protocolVersion", "1999-01-01")))
         assertEquals("2025-06-18", r.getJSONObject("result").getString("protocolVersion"))
         assertTrue(r.getJSONObject("result").getJSONObject("capabilities").has("tools"))
-        assertEquals("homedroid", r.getJSONObject("result").getJSONObject("serverInfo").getString("name"))
+        assertEquals("serverdroid", r.getJSONObject("result").getJSONObject("serverInfo").getString("name"))
     }
 
     @Test fun notificationsAndClientResponsesGetNoReply() {

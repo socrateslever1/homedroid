@@ -183,7 +183,7 @@ object FirewallCore {
 
 /**
  * IP allow and deny rules (firewall.json). "dashboard" rules are enforced by the dashboard's
- * own HTTP server; "web" rules go into the Homedroid-managed Caddy config via [onWebChange].
+ * own HTTP server; "web" rules go into the ServerDroid-managed Caddy config via [onWebChange].
  */
 class Firewall(ctx: Context, private val onWebChange: () -> String?) {
     private val file = File(ctx.filesDir, "firewall.json")

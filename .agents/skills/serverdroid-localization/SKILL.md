@@ -1,5 +1,5 @@
 ---
-name: homedroid-localization
+name: serverdroid-localization
 description: Localizar Android e painel web em PT-BR e inglês sem regressões de comportamento.
 ---
 # Localização

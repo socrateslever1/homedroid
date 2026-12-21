@@ -4,7 +4,7 @@ Este fork usa `pt-BR` como idioma inicial, mantendo as escolhas de idioma salvas
 
 ## Assinatura de produção
 
-Use uma chave exclusiva e permanente para o HomeDroid deste fork. Se já existir uma chave usada em instalações deste fork, reutilize-a. Não use a chave de depuração nem a chave do projeto original. Guarde uma cópia criptografada da chave e das credenciais fora do GitHub.
+Use uma chave exclusiva e permanente para o ServerDroid deste fork. Se já existir uma chave usada em instalações deste fork, reutilize-a. Não use a chave de depuração nem a chave do projeto original. Guarde uma cópia criptografada da chave e das credenciais fora do GitHub.
 
 Se ainda não existir uma chave, gere-a em uma máquina confiável com o JDK:
 

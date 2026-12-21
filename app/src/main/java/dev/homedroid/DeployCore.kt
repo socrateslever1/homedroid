@@ -294,7 +294,7 @@ object Balancer {
         (listOf("127.0.0.1:$localPort") + peers.mapNotNull { (h, p) -> upstream(h, p) }).distinct()
 
     fun snippet(sites: List<Site>): String = buildString {
-        append("# Managed by Homedroid: load-balanced deployments. Changes here are overwritten.\n")
+        append("# Managed by ServerDroid: load-balanced deployments. Changes here are overwritten.\n")
         for (s in sites.sortedBy { it.id }) {
             if (s.upstreams.isEmpty()) continue
             val b = s.balance
@@ -310,7 +310,7 @@ object Balancer {
         }
     }
 
-    /** [caddyfile] with the import of Homedroid's snippets added at the end, or null if it's already there. */
+    /** [caddyfile] with the import of ServerDroid's snippets added at the end, or null if it's already there. */
     fun withImport(caddyfile: String): String? =
         if (caddyfile.contains(IMPORT)) null else caddyfile.trimEnd() + "\n\n" + IMPORT + "\n"
 }

@@ -1,19 +1,19 @@
 # MacroPads and Desktop webcam
 
-**Video:** [Watch the setup on the Homedroid website](https://homedroid.seltiv.com/guides/desktop/)
+**Video:** [Watch the setup on the original project website](https://homedroid.seltiv.com/guides/desktop/)
 
 MacroPads turns your phone into a deck of custom buttons for your computers. Open
-**Tools → MacroPads** in Homedroid. The deck fills the screen, works in portrait or
-landscape, and keeps the display awake while open. It follows Homedroid's theme,
+**Tools → MacroPads** in ServerDroid. The deck fills the screen, works in portrait or
+landscape, and keeps the display awake while open. It follows ServerDroid's theme,
 dynamic colors and app lock.
 
 ## Pair a computer
 
-1. Start Homedroid's server. Connect the computer to an address that can reach the
+1. Start ServerDroid's server. Connect the computer to an address that can reach the
    phone's dashboard port (8800 by default).
 2. In MacroPads, tap the computer icon, then **Pair a computer**.
-3. Install Homedroid Desktop from
-   [Homedroid releases](https://github.com/sudiptacmd/homedroid/releases).
+3. Install ServerDroid Desktop from
+   [ServerDroid releases](https://github.com/socrateslever1/homedroid/releases).
 4. Run the command shown on the phone, for example:
 
    ```sh

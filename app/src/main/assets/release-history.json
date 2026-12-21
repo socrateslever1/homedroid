@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.0.11",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "O nome antigo saiu das superfícies visíveis: aplicativo, painel web, loja, Desktop (câmera e MacroPads ServerDroid), página institucional, README e documentação atual. Créditos ao projeto original preservados.",
+        "Nome padrão do aparelho no Tailscale agora é serverdroid em instalações novas; nome já salvo não é migrado, para não derrubar a conexão atual.",
+        "Artefatos renomeados a partir desta versão: serverdroid-2.0.11-<arquitetura>.apk e serverdroid-desktop-v2.0.11-<plataforma>; versões anteriores mantêm os nomes publicados.",
+        "README e registro da versão publicada atualizados para a 2.0.10."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "The old name is gone from visible surfaces: app, web dashboard, store, Desktop (ServerDroid camera and MacroPads), official page, README and current docs. Credits to the original project are preserved.",
+        "The default Tailscale device name is now serverdroid on new installs; a saved name is not migrated, so a working connection is never dropped.",
+        "Release artifacts renamed from this version: serverdroid-2.0.11-<abi>.apk and serverdroid-desktop-v2.0.11-<platform>; earlier releases keep their published names.",
+        "README and the published-release record updated to 2.0.10."
+      ]
+    }
+  },
+  {
     "version": "2.0.10",
     "pt": {
       "title": "ServerDroid — Heitor",

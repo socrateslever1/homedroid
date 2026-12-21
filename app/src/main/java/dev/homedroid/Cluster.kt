@@ -109,7 +109,7 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
     private fun pairRequest(r: Request, fp: String): Response {
         val body = r.json()
         if (body.optInt("protocol") != ClusterState.PROTOCOL) {
-            return Response.error(409, "Update both phones to the same Homedroid version first (this one runs ${version()})")
+            return Response.error(409, "Update both phones to the same ServerDroid version first (this one runs ${version()})")
         }
         state.byFingerprint(fp)?.let { return Response.json(self().put("state", "approved")) }
         val peer = Peer.from(JSONObject().put("id", body.optString("id")).put("name", body.optString("name"))
@@ -143,7 +143,7 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
                 Triple(res.status, try { JSONObject(res.text()) } catch (_: Exception) { JSONObject() }, res.fingerprint)
             }
         } catch (e: Exception) {
-            return Response.error(502, "Couldn't reach Homedroid at $host:$port. Is its server running on the same network? (${e.message ?: e.javaClass.simpleName})")
+            return Response.error(502, "Couldn't reach ServerDroid at $host:$port. Is its server running on the same network? (${e.message ?: e.javaClass.simpleName})")
         }
         if (status != 200) return Response.error(status, reply.optString("error", "The other phone refused"))
         if (fp == identity.fingerprint) return Response.error(400, "That's this phone")
@@ -413,7 +413,7 @@ class ClusterReceiver : BroadcastReceiver() {
 }
 
 /**
- * Finds other Homedroid phones on the local network with mDNS (_homedroid._tcp), and keeps
+ * Finds other ServerDroid phones on the local network with mDNS (_homedroid._tcp), and keeps
  * members' addresses current when their IP changes. Searches only on demand, briefly.
  */
 class Discovery(private val ctx: Context, private val cluster: Cluster) {
@@ -433,7 +433,7 @@ class Discovery(private val ctx: Context, private val cluster: Cluster) {
 
     fun advertise() = main.post {
         val info = NsdServiceInfo().apply {
-            serviceName = "Homedroid ${cluster.name}".take(60)
+            serviceName = "ServerDroid ${cluster.name}".take(60)
             serviceType = TYPE
             port = ClusterState.PORT
             setAttribute("id", cluster.state.id)
@@ -492,7 +492,7 @@ class Discovery(private val ctx: Context, private val cluster: Cluster) {
                         val id = i.attributes["id"]?.toString(Charsets.UTF_8)
                         val host = i.host?.hostAddress
                         if (id != null && Peer.ID.matches(id) && host != null && Peer.validHost(host) && id != cluster.state.id) {
-                            found[id] = Found(id, i.serviceName.removePrefix("Homedroid "), host, i.port, System.currentTimeMillis())
+                            found[id] = Found(id, i.serviceName.removePrefix("ServerDroid ").removePrefix("Homedroid "), host, i.port, System.currentTimeMillis())
                             cluster.onDiscovered(id, host, i.port)
                         }
                         resolveNext()

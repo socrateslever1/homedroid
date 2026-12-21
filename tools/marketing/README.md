@@ -81,4 +81,4 @@ Cloudflare, Tailscale and Alpine Linux come from [Simple Icons](https://simpleic
 16.38.1 (CC0). Prowlarr (its Safari pinned-tab icon), Seerr (`public/os_icon.svg`), Stalwart
 (`img/logo-red.svg`, cropped to the mark) and llama.cpp (its web UI favicon) come from the
 projects' own repositories. The marks belong to their projects; they identify software that
-Homedroid installs and runs.
+ServerDroid installs and runs.

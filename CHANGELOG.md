@@ -1,7 +1,17 @@
 # Changelog
 
-What changed in each Homedroid release, newest first. Each release also has fuller notes in
+What changed in each ServerDroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
+
+## 2.0.11 — Sem menções ao nome antigo
+
+- **O nome antigo saiu das superfícies visíveis** (ordem do mantenedor, 21/12/2026): aplicativo Android (notificações, mensagens de erro e de permissão, guias do painel), painel web (exemplos de endereço, snippets MCP e de deploy, nome padrão do repetidor Wi-Fi), loja de serviços, Desktop (câmera virtual e MacroPads passam a se chamar ServerDroid), página institucional publicada, README e documentação atual. Os créditos ao projeto original e ao seu autor permanecem, sem o nome antigo.
+- **Nome padrão do aparelho no Tailscale agora é `serverdroid`** em instalações novas e nos exemplos. Quem já tem um nome salvo não é migrado: o valor gravado continua valendo, para não derrubar uma conexão Tailscale que já funciona.
+- **Artefatos da release renomeados:** a partir desta versão os APKs são `serverdroid-2.0.11-<arquitetura>.apk` e os arquivos do Desktop são `serverdroid-desktop-v2.0.11-<plataforma>`; releases anteriores mantêm os nomes já publicados e o atualizador/página continuam reconhecendo os dois. O binário do Desktop dentro do arquivo continua `homedroid-desktop` (configuração e pareamento já gravados).
+- Ficam, por compatibilidade, identificadores já gravados/configurados — alguns ainda visíveis para quem usa terminal ou integrações (comando `homedroid-desktop`, `.homedroid/pipeline.json`, cabeçalho `X-Homedroid-Request`): nome e URLs do repositório, pacote `dev.homedroid`, cabeçalhos de protocolo, caminhos internos (`.homedroid/`, `/usr/local/lib/homedroid`), chaves de preferência e segredos de CI já configurados. Renomeá-los quebraria pareamentos, pipelines e clientes existentes. Histórico (changelog antigo, notas de versões passadas) não foi reescrito.
+- Teste anti-regressão novo (`tests/no-homedroid-visible.test.cjs`) falha se o nome antigo voltar a uma superfície visível, com a lista de exceções justificada no próprio teste.
+- README e registro da versão publicada atualizados para a 2.0.10.
+- [Notas da versão](docs/releases/v2.0.11.md).
 
 ## 2.0.10 — Online fácil, SimpleCapital interno e loja enxuta
 

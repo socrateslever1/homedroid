@@ -1,4 +1,4 @@
-# Padrão de interface — HomeDroid BR
+# Padrão de interface — ServerDroid
 
 ## Regras obrigatórias
 - Português brasileiro é o padrão inicial; respeitar escolha explícita de inglês. O painel acompanha o idioma do app após recarregar.

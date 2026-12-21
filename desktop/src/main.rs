@@ -235,7 +235,7 @@ fn run() -> io::Result<()> {
             {
                 platform::install_camera()?;
                 println!(
-                    "Camera registered. Start the webcam to see \"Homedroid Camera\" in your apps."
+                    "Camera registered. Start the webcam to see \"ServerDroid Camera\" in your apps."
                 );
                 Ok(())
             }

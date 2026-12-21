@@ -11,7 +11,7 @@ serviços da loja é o Android, via Alpine/proot e OCI.
 Downloads Windows/Linux/macOS saem na mesma página de
 [Releases](https://github.com/socrateslever1/homedroid/releases) do APK,
 compilados pelo workflow `desktop.yml` a cada tag `v*`
-(`homedroid-desktop-v<versão>-windows-x86_64.zip`,
+(`serverdroid-desktop-v<versão>-windows-x86_64.zip` (até a 2.0.10, `homedroid-desktop-v<versão>-windows-x86_64.zip`),
 `-linux-x86_64.tar.gz`, `-linux-aarch64.tar.gz`, `-macos-universal.tar.gz`).
 A versão do Cargo acompanha a versão técnica do ServerDroid.
 

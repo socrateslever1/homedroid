@@ -8,17 +8,18 @@ export function selectAndroidRelease(releases) {
     const tag = release.tag_name;
     if (tag === 'v2.0.2') continue; // quarantined: identical bytes across ABIs
     const version = tag.slice(1);
-    const names = [...abis.map(abi => 'homedroid-'+version+'-'+abi+'.apk'), 'SHA256SUMS'];
+    // Assets were renamed serverdroid-* in 2.0.11; older releases keep
+    // homedroid-*. Accept either prefix (prefer the new one) so a release
+    // published before the workflow rename lands still verifies.
     const base = 'https://github.com/'+repo+'/releases/download/'+tag+'/';
-    const files = {};
-    for (const name of names) {
-      const asset = release.assets?.find(a => a.name === name && a.browser_download_url === base+name && a.state !== 'new');
-      if (asset) files[name] = asset.browser_download_url;
-    }
-    if (Object.keys(files).length !== names.length) continue;
-    const digests = names.slice(0,4).map(name=>release.assets.find(a=>a.name===name)?.digest).filter(d=>typeof d==='string' && /^sha256:[a-f0-9]{64}$/i.test(d)).map(d=>d.toLowerCase());
+    const find = name => release.assets?.find(a => a.name === name && a.browser_download_url === base+name && a.state !== 'new');
+    const apkAssets = abis.map(abi => find('serverdroid-'+version+'-'+abi+'.apk') || find('homedroid-'+version+'-'+abi+'.apk'));
+    const sums = find('SHA256SUMS');
+    if (apkAssets.some(a => !a) || !sums) continue;
+    const digests = apkAssets.map(a=>a.digest).filter(d=>typeof d==='string' && /^sha256:[a-f0-9]{64}$/i.test(d)).map(d=>d.toLowerCase());
     if (new Set(digests).size !== digests.length) continue;
-    eligible.push({tag,version,apk:abis.map((abi,i)=>({abi,url:files[names[i]]})),checksums:files.SHA256SUMS});
+    const desktopPrefix = ['serverdroid','homedroid'].find(p => release.assets?.some(a => a.name.startsWith(p+'-desktop-v'+version+'-')));
+    eligible.push({tag,version,desktopPrefix,apk:abis.map((abi,i)=>({abi,url:apkAssets[i].browser_download_url})),checksums:sums.browser_download_url});
   }
   const numbers = x => x.version.split('-')[0].split('.').map(Number);
   eligible.sort((a,b)=>{

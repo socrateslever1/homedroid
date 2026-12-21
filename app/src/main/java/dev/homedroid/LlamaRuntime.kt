@@ -94,7 +94,7 @@ class LlamaRuntime(context: Context) {
             tgz.inputStream().use { s -> val buf = ByteArray(1 shl 16); while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
             md.digest().joinToString("") { "%02x".format(it) }
         }
-        if (got != want) return "That runtime doesn't belong to this version of Homedroid (checksum mismatch)"
+        if (got != want) return "That runtime doesn't belong to this version of ServerDroid (checksum mismatch)"
         val next = File(dir.parentFile, "runtime.new")
         next.deleteRecursively()
         GZIPInputStream(tgz.inputStream().buffered(), 1 shl 16).use { Tar(next).extract(it) }
@@ -234,7 +234,7 @@ class LlamaRuntime(context: Context) {
          * libraries first, then the vendor's (OpenCL lives there on Qualcomm phones).
          *
          * LD_LIBRARY_PATH is set by env(1) right before the linker, never on the process
-         * Homedroid starts: the Supervisor starts every daemon through /system/bin/setsid, and a
+         * ServerDroid starts: the Supervisor starts every daemon through /system/bin/setsid, and a
          * system program that inherits it loads the runtime's libc++ instead of the system's.
          * On Android 17 the system's liblog needs a newer libc++, so setsid failed with
          * "cannot locate symbol _ZNSt3__113__hash_memoryEPKvm" (#27).

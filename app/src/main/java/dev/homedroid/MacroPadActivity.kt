@@ -408,7 +408,7 @@ class MacroPadActivity : MobileActivity() {
         sheet.actions("Import") { pads.import(JSONObject(field.value)); model = pads.read(); profileId = ""; pageId = ""; toggled.clear(); render(); true }; sheet.show()
     }
     private fun computers() {
-        val sheet = design.sheet("Your computers", "Open Homedroid Desktop on each computer to connect")
+        val sheet = design.sheet("Your computers", "Open ServerDroid Desktop on each computer to connect")
         objects(desktop.list()).forEach { c ->
             sheet.body.addView(design.text("${if (c.getBoolean("online")) "● Online" else "○ Offline"}  ·  ${c.getString("name")}  ·  ${c.getString("os")}", TypeStyle.TitleSmall), design.lp(top = 16))
             sheet.body.addView(design.button("Unpair ${c.getString("name")}", ButtonKind.DangerText, Icon.Close) {
@@ -420,7 +420,7 @@ class MacroPadActivity : MobileActivity() {
         sheet.body.addView(design.button(if (DesktopWebcamService.instance == null) "Enable Desktop webcam" else "Disable Desktop webcam", ButtonKind.Tonal, Icon.Camera) {
             if (DesktopWebcamService.instance != null) DesktopWebcamService.stop(this)
             else if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.CAMERA), 42)
-            else { DesktopWebcamService.arm(this); toast("Webcam enabled; connect from Homedroid Desktop") }
+            else { DesktopWebcamService.arm(this); toast("Webcam enabled; connect from ServerDroid Desktop") }
             sheet.close()
         }, design.lp(top = 12))
         sheet.body.addView(design.text("Webcam access stays enabled with a notification. Stop IPCam capture before starting a desktop stream.", TypeStyle.BodySmall, design.p.onSurfaceVariant), design.lp(top = 12))
@@ -434,7 +434,7 @@ class MacroPadActivity : MobileActivity() {
         }
     }
     private fun pairing() {
-        val code = desktop.issueCode(); val sheet = design.sheet("Pair a computer", "Keep Homedroid's server running on this phone")
+        val code = desktop.issueCode(); val sheet = design.sheet("Pair a computer", "Keep ServerDroid's server running on this phone")
         val label = design.text(code.getString("code"), TypeStyle.HeadlineSmall, design.p.primary).apply {
             textSize = 52f; letterSpacing = 0.15f; gravity = Gravity.CENTER; setTextIsSelectable(true)
         }
@@ -443,7 +443,7 @@ class MacroPadActivity : MobileActivity() {
         sheet.body.addView(expiry)
         val address = Device.localIps().firstOrNull()?.let { "http://${if (':' in it) "[$it]" else it}:${Config(this).dashboardPort}" } ?: "http://<phone-address>:${Config(this).dashboardPort}"
         val command = "homedroid-desktop pair $address ${code.getString("code")}"
-        sheet.body.addView(design.text("1. Install Homedroid Desktop from github.com/sudiptacmd/homedroid/releases.\n\n2. On your computer, run the command below or pair using its local page.\n\n3. Keep Homedroid Desktop running. Your buttons light up when actions are acknowledged.", TypeStyle.BodyMedium), design.lp(top = 20))
+        sheet.body.addView(design.text("1. Install ServerDroid Desktop from github.com/socrateslever1/homedroid/releases.\n\n2. On your computer, run the command below or pair using its local page.\n\n3. Keep ServerDroid Desktop running. Your buttons light up when actions are acknowledged.", TypeStyle.BodyMedium), design.lp(top = 20))
         sheet.body.addView(design.text(command, TypeStyle.BodyMedium).apply { setTextIsSelectable(true) }, design.lp(top = 16))
         sheet.body.addView(design.button("Copy pairing command", ButtonKind.Tonal, Icon.Copy) { design.copy("Pairing command", command, sensitive = true) }, design.lp(top = 12))
         val tick = object : Runnable {

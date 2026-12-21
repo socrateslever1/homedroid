@@ -30,7 +30,7 @@ test('public edition and technical version agree',()=>{
 test('shared vector mark and compatible protocol',()=>{
   const svg=read('app/src/main/assets/favicon.svg');
   assert.equal(svg,read('site/img/homedroid-mark.svg'));
-  assert.equal(svg,read('docs/logo/homedroid-mark.svg'));
+  assert.equal(svg,read('docs/logo/serverdroid-mark.svg'));
   assert.match(svg,/aria-label="ServerDroid"/);
   assert.match(read('app/src/main/res/drawable/ic_launcher_fg.xml'),/#91EF22/);
   const dash=read('app/src/main/assets/dashboard.html');

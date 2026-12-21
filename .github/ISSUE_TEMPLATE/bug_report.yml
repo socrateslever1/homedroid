@@ -15,7 +15,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Homedroid version
+      label: ServerDroid version
       placeholder: 0.9.3-beta
     validations:
       required: true

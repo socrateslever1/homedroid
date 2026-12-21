@@ -1,6 +1,6 @@
 ---
-name: homedroid-microcopy
-description: Padronizar microtexto e concisão em toda a interface HomeDroid BR.
+name: serverdroid-microcopy
+description: Padronizar microtexto e concisão em toda a interface ServerDroid.
 ---
 # Microtexto
 1. Ler docs/UI_COPY_STANDARD.md e conferir componentes existentes.

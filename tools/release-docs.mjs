@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Points the README and the website at a Homedroid release, once its files exist.
+// Points the README and the website at a ServerDroid release, once its files exist.
 //
 //   node tools/release-docs.mjs 0.9.6.6-beta --app      # before tagging: versionName/versionCode only
 //   node tools/release-docs.mjs 0.9.6.6-beta            # after the release is complete: links, labels, dates
@@ -61,17 +61,23 @@ export function newer(a, b) {
 /** The files of a release that the README and the website link to (names as in GitHub's assets[].name). */
 export function expectedAssets(raw) {
   const v = parseVersion(raw);
+  // Release assets were renamed in 2.0.11 (ordem do mantenedor, 21/12/2026);
+  // older published releases keep their homedroid- asset names.
+  const prefix = newer(v.number, '2.0.10') ? 'serverdroid' : 'homedroid';
   return [
-    ...['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'].map(abi => `homedroid-${v.name}-${abi}.apk`),
+    ...['arm64-v8a', 'armeabi-v7a', 'x86_64', 'universal'].map(abi => `${prefix}-${v.name}-${abi}.apk`),
     'SHA256SUMS',
-    ...['linux-x86_64.tar.gz', 'linux-aarch64.tar.gz', 'macos-universal.tar.gz', 'windows-x86_64.zip'].map(p => `homedroid-desktop-v${v.name}-${p}`),
+    ...['linux-x86_64.tar.gz', 'linux-aarch64.tar.gz', 'macos-universal.tar.gz', 'windows-x86_64.zip'].map(p => `${prefix}-desktop-v${v.name}-${p}`),
   ];
 }
 
 /** The expected files that release [r] (GitHub's release JSON) doesn't have yet. */
 export function missingAssets(r) {
   const have = new Set((r.assets || []).map(a => a.name));
-  return expectedAssets(r.tag_name).filter(n => !have.has(n));
+  // Either asset prefix counts (rename landed in 2.0.11; see expectedAssets).
+  const alt = n => n.startsWith('serverdroid') ? 'homedroid' + n.slice('serverdroid'.length)
+    : n.startsWith('homedroid') ? 'serverdroid' + n.slice('homedroid'.length) : n;
+  return expectedAssets(r.tag_name).filter(n => !have.has(n) && !have.has(alt(n)));
 }
 
 /** The newest published, complete release in GitHub's releases API output: {tag, date}, or null. */
@@ -102,6 +108,10 @@ export function rewrite(file, text, from, to, date) {
   if (base === 'README.md') hold(/^## What’s new\n[\s\S]*?(?=^## )/m);
   if (base === 'llms.txt' || base === 'llms-full.txt') hold(new RegExp(`New in ${escape(from)}:`, 'g'));
   text = text.replace(mentions(from), to);
+  if (!newer(from, '2.0.10') && newer(to, '2.0.10')) {
+    text = text.replaceAll(`homedroid-${to}-`, `serverdroid-${to}-`)
+      .replaceAll(`homedroid-desktop-v${to}-`, `serverdroid-desktop-v${to}-`);
+  }
   text = text
     .replace(/<time datetime="\d{4}-\d{2}-\d{2}">[^<]*<\/time>/g, `<time datetime="${date}">${human}</time>`)
     .replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${date}</lastmod>`)
