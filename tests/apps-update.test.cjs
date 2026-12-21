@@ -7,7 +7,7 @@ const fs = require('node:fs');
 
 const catalog = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8'));
 const mediaStack = fs.readFileSync('app/src/main/assets/media-stack.sh', 'utf8');
-const validKinds = new Set(['apk', 'oci', 'stamp', 'pypi', 'manual']);
+const validKinds = new Set(['apk', 'oci', 'stamp', 'pypi', 'signed', 'manual']);
 
 test('every catalog app declares a valid update spec', () => {
   for (const app of catalog) {
@@ -67,4 +67,18 @@ test('pypi apps declare package and venv matching install script', () => {
     assert.ok(app.install.includes(app.update.venv), `${app.id} install script must create ${app.update.venv}`);
     assert.ok(app.install.includes(app.update.package), `${app.id} install script must install ${app.update.package}`);
   }
+});
+
+test('signed apps declare a channel and domain matching their install script', () => {
+  for (const app of catalog.filter(a => a.update.kind === 'signed')) {
+    assert.match(app.update.channel, /^[a-z0-9][a-z0-9-]{2,63}$/, `${app.id} channel`);
+    assert.match(app.update.domain, /^[A-Za-z0-9 ._-]{3,80}$/, `${app.id} domain`);
+    assert.ok(app.install.includes('/opt/' + app.id), `${app.id} installs under /opt/<id>`);
+    assert.ok(app.install.includes('bind 127.0.0.1'), `${app.id} stays on loopback`);
+    assert.ok(app.install.includes('source-commit'), `${app.id} writes the commit stamp`);
+  }
+  const sc = catalog.find(a => a.id === 'simplecapital');
+  assert.ok(sc, 'SimpleCapital is in the store');
+  assert.equal(sc.port, 3006);
+  assert.equal(new Set(catalog.map(a => a.port)).size, catalog.length, 'ports are unique');
 });

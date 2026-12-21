@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.0.10",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Colocar online sem caçar opção: Configurações → Colocar online conecta o Tailscale, publica o painel (só tailnet recomendado; Funnel é público) e mostra o endereço pronto, com erro de HTTPS explicado. Buscador de configurações por nome.",
+        "SimpleCapital interno pleno na loja (porta 3006), pré-configurado e com atualização automática assinada a cada 15 minutos, igual ao CapitalFlow — cujo canal também passou a publicar a cada 15 minutos.",
+        "CleanYourTV saiu de dentro do ServerDroid. Dock noturna em azul-marinho/lime (sem vermelho), Painel de controle e tela de IA em português, Desktop Windows/Linux alinhado à versão.",
+        "Loja passa a 21 aplicativos. README e registro da versão publicada atualizados para a 2.0.9."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Guided online setup in one place: Settings → Put it online connects Tailscale, publishes the dashboard (Tailnet only recommended; Funnel is public) and shows the ready address, with HTTPS errors explained. Settings search by name.",
+        "Full internal SimpleCapital in the store (port 3006), preconfigured with signed automatic updates every 15 minutes, like CapitalFlow — whose channel now also publishes every 15 minutes.",
+        "CleanYourTV removed from inside ServerDroid. Navy/lime night Dock (no red), control panel and AI screen in Portuguese, Windows/Linux Desktop aligned to the version.",
+        "Store grows to 21 apps. README and the published-release record updated to 2.0.9."
+      ]
+    }
+  },
+  {
     "version": "2.0.9",
     "pt": {
       "title": "ServerDroid — Heitor",

@@ -46,6 +46,11 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("capitalflow_auto_update", true)
         set(v) = prefs.edit().putBoolean("capitalflow_auto_update", v).apply()
 
+    /** Automatic signed-channel updates for "signed" web apps, while the local service runs. */
+    var signedWebAutoUpdate: Boolean
+        get() = prefs.getBoolean("signed_web_auto_update", true)
+        set(v) = prefs.edit().putBoolean("signed_web_auto_update", v).apply()
+
     var healthAlerts: Boolean
         get() = prefs.getBoolean("health_alerts", false)
         set(v) = prefs.edit().putBoolean("health_alerts", v).apply()

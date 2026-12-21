@@ -18,6 +18,8 @@ env:
 jobs:
   capitalflow-cloud:
     uses: ./.github/workflows/capitalflow-cloud.yml
+  simplecapital:
+    uses: ./.github/workflows/simplecapital.yml
   # Tests and lint need no native binaries, so they run beside the APK build.
   checks:
     runs-on: ubuntu-latest

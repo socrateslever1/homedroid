@@ -22,7 +22,7 @@ class ServiceDef(
     val sysvipc: Boolean,
 )
 
-/** How an app's updates are detected: "apk", "oci", "stamp", "pypi", or "manual". */
+/** How an app's updates are detected: "apk", "oci", "stamp", "pypi", "signed", or "manual". */
 class UpdateSpec(
     val kind: String,
     val packages: List<String> = emptyList(),
@@ -31,6 +31,9 @@ class UpdateSpec(
     val source: String? = null,
     val packageName: String? = null,
     val venv: String? = null,
+    /** "signed" driver: release-tag channel and manifest signing domain. */
+    val channel: String? = null,
+    val domain: String? = null,
 )
 
 /**
@@ -172,6 +175,8 @@ class Apps(ctx: Context, private val paths: Paths) {
                 source = o.optString("source").ifEmpty { null },
                 packageName = o.optString("package").ifEmpty { null },
                 venv = o.optString("venv").ifEmpty { null },
+                channel = o.optString("channel").ifEmpty { null },
+                domain = o.optString("domain").ifEmpty { null },
             )
         }
 

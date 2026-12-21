@@ -51,7 +51,11 @@ test('new landing page marks the published APK edition and keeps the planned fal
  assert.ok(html.includes(catalog.length+' serviços na loja'));
  for(const app of catalog){assert.ok(html.includes(app.name),'missing app on landing: '+app.id);assert.ok(!html.includes(app.description),'missing PT store copy: '+app.id);}
  assert.ok(html.includes('CapitalFlow Cloud'));
- assert.ok(html.includes('CleanYourTV'));
+ assert.ok(!html.includes('CleanYourTV'),'CleanYourTV removed from the landing');
+ assert.ok(html.includes('SimpleCapital'));
+ assert.ok(html.includes(catalog.length+' aplicativos prontos para instalar'));
+ assert.ok(html.includes('homedroid-desktop-v'+release.version+'-windows-x86_64.zip'),'desktop windows download');
+ assert.ok(html.includes('homedroid-desktop-v'+release.version+'-linux-x86_64.tar.gz'),'desktop linux download');
  const appsHtml=html.slice(html.indexOf('id="aplicativos"'));
  assert.ok(appsHtml.indexOf('CapitalFlow Cloud')<appsHtml.indexOf('Jellyfin'),'featured apps come first');
 });

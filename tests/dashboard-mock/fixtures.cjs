@@ -338,6 +338,7 @@ function modules(p) {
     if (a.installed && a.enabled && def.id === 'adguard') o.notice = 'Web UI login: admin / hd7Tq2Lw · DNS on port 1053; open the setup guide to point your devices at it';
     if (a.installed && a.enabled && def.id === 'syncthing') o.notice = "Web UI login: admin / st9Km4Px · show this phone's device ID under Actions → Show ID to pair your other devices";
     if (a.installed && a.enabled && def.id === 'n8n') o.notice = 'Create the owner account on first access. Public webhooks need a domain or tunnel (WEBHOOK_URL); see Web dashboard → Modules → n8n → Setup guide.';
+    if (a.installed && a.enabled && def.id === 'simplecapital') o.notice = 'Open SimpleCapital and choose: sign in to your CapitalFlow account to sync, or use it without an account (data stays in that browser). See Modules → SimpleCapital → Setup guide.';
     if (a.installed && a.enabled && def.id === 'vaultwarden') o.notice = 'HTTPS required (Cloudflare Tunnel or Tailscale). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token';
     o.services = serviceNames(def);
     const ds = o.services.map(n => daemon(p, n));

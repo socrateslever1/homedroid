@@ -162,11 +162,14 @@ object DockCore {
 
     fun palette(id: String): Palette = PALETTES.firstOrNull { it.id == id } ?: PALETTES[0]
 
-    /** Low-light colours: deep reds keep night vision and barely light the room. */
-    const val NIGHT_INK = 0xFFB3261E.toInt()
-    const val NIGHT_MUTED = 0xFF5C1610.toInt()
-    const val NIGHT_ACCENT = 0xFFD0372A.toInt()
-    const val NIGHT_SECONDARY = 0xFF7A1D15.toInt()
+    /**
+     * Low-light colours in the Heitor navy/lime family, dimmed hard so the
+     * room stays dark. (The old deep-red night palette read as an alarm.)
+     */
+    const val NIGHT_INK = 0xFF5D7A89.toInt()
+    const val NIGHT_MUTED = 0xFF4A6572.toInt()
+    const val NIGHT_ACCENT = 0xFF5C8A24.toInt()
+    const val NIGHT_SECONDARY = 0xFF3A5C1C.toInt()
 
     /** Mixes [a] into [b] by [t] (0 = b, 1 = a), keeping full opacity. */
     fun blend(a: Int, b: Int, t: Float): Int {

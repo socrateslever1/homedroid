@@ -24,7 +24,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.9) e a assinatura seguem contínuas.
+**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.10) e a assinatura seguem contínuas.
 
 ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 
@@ -40,24 +40,24 @@ A localização ainda é parcial: tela principal, configurações, navegação, 
 
 **Aviso:** a distribuição 2.0.2 foi retirada. Não desinstale nem tente rebaixar uma instalação mais recente. A página oficial com o APK e os aplicativos disponíveis é https://socrateslever1.github.io/homedroid/
 
-**Versão Android publicada: [2.0.8](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.8) — Android 9+**
+**Versão Android publicada: [2.0.9](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.9) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/homedroid-2.0.8-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.8/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
-**HomeDroid Store:** 20 serviços, pesquisa e instalação automática com verificação de compatibilidade. O Hermes Agent instala sua CLI ARM64 fixada e conecta à IA local pelo MCP. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado; o backend integral permanece experimental.
+**HomeDroid Store:** 21 serviços, pesquisa e instalação automática com verificação de compatibilidade. O Hermes Agent instala sua CLI ARM64 fixada e conecta à IA local pelo MCP. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado; o backend integral permanece experimental.
 
 **[Guia completo de uso](site/pt-br/guides/serverdroid/index.html):** configuração de todas as ferramentas, Hermes, Tailscale, Cloudflare Tunnel e publicação online segura.
 
-O Desktop tem publicação independente; não há arquivos Desktop desta versão publicados até o momento.
+**Desktop (Windows/Linux/macOS):** arquivos na mesma página de [Releases](https://github.com/socrateslever1/homedroid/releases) — na 2.0.9: `homedroid-desktop-v2.0.9-windows-x86_64.zip`, `homedroid-desktop-v2.0.9-linux-x86_64.tar.gz`, `homedroid-desktop-v2.0.9-linux-aarch64.tar.gz` e `homedroid-desktop-v2.0.9-macos-universal.tar.gz`.
 
 ## Melhorias da edição brasileira
 
@@ -134,6 +134,7 @@ Valores aproximados do catálogo original, mantidos na unidade e redação de re
 | radicale | 30–80 MB | Baixo (estimativa) |
 | ntfy | 30–100 MB | Baixo (estimativa) |
 | mosquitto | 5–25 MB | Baixo (estimativa) |
+| SimpleCapital | 20–60 MB | Baixo (estimativa) |
 | n8n | 250–450 MB | Médio (estimativa) |
 
 ## Interface
@@ -172,7 +173,7 @@ O aplicativo complementar permite usar o celular como webcam sem fio e controlar
 - [Configuração dos MacroPads](docs/guides/macropads.md)
 - [Protocolo Desktop](docs/desktop-protocol.md)
 
-Os arquivos Desktop desta edição, quando publicados, estarão na mesma página de Releases do fork.
+Downloads: [Windows x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-windows-x86_64.zip) · [Linux x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-linux-x86_64.tar.gz) · [Linux aarch64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-linux-aarch64.tar.gz) · [macOS universal](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-macos-universal.tar.gz) (versão publicada 2.0.9; a 2.0.10 sai na mesma página). O que o Desktop é — e o plano honesto para hospedar serviços fora do celular — está em [docs/desktop-hospedagem.md](docs/desktop-hospedagem.md).
 
 ## Requisitos e cuidados
 
