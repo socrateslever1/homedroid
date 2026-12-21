@@ -12,7 +12,7 @@ commit = marker["commit"]
 assert re.fullmatch(r"[0-9a-f]{40}", commit)
 app = next(a for a in json.loads(pathlib.Path("app/src/main/assets/apps.json").read_text()) if a["id"] == "simplecapital")
 script = app["install"].replace("__SIMPLECAPITAL_SHA256__", digest)
-pinned = set(re.findall(r"[0-9a-f]{40}", script))
+pinned = set(re.findall(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", script))
 assert len(pinned) == 1, pinned
 script = script.replace(pinned.pop(), commit)
 lines = script.splitlines()
