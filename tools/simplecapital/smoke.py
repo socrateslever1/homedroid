@@ -1,10 +1,20 @@
 """Execute the store recipe and verify static serving in Alpine; no account or cloud writes."""
-import hashlib, json, pathlib, shutil, subprocess, sys, tempfile
+import hashlib, json, pathlib, re, shutil, subprocess, sys, tarfile, tempfile
 archive = pathlib.Path(sys.argv[1]).resolve()
 with archive.open("rb") as f:
     digest = hashlib.file_digest(f, "sha256").hexdigest()
+# The stable channel packages the current SimpleCapital main head, which is
+# newer than the commit pinned in the first-install recipe. Bind the smoke
+# recipe to the commit actually inside this bundle (its version.json).
+with tarfile.open(archive, "r:gz") as tar:
+    marker = json.load(tar.extractfile("version.json"))
+commit = marker["commit"]
+assert re.fullmatch(r"[0-9a-f]{40}", commit)
 app = next(a for a in json.loads(pathlib.Path("app/src/main/assets/apps.json").read_text()) if a["id"] == "simplecapital")
 script = app["install"].replace("__SIMPLECAPITAL_SHA256__", digest)
+pinned = set(re.findall(r"[0-9a-f]{40}", script))
+assert len(pinned) == 1, pinned
+script = script.replace(pinned.pop(), commit)
 lines = script.splitlines()
 matches = [i for i, x in enumerate(lines) if x.startswith("curl --fail --location")]
 assert len(matches) == 1
