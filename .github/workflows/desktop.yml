@@ -1,6 +1,6 @@
 name: Desktop
 
-# Homedroid Desktop (desktop/): checks on every change, release binaries on v* tags.
+# ServerDroid Desktop (desktop/): checks on every change, release binaries on v* tags.
 on:
   push:
     branches: ["**"]
@@ -100,7 +100,7 @@ jobs:
           mkdir -p dist
           cp target/${{ matrix.target }}/release/homedroid-desktop dist/
           cp README.md dist/
-          tar -C dist -czf homedroid-desktop-$TAG-${{ matrix.platform }}.tar.gz .
+          tar -C dist -czf serverdroid-desktop-$TAG-${{ matrix.platform }}.tar.gz .
 
       - name: Build Windows
         if: startsWith(matrix.platform, 'windows')
@@ -108,7 +108,7 @@ jobs:
           cargo build --release --workspace
           mkdir -p dist
           cp target/release/homedroid-desktop.exe target/release/homedroid_vcam.dll README.md dist/
-          cd dist && 7z a -tzip ../homedroid-desktop-$TAG-${{ matrix.platform }}.zip .
+          cd dist && 7z a -tzip ../serverdroid-desktop-$TAG-${{ matrix.platform }}.zip .
 
       - name: Build macOS universal
         if: startsWith(matrix.platform, 'macos')
@@ -121,14 +121,14 @@ jobs:
             target/aarch64-apple-darwin/release/homedroid-desktop \
             target/x86_64-apple-darwin/release/homedroid-desktop
           cp README.md dist/
-          tar -C dist -czf homedroid-desktop-$TAG-${{ matrix.platform }}.tar.gz .
+          tar -C dist -czf serverdroid-desktop-$TAG-${{ matrix.platform }}.tar.gz .
 
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.platform }}
           path: |
-            desktop/homedroid-desktop-*.tar.gz
-            desktop/homedroid-desktop-*.zip
+            desktop/serverdroid-desktop-*.tar.gz
+            desktop/serverdroid-desktop-*.zip
 
   publish:
     needs: build

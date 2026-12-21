@@ -138,7 +138,7 @@ jobs:
           mkdir dist
           for apk in app/build/outputs/apk/release/app-*-release.apk; do
             abi=$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')
-            cp "$apk" "dist/homedroid-$version-$abi.apk"
+            cp "$apk" "dist/serverdroid-$version-$abi.apk"
           done
           cp native/out/llama-runtime-*.tar.gz dist/
           cp "$RUNNER_TEMP/capitalflow-package/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz" dist/

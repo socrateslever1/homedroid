@@ -114,5 +114,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: homedroid-apks
+          name: serverdroid-apks
           path: app/build/outputs/apk/release/*.apk
