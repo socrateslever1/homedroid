@@ -1,0 +1,29 @@
+name: SimpleCapital package
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: socrateslever1/simplecapital
+          ref: ccf7b79403e8e735f7b3a6d95bde1dc889779756
+          path: simplecapital-source
+          persist-credentials: false
+      - name: Package the pinned SimpleCapital web UI without secrets
+        run: |
+          test "$(git -C simplecapital-source rev-parse HEAD)" = "ccf7b79403e8e735f7b3a6d95bde1dc889779756"
+          python3 tools/simplecapital/package.py simplecapital-source/app/src/main/assets ccf7b79403e8e735f7b3a6d95bde1dc889779756 "$RUNNER_TEMP/simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz"
+          python3 tools/simplecapital/smoke.py "$RUNNER_TEMP/simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simplecapital-bundle
+          path: ${{ runner.temp }}/simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz
+          if-no-files-found: error

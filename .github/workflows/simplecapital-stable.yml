@@ -1,0 +1,139 @@
+name: SimpleCapital stable channel
+on:
+  schedule:
+    - cron: '9,24,39,54 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/simplecapital-stable.yml'
+      - 'tools/simplecapital/**'
+permissions:
+  contents: read
+concurrency:
+  group: simplecapital-stable
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'socrateslever1/homedroid' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.resolve.outputs.commit }}
+      sequence: ${{ steps.resolve.outputs.sequence }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: resolve
+        name: Resolve the SimpleCapital main head and skip when the channel already has it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=$(gh api repos/socrateslever1/simplecapital/commits/main --jq .sha)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          # Monotonic sequence: committer epoch of the upstream commit. The
+          # phone refuses any signed package whose sequence is not newer
+          # than the installed one (downgrade/replay protection).
+          committed=$(gh api "repos/socrateslever1/simplecapital/commits/$commit" --jq .commit.committer.date)
+          sequence=$(date -u -d "$committed" +%s)
+          [[ "$sequence" =~ ^[0-9]+$ ]] && [ "$sequence" -gt 0 ]
+          if gh release download simplecapital-stable --repo "$GITHUB_REPOSITORY" -p manifest.json -D "$RUNNER_TEMP" 2>/dev/null; then
+            published=$(jq -r '.payload | @base64d | fromjson | .commit' "$RUNNER_TEMP/manifest.json" || true)
+            if [ "$published" = "$commit" ]; then exit 0; fi
+            published_sequence=$(jq -r '.payload | @base64d | fromjson | .sequence // 0' "$RUNNER_TEMP/manifest.json" || echo 0)
+            if [ "$sequence" -le "$published_sequence" ]; then
+              echo "::error::SimpleCapital main head sequence $sequence is not newer than published $published_sequence; refusing to publish a downgrade"
+              exit 1
+            fi
+          fi
+          # Only publish commits whose own CI is green on main.
+          ok=$(gh api "repos/socrateslever1/simplecapital/actions/runs?head_sha=$commit&branch=main&status=success&per_page=10" --jq '[.workflow_runs[] | select(.conclusion=="success" and .event=="push")] | length')
+          if [ "$ok" -eq 0 ]; then echo "::error::SimpleCapital main head has no green CI yet; signed channel not advanced"; exit 1; fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "sequence=$sequence" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.resolve.outputs.commit != ''
+        with:
+          repository: socrateslever1/simplecapital
+          ref: ${{ steps.resolve.outputs.commit }}
+          path: simplecapital-source
+          persist-credentials: false
+      - name: Package and smoke-test the web UI without signing credentials
+        if: steps.resolve.outputs.commit != ''
+        env:
+          COMMIT: ${{ steps.resolve.outputs.commit }}
+        run: |
+          set -euo pipefail
+          test "$(git -C simplecapital-source rev-parse HEAD)" = "$COMMIT"
+          python3 tools/simplecapital/package.py simplecapital-source/app/src/main/assets "$COMMIT" "$RUNNER_TEMP/bundle.tar.gz"
+          python3 tools/simplecapital/smoke.py "$RUNNER_TEMP/bundle.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: steps.resolve.outputs.commit != ''
+        with:
+          name: stable-simplecapital
+          path: ${{ runner.temp }}/bundle.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: package
+    if: needs.package.outputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      COMMIT: ${{ needs.package.outputs.commit }}
+      SEQUENCE: ${{ needs.package.outputs.sequence }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v4
+        with:
+          name: stable-simplecapital
+          path: ${{ runner.temp }}/stable
+      - name: Sign the package manifest
+        env:
+          HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
+          HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
+          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
+          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/stable-key"' EXIT
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$SEQUENCE" =~ ^[0-9]+$ ]] && [ "$SEQUENCE" -gt 0 ]
+          cd "$RUNNER_TEMP/stable"
+          digest=$(sha256sum bundle.tar.gz | cut -d' ' -f1)
+          size=$(wc -c < bundle.tar.gz)
+          test "$size" -gt 0 && test "$size" -le 157286400
+          jq -n --arg commit "$COMMIT" --arg digest "$digest" --argjson size "$size" --argjson sequence "$SEQUENCE" '{schema:1,commit:$commit,sha256:$digest,size:$size,sequence:$sequence}' > payload.json
+          : "${HOMEDROID_KEYSTORE_B64:?missing production signing key}"
+          printf '%s' "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stable-key"
+          java "$GITHUB_WORKSPACE/tools/capitalflow-cloud/SignManifest.java" "$RUNNER_TEMP/stable-key" payload.json manifest.json "ServerDroid SimpleCapital v1"
+          mv bundle.tar.gz "simplecapital-$digest.tar.gz"
+      - name: Publish the immutable package before advancing the signed manifest
+        run: |
+          set -euo pipefail
+          tag=simplecapital-stable
+          cd "$RUNNER_TEMP/stable"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "SimpleCapital — stable update channel" --notes "Signed SimpleCapital web packages; not an Android APK release."
+          fi
+          asset=$(basename simplecapital-*.tar.gz)
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx "$asset" >/dev/null; then
+            gh release upload "$tag" "$asset" --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release upload "$tag" manifest.json --clobber --repo "$GITHUB_REPOSITORY"
+          # Keep the newest ten immutable bundles plus the current one; never prune the manifest.
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets | map(select(.name | test("^simplecapital-[0-9a-f]{64}\\.tar\\.gz$"))) | sort_by(.created_at) | reverse | .[10:][] | .name' | while read -r old; do
+            [ "$old" = "$asset" ] || gh release delete-asset "$tag" "$old" --repo "$GITHUB_REPOSITORY" --yes
+          done

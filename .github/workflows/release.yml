@@ -17,8 +17,10 @@ permissions:
 jobs:
   capitalflow-cloud:
     uses: ./.github/workflows/capitalflow-cloud.yml
+  simplecapital:
+    uses: ./.github/workflows/simplecapital.yml
   release:
-    needs: capitalflow-cloud
+    needs: [capitalflow-cloud, simplecapital]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -93,6 +95,12 @@ jobs:
           path: ${{ runner.temp }}/capitalflow-package
       - name: Embed the verified CapitalFlow package hash in the signed APK catalog
         run: python3 tools/capitalflow-cloud/prepare.py "$RUNNER_TEMP/capitalflow-package/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz"
+      - uses: actions/download-artifact@v4
+        with:
+          name: simplecapital-bundle
+          path: ${{ runner.temp }}/simplecapital-package
+      - name: Embed the verified SimpleCapital package hash in the signed APK catalog
+        run: python3 tools/simplecapital/prepare.py "$RUNNER_TEMP/simplecapital-package/simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz"
 
       - name: Build signed APKs
         env:
@@ -134,6 +142,7 @@ jobs:
           done
           cp native/out/llama-runtime-*.tar.gz dist/
           cp "$RUNNER_TEMP/capitalflow-package/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz" dist/
+          cp "$RUNNER_TEMP/simplecapital-package/simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz" dist/
           (cd dist && sha256sum *.apk *.tar.gz > SHA256SUMS)
           ls -l dist
 
@@ -147,7 +156,7 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/*
           else
-            gh release create "$TAG" dist/* --title "ServerDroid — $(jq -r '.edition + " " + .editionVersion' app/src/main/assets/brand-release.json) (${TAG#v})" --notes-file "$notes" $pre
+            gh release create "$TAG" dist/* --title "ServerDroid — $(jq -r '.edition' app/src/main/assets/brand-release.json) (${TAG#v})" --notes-file "$notes" $pre
           fi
 
       # A release created with GITHUB_TOKEN doesn't start "on: release" workflows, so start these
