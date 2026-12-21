@@ -1,4 +1,4 @@
-# HomeDroid Store
+# ServerDroid Store
 
 A biblioteca usa exclusivamente as receitas locais existentes de 17 serviços de código aberto, com componentes básicos gratuitos. Pacotes são obtidos do Alpine, imagens de registries públicos e binários das releases upstream; não há cadastro obrigatório em serviço pago para instalar. Serviços externos, domínio, energia e internet podem ter custos próprios. O catálogo permanece dentro do APK. Não são baixados APKs aleatórios nem executados scripts de catálogo remoto.
 

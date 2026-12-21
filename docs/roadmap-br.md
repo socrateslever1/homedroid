@@ -1,4 +1,4 @@
-# Plano de evolução — HomeDroid BR
+# Plano de evolução — ServerDroid
 
 ## 0.9.9.5 — em validação
 Central de diagnóstico, logs recentes, alertas de saúde e recuperação limitada opt-in. Preservar assinatura e os 18 serviços existentes.

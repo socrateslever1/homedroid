@@ -731,7 +731,7 @@ object DockData {
     private var tailscaleAt = 0L
     private var tailscale: Pair<String, Int>? = null
 
-    fun host(ctx: Context): String = (Cluster.instance?.name ?: Build.MODEL).lowercase(Locale.ROOT).replace(Regex("[^a-z0-9-]+"), "-").trim('-').ifEmpty { "homedroid" }
+    fun host(ctx: Context): String = (Cluster.instance?.name ?: Build.MODEL).lowercase(Locale.ROOT).replace(Regex("[^a-z0-9-]+"), "-").trim('-').ifEmpty { "serverdroid" }
 
     fun sample(ctx: Context, use24h: Boolean, copy: DockCore.Copy): DockCore.Snapshot {
         val dev = Device(ctx)

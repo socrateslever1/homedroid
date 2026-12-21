@@ -118,7 +118,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     cameraEnabled: true, wolEnabled: self, solverEnabled: false,
     core: {ssh: true, web: true, tunnel: false, tailscale: self},
     tunnelToken: '',
-    tailscale: {hostname: id === 'self' ? 'homedroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, exitNode: false,
+    tailscale: {hostname: id === 'self' ? 'serverdroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, exitNode: false,
       routes: '', tags: '', serve: 'tailnet', proxy: false},
     apps: apps.map(a => ({
       def: a,
@@ -194,7 +194,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     ] : [],
     routineRunning: null,
     routineSettings: {email: {host: 'imap.example.com', port: 993, user: 'me@example.com', hasPassword: true, hours: 12},
-      ntfy: {server: 'https://ntfy.sh', topic: 'homedroid-demo', hasToken: false}, telegram: {chat: '', hasToken: false}},
+      ntfy: {server: 'https://ntfy.sh', topic: 'serverdroid-demo', hasToken: false}, telegram: {chat: '', hasToken: false}},
     briefs: self ? [
       {id: String(now() - 26 * 3600_000), routine: 'm8k2q1', name: 'Morning brief', time: now() - 26 * 3600_000, seconds: 38, model: 'local/qwen2.5-1.5b-instruct-q4_k_m', where: 'local',
         text: '**Weather:** 9 °C and cloudy, light rain after 3 pm. Take a jacket and an umbrella.\n\n**News:**\n- Markets steady ahead of central bank meeting\n- New climate agreement signed by 40 countries\n- Rail strike called off\n\n**Email:** Your landlord asked about the boiler visit; reply today.\n\n**Phone:** All services running, battery 82%, 94 GB free.',

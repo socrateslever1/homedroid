@@ -1,6 +1,6 @@
 # ServerDroid Desktop — Heitor
 
-Aplicativo auxiliar leve em Rust (um único binário estático de ~1 MB, sem runtime externo) que conecta o computador ao celular rodando **ServerDroid** (edição brasileira do projeto original [Homedroid](https://github.com/sudiptacmd/homedroid)):
+Aplicativo auxiliar leve em Rust (um único binário estático de ~1 MB, sem runtime externo) que conecta o computador ao celular rodando **ServerDroid** (edição brasileira do projeto original):
 
 - **Webcam**: transforma a câmera do celular em webcam no PC. No Windows 11 cria uma câmera virtual nativa (beta), no Linux alimenta um dispositivo `v4l2loopback`, e em qualquer sistema disponibiliza um stream MJPEG em `http://127.0.0.1:8891/stream` para OBS e outros programas.
 - **MacroPads**: botões no celular acionam atalhos de teclado, teclas de mídia, digitação de texto, abertura de arquivos/URLs/programas e (se autorizado) comandos no computador.
@@ -11,14 +11,14 @@ O computador sempre conecta **no celular** (HTTP na porta `8800`), sem precisar 
 
 ## Instalação
 
-Baixe `homedroid-desktop-<versao>-<plataforma>` na página de [Releases do ServerDroid](https://github.com/socrateslever1/homedroid/releases) (Windows x86_64, Linux x86_64/aarch64 estático ou macOS universal) e extraia.
+Baixe `serverdroid-desktop-<versao>-<plataforma>` (até a 2.0.10, `homedroid-desktop-<versao>-<plataforma>`; o binário dentro do arquivo continua `homedroid-desktop`) na página de [Releases do ServerDroid](https://github.com/socrateslever1/homedroid/releases) (Windows x86_64, Linux x86_64/aarch64 estático ou macOS universal) e extraia.
 
 No Windows: extraia o `.zip` mantendo `homedroid-desktop.exe` e `homedroid_vcam.dll` na mesma pasta e execute `homedroid-desktop.exe`.
 
 No Linux/macOS:
 
 ```sh
-tar xf homedroid-desktop-*-linux-x86_64.tar.gz
+tar xf serverdroid-desktop-*-linux-x86_64.tar.gz
 ./homedroid-desktop
 ```
 
@@ -53,7 +53,7 @@ A câmera virtual aparecerá nos aplicativos do Windows enquanto a webcam estive
 
 ## Linux (`v4l2loopback`) e macOS
 
-- **Linux:** instale `v4l2loopback-dkms` e carregue com `sudo modprobe v4l2loopback exclusive_caps=1 card_label="Homedroid Camera"`. Para MacroPads em Wayland, habilite acesso a `/dev/uinput`.
+- **Linux:** instale `v4l2loopback-dkms` e carregue com `sudo modprobe v4l2loopback exclusive_caps=1 card_label="ServerDroid Camera"`. Para MacroPads em Wayland, habilite acesso a `/dev/uinput`.
 - **macOS:** use `http://127.0.0.1:8891/stream` no OBS (Câmera Virtual) e conceda permissão de *Acessibilidade* para MacroPads.
 
 ## Compilação local (opcional)

@@ -1295,7 +1295,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
           <div class="hint">Push to your own phone, also away from home: <b>ntfy</b> (install the ntfy app and subscribe to a hard-to-guess topic) or a <b>Telegram</b> bot (create one with @BotFather, then message it once; the chat id is your user id, from @userinfobot).</div>
           <div class="ai-row">
             <label class="field">ntfy server<input name="ntfyServer" value="https://ntfy.sh" spellcheck="false"></label>
-            <label class="field">ntfy topic<input name="ntfyTopic" placeholder="homedroid-7f3k2q" spellcheck="false"></label>
+            <label class="field">ntfy topic<input name="ntfyTopic" placeholder="serverdroid-7f3k2q" spellcheck="false"></label>
             <label class="field">ntfy token (optional)<input name="ntfyToken" type="password" autocomplete="off"></label>
             <label class="field">Telegram bot token<input name="tgToken" type="password" autocomplete="off" placeholder="123456:ABC…"></label>
             <label class="field">Telegram chat id<input name="tgChat" placeholder="123456789" spellcheck="false"></label>
@@ -1639,13 +1639,13 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
 
     <section data-view="mail" class="hidden">
       <div class="page-head"><div class="grow"><h1>Mail</h1><div class="sub">Your own email on this phone: a mail server for your domain, with the DNS records, accounts and mail app settings to go with it.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/mail/" target="_blank" rel="noopener">Video guide</a>
-        <a class="btn" href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
+        <a class="btn" href="https://github.com/socrateslever1/homedroid/blob/main/docs/guides/mail.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
       <div id="mailBody"><div class="grid"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div></div></div>
     </section>
 
     <section data-view="repeater" class="hidden">
       <div class="page-head"><div class="grow"><h1>Wi-Fi repeater</h1><div class="sub">Share this phone’s internet with other devices through its own Wi-Fi network and a built-in proxy. No root needed.</div></div><a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/wifi-repeater/" target="_blank" rel="noopener">Video guide</a>
-        <a class="btn" href="https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
+        <a class="btn" href="https://github.com/socrateslever1/homedroid/blob/main/docs/guides/wifi-repeater.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-book"/></svg>Guide</a></div>
       <div class="stack"><div id="rpHead"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div></div></div>
         <div class="rpgrid"><div class="stack"><div id="rpNet"></div><div id="rpProxy"></div></div><div class="stack"><div id="rpQr"></div><div id="rpClients"></div></div></div>
         <div id="rpHow"></div><div id="rpLimits"></div></div>
@@ -2548,7 +2548,7 @@ function tailscaleDialog(turnOn) {
   const f = form.elements;
   f.hostname.value = t.hostname; f.serve.value = t.serve; f.exitNode.checked = t.exitNode;
   f.routes.value = t.routes.replaceAll(',', ', '); f.tags.value = t.tags; f.proxy.checked = t.proxy;
-  const host = () => $('[data-host]', form).textContent = f.hostname.value || 'homedroid';
+  const host = () => $('[data-host]', form).textContent = f.hostname.value || 'serverdroid';
   f.hostname.oninput = host; host();
   return new Promise(resolve => {
     dlg.onclose = () => resolve(dlg.returnValue !== 'ok' ? null : {
@@ -2583,7 +2583,7 @@ const GUIDES = {
     {title: 'Create a tunnel', html: () => `
       <ol><li>Open ${ext('https://one.dash.cloudflare.com/', 'Cloudflare Zero Trust')} and pick your account. The first time, choose a team name and the Free plan.</li>
       <li>Go to <b>Networks → Tunnels</b> and click <b>Create a tunnel</b>.</li>
-      <li>Choose <b>Cloudflared</b>, name it (for example <span class="mono">homedroid</span>) and click <b>Save tunnel</b>.</li></ol>`},
+      <li>Choose <b>Cloudflared</b>, name it (for example <span class="mono">serverdroid</span>) and click <b>Save tunnel</b>.</li></ol>`},
     {title: 'Copy the tunnel token', html: () => `
       <ol><li>Cloudflare now shows <b>Install and run a connector</b>. Any operating system tab is fine; you won't run the command.</li>
       <li>Copy the command and keep only the long part after <span class="mono">--token</span>. It starts with <span class="mono">eyJ</span>.</li>
@@ -2605,7 +2605,7 @@ const GUIDES = {
   ]},
   tailscale: {title: 'Set up Tailscale', steps: [
     {title: 'What you get', html: () => `
-      <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://homedroid:&lt;port&gt;</span> and SSH to <span class="mono">homedroid</span>, from anywhere, without publishing anything on the internet.</p>
+      <p>Tailscale puts the phone on your private network (your <b>tailnet</b>). From your laptop or other phone you can open every app at <span class="mono">http://serverdroid:&lt;port&gt;</span> and SSH to <span class="mono">serverdroid</span>, from anywhere, without publishing anything on the internet.</p>
       <ul><li>No port forwarding; works on mobile data and behind CGNAT.</li>
       <li>ServerDroid runs Tailscale in userspace mode: it needs no root and doesn't take the phone's VPN slot, so other VPN apps keep working.</li>
       <li>The free Personal plan is enough.</li></ul>`},
@@ -2626,12 +2626,12 @@ const GUIDES = {
       <p class="hint">If your tailnet requires approval, approve the phone under ${ext('https://login.tailscale.com/admin/machines', 'Machines')}.</p>`},
     {title: 'Connect from your devices', html: () => `
       <p>On any device signed in to Tailscale:</p>
-      <ul><li>Dashboard: <span class="mono">http://homedroid:8800</span></li>
-      <li>Apps: <span class="mono">http://homedroid:&lt;port&gt;</span>, for example Jellyfin on 8096</li>
-      <li>SSH and SFTP: <span class="mono">ssh -p ${sshPort()} homedroid</span></li></ul>
+      <ul><li>Dashboard: <span class="mono">http://serverdroid:8800</span></li>
+      <li>Apps: <span class="mono">http://serverdroid:&lt;port&gt;</span>, for example Jellyfin on 8096</li>
+      <li>SSH and SFTP: <span class="mono">ssh -p ${sshPort()} serverdroid</span></li></ul>
       <p>Tailscale logs devices out after 180 days by default. In ${ext('https://login.tailscale.com/admin/machines', 'Machines')}, open the phone's <b>…</b> menu and choose <b>Disable key expiry</b> so it stays connected.</p>`},
     {title: 'Optional extras', html: () => `
-      <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://homedroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
+      <ul><li><b>HTTPS dashboard:</b> choose <i>Tailnet only</i> under Settings for an <span class="mono">https://serverdroid.&lt;tailnet&gt;.ts.net</span> address. Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> on the ${ext('https://login.tailscale.com/admin/dns', 'DNS page')} first.</li>
       <li><b>Funnel</b> makes that address public. The tailnet policy must allow Funnel; if it doesn't, the card shows the link to turn it on.</li>
       <li><b>Exit node</b> and <b>subnet routes</b> need approving under the phone's <b>Edit route settings</b> in Machines.</li>
       <li><b>Local proxy</b> lets programs on the phone (in Alpine, for example) reach your other devices through <span class="mono">127.0.0.1:1055</span>.</li></ul>`},
@@ -2679,7 +2679,7 @@ const GUIDES = {
       <ol><li>Turn on the <b>Tailscale</b> module and sign in.</li>
       <li>In the ${ext('https://login.tailscale.com/admin/dns', 'Tailscale admin console, DNS')}, enable both <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
       <li>Over SSH or terminal, expose loopback port 8000 over HTTPS:<pre class="mono">tailscale serve --bg --https=8443 http://127.0.0.1:8000</pre></li></ol>
-      <p>Your vault is now at <span class="mono">https://${esc(tsDns() || 'homedroid.<tailnet>.ts.net')}:8443</span> for devices on your tailnet.</p>
+      <p>Your vault is now at <span class="mono">https://${esc(tsDns() || 'serverdroid.<tailnet>.ts.net')}:8443</span> for devices on your tailnet.</p>
       <p class="hint">When Tailscale's <i>HTTPS address for this dashboard</i> is <b>Off</b> or <b>Tailnet</b>, ServerDroid runs <span class="mono">serve reset</span> / <span class="mono">funnel reset</span> on server restarts or app installs and restores only the dashboard route, clearing port <span class="mono">8443</span>. After a restart, re-run <span class="mono">tailscale serve --bg --https=8443 http://127.0.0.1:8000</span> (do not run a reset command), or use Cloudflare Tunnel for persistent HTTPS.</p>`},
     {title: 'Create your account and lock down signups', html: () => `
       <ol><li>Open your private (or Access-protected) <span class="mono">https://...</span> Vaultwarden URL and click <b>Create account</b> with a strong master password.</li>
@@ -2690,7 +2690,7 @@ const GUIDES = {
       <p>Official Bitwarden clients work straight against your phone:</p>
       <ol><li>Install the Bitwarden app on Android/iOS, desktop, or browser extension.</li>
       <li>On the login screen, open <b>Logging in on</b> (Server URL) and choose <b>Self-hosted</b>.</li>
-      <li>Enter your Vaultwarden URL (for example <span class="mono">https://vault.example.com</span> or <span class="mono">https://${esc(tsDns() || 'homedroid.<tailnet>.ts.net')}:8443</span>) and save.</li>
+      <li>Enter your Vaultwarden URL (for example <span class="mono">https://vault.example.com</span> or <span class="mono">https://${esc(tsDns() || 'serverdroid.<tailnet>.ts.net')}:8443</span>) and save.</li>
       <li>Sign in with your email and master password, then turn on Autofill and biometrics/PIN unlock in the Bitwarden app.</li></ol>`},
     {title: 'Backups and good to know', html: () => `
       <ul><li>All vault data lives in <span class="mono">/var/lib/vaultwarden</span> inside Alpine (<span class="mono">db.sqlite3</span>, <span class="mono">rsa_key.pem</span>, <span class="mono">attachments</span>, <span class="mono">config.json</span>). Use <b>Tools → Export vault</b> (password-protected JSON) regularly and keep a copy off the phone.</li>
@@ -3965,7 +3965,7 @@ const ACT = {
   tsSettings,
   async sessionEnable() {
     try {
-      await api('modules/tailscale/enable', {method: 'POST', body: {hostname: 'homedroid', serve: 'tailnet'}});
+      await api('modules/tailscale/enable', {method: 'POST', body: {hostname: 'serverdroid', serve: 'tailnet'}});
       toast('Private access is starting');
       modules = null; settingsLoaded = false; refresh();
     } catch (e) { toast(e.message, true); }
@@ -4808,7 +4808,7 @@ function openWidgetSettings(id) {
 // ---- Actions for the customization UI ----
 const exportPrefs = () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(prefs, null, 2)], {type: 'application/json'})), a = document.createElement('a');
-  a.href = url; a.download = 'homedroid-dashboard.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  a.href = url; a.download = 'serverdroid-dashboard.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 };
 $('#custFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
@@ -5123,12 +5123,12 @@ ${upload ? `      - uses: actions/checkout@v4
       - name: Upload to ServerDroid
         run: |
           curl --fail-with-body -X POST "${url}" \\
-            -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}" \\
+            -H "Authorization: Bearer \${{ secrets.SERVERDROID_DEPLOY_TOKEN }}" \\
             -H "Content-Type: application/octet-stream" \\
             --data-binary @site.zip` : `      - name: Trigger a deploy on ServerDroid
         run: |
           curl --fail-with-body -X POST "${url}" \\
-            -H "Authorization: Bearer \${{ secrets.HOMEDROID_DEPLOY_TOKEN }}"`}
+            -H "Authorization: Bearer \${{ secrets.SERVERDROID_DEPLOY_TOKEN }}"`}
 `;
 }
 const runTone = s => s === 'passed' ? 'running' : s === 'failed' ? 'failed' : s === 'running' || s === 'queued' ? 'starting' : '';
@@ -5138,10 +5138,10 @@ const runBusy = r => r && (r.status === 'queued' || r.status === 'running');
 function mcpSnippets(url, token) {
   const t = token || 'hdm_…';
   return {
-    claude: `claude mcp add --transport http homedroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
-    desktop: JSON.stringify({mcpServers: {homedroid: {command: 'npx', args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization: Bearer ${HOMEDROID_MCP_TOKEN}'], env: {HOMEDROID_MCP_TOKEN: t}}}}, null, 2),
-    cursor: JSON.stringify({mcpServers: {homedroid: {url, headers: {Authorization: 'Bearer ' + t}}}}, null, 2),
-    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'homedroid-token', description: 'ServerDroid MCP token', password: true}], servers: {homedroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:homedroid-token}'}}}}, null, 2),
+    claude: `claude mcp add --transport http serverdroid ${url} \\\n  --header "Authorization: Bearer ${t}"`,
+    desktop: JSON.stringify({mcpServers: {serverdroid: {command: 'npx', args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization: Bearer ${SERVERDROID_MCP_TOKEN}'], env: {SERVERDROID_MCP_TOKEN: t}}}}, null, 2),
+    cursor: JSON.stringify({mcpServers: {serverdroid: {url, headers: {Authorization: 'Bearer ' + t}}}}, null, 2),
+    vscode: JSON.stringify({inputs: [{type: 'promptString', id: 'serverdroid-token', description: 'ServerDroid MCP token', password: true}], servers: {serverdroid: {type: 'http', url, headers: {Authorization: 'Bearer ${input:serverdroid-token}'}}}}, null, 2),
   };
 }
 /** The last turns of a chat as the agent wants them: plain user and assistant text only. */
@@ -6876,7 +6876,7 @@ function repeaterName(raw) {
   const given = String(raw ?? '').trim();
   if (/^DIRECT-[A-Za-z0-9]{2}-.{1,21}$/.test(given) && given.length <= 32 && /^[\x20-\x7e]*$/.test(given)) return given;
   let tail = given.replace(/^DIRECT-/, '').replace(/[^\x20-\x7e]/g, '').trim().replace(/^[A-Za-z0-9]{2}-(?=.)/, '');
-  tail = (tail || 'Homedroid').slice(0, 22).trim() || 'Homedroid';
+  tail = (tail || 'ServerDroid').slice(0, 22).trim() || 'ServerDroid';
   return 'DIRECT-hd-' + tail;
 }
 const repeaterPassOk = p => /^[\x20-\x7e]{8,63}$/.test(String(p ?? ''));
@@ -7023,7 +7023,7 @@ function qrSvg(qr, label = 'QR code', quiet = 4) {
 // ---- Mail ------------------------------------------------------------------------------
 // Stalwart, the mail server app. The page follows `phase` from GET /api/mail: install it, answer the setup questions,
 // then the working page (status, DNS records, health check, accounts, mail app settings, certificate).
-const MAIL_GUIDE = 'https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/mail.md';
+const MAIL_GUIDE = 'https://github.com/socrateslever1/homedroid/blob/main/docs/guides/mail.md';
 const extLink = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${esc(text)}</a>`;
 const mail = {s: null, mods: null, view: '', tab: 'overview', reveal: false, editing: false,
   form: mailBlankForm(), step: 0, touched: {}, tried: false, saving: false, error: '',
@@ -7403,7 +7403,7 @@ registerPage('mail', renderMail, 0);
 
 // ---- Wi-Fi repeater --------------------------------------------------------------------
 // Shares the phone's internet through a Wi-Fi Direct network and built-in proxies. Polls while open for the clients and traffic.
-const RP_GUIDE = 'https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/wifi-repeater.md';
+const RP_GUIDE = 'https://github.com/socrateslever1/homedroid/blob/main/docs/guides/wifi-repeater.md';
 const rp = {s: null, reveal: false, os: 0, prev: null, prevAt: 0, rates: {up: 0, down: 0}, qrFor: '', qrSvg: '', qrErr: ''};
 async function renderRepeater() {
   const s = await api('repeater'), now = Date.now();
@@ -7517,7 +7517,7 @@ Object.assign(ACT, {
       submit: async form => {
         const name = form.elements.name.value.trim(), pass = form.elements.passphrase.value;
         if (pass && !repeaterPassOk(pass)) throw new Error('The passphrase needs 8 to 63 letters, digits or symbols, with no accents.');
-        const body = {name: name || 'Homedroid'}; if (pass && pass !== n.passphrase) body.passphrase = pass;
+        const body = {name: name || 'ServerDroid'}; if (pass && pass !== n.passphrase) body.passphrase = pass;
         rp.s = await api('repeater', {method: 'POST', body}); toast('Saved'); refresh();
       }});
   },

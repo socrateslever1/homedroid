@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/homedroid-logo-dark.svg">
-    <img src="docs/logo/homedroid-logo-light.svg" alt="ServerDroid — Um servidor no Android." width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/serverdroid-logo-dark.svg">
+    <img src="docs/logo/serverdroid-logo-light.svg" alt="ServerDroid — Um servidor no Android." width="520">
   </picture>
 </p>
 
@@ -18,15 +18,15 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 **[Website oficial](https://socrateslever1.github.io/homedroid/) · [Downloads](https://github.com/socrateslever1/homedroid/releases) · [Histórico de versões](CHANGELOG.md) · [Compilação](#compilação-e-publicação) · [Projeto original](https://github.com/sudiptacmd/homedroid)**
 
-<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="Painel web do HomeDroid com indicadores do servidor e recursos disponíveis">
+<img src="docs/screenshots/dashboard-overview-dark.png" width="1000" alt="Painel web do ServerDroid com indicadores do servidor e recursos disponíveis">
 
 *Imagens ilustrativas do projeto original; as capturas do painel utilizam dados simulados e não representam medições de desempenho em aparelhos reais.*
 
 ## Sobre esta edição
 
-**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.10) e a assinatura seguem contínuas.
+**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.11) e a assinatura seguem contínuas.
 
-ServerDroid é um fork independente do HomeDroid, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
+ServerDroid é um fork independente do projeto original, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 
 - Português brasileiro como idioma inicial; inglês e idioma do sistema continuam disponíveis nas configurações.
 - Atualizador interno direcionado ao repositório desta edição, incluindo versões beta.
@@ -40,24 +40,24 @@ A localização ainda é parcial: tela principal, configurações, navegação, 
 
 **Aviso:** a distribuição 2.0.2 foi retirada. Não desinstale nem tente rebaixar uma instalação mais recente. A página oficial com o APK e os aplicativos disponíveis é https://socrateslever1.github.io/homedroid/
 
-**Versão Android publicada: [2.0.9](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.9) — Android 9+**
+**Versão Android publicada: [2.0.10](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.10) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-2.0.9-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-2.0.10-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-2.0.10-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-2.0.10-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-2.0.10-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
-**HomeDroid Store:** 21 serviços, pesquisa e instalação automática com verificação de compatibilidade. O Hermes Agent instala sua CLI ARM64 fixada e conecta à IA local pelo MCP. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado; o backend integral permanece experimental.
+**ServerDroid Store:** 21 serviços, pesquisa e instalação automática com verificação de compatibilidade. O Hermes Agent instala sua CLI ARM64 fixada e conecta à IA local pelo MCP. Navidrome, Radicale, ntfy e Mosquitto tiveram testes de instalação e inicialização em Alpine. [CapitalFlow Cloud e Server](docs/capitalflow-server-pt-br.md): o frontend Cloud foi publicado; o backend integral permanece experimental.
 
 **[Guia completo de uso](site/pt-br/guides/serverdroid/index.html):** configuração de todas as ferramentas, Hermes, Tailscale, Cloudflare Tunnel e publicação online segura.
 
-**Desktop (Windows/Linux/macOS):** arquivos na mesma página de [Releases](https://github.com/socrateslever1/homedroid/releases) — na 2.0.9: `homedroid-desktop-v2.0.9-windows-x86_64.zip`, `homedroid-desktop-v2.0.9-linux-x86_64.tar.gz`, `homedroid-desktop-v2.0.9-linux-aarch64.tar.gz` e `homedroid-desktop-v2.0.9-macos-universal.tar.gz`.
+**Desktop (Windows/Linux/macOS):** arquivos na mesma página de [Releases](https://github.com/socrateslever1/homedroid/releases) — na 2.0.10: `homedroid-desktop-v2.0.10-windows-x86_64.zip`, `homedroid-desktop-v2.0.10-linux-x86_64.tar.gz`, `homedroid-desktop-v2.0.10-linux-aarch64.tar.gz` e `homedroid-desktop-v2.0.10-macos-universal.tar.gz`.
 
 ## Melhorias da edição brasileira
 
@@ -67,7 +67,7 @@ Atualize por cima da instalação desta edição, sem desinstalar. O certificado
 - CapitalFlow Cloud publicado; servidor integral não concluído.
 - Central de diagnóstico, recuperação opcional e alertas de saúde em preparação para 0.9.9.5.
 
-[Plano de evolução do HomeDroid BR](docs/roadmap-br.md)
+[Plano de evolução do ServerDroid](docs/roadmap-br.md)
 
 ## Principais recursos
 
@@ -145,12 +145,12 @@ Valores aproximados do catálogo original, mantidos na unidade e redação de re
   <img src="docs/screenshots/phone-settings.png" width="210" alt="Configurações">
 </p>
 
-O HomeDroid oferece temas claro, escuro e preto OLED, bloqueio por PIN ou biometria, painel acessível pelo navegador, modo de relógio de mesa e MacroPads para controlar computadores pareados.
+O ServerDroid oferece temas claro, escuro e preto OLED, bloqueio por PIN ou biometria, painel acessível pelo navegador, modo de relógio de mesa e MacroPads para controlar computadores pareados.
 
 ## Como começar
 
 1. Baixe o APK correspondente à arquitetura do aparelho nos links acima.
-2. Instale o HomeDroid e abra o aplicativo.
+2. Instale o ServerDroid e abra o aplicativo.
 3. Inicie o servidor e copie o endereço do painel, por exemplo, `http://192.168.1.20:8800`.
 4. Consulte a senha de acesso ao painel no aplicativo.
 5. Nas configurações do Android, permita a execução em segundo plano e revise as restrições de bateria. Em aparelhos Samsung, considere incluir o aplicativo na lista de apps que nunca entram em suspensão.
@@ -165,7 +165,7 @@ sftp -P 8022 <ip-do-celular>
 
 Para acesso remoto, utilize Tailscale ou um túnel Cloudflare configurado de forma segura. O HTTP local não é criptografado.
 
-## HomeDroid Desktop
+## ServerDroid Desktop
 
 O aplicativo complementar permite usar o celular como webcam sem fio e controlar o computador por MacroPads. Há suporte a Linux, Windows e macOS, com limitações específicas de cada plataforma.
 
@@ -173,7 +173,7 @@ O aplicativo complementar permite usar o celular como webcam sem fio e controlar
 - [Configuração dos MacroPads](docs/guides/macropads.md)
 - [Protocolo Desktop](docs/desktop-protocol.md)
 
-Downloads: [Windows x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-windows-x86_64.zip) · [Linux x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-linux-x86_64.tar.gz) · [Linux aarch64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-linux-aarch64.tar.gz) · [macOS universal](https://github.com/socrateslever1/homedroid/releases/download/v2.0.9/homedroid-desktop-v2.0.9-macos-universal.tar.gz) (versão publicada 2.0.9; a 2.0.10 sai na mesma página). O que o Desktop é — e o plano honesto para hospedar serviços fora do celular — está em [docs/desktop-hospedagem.md](docs/desktop-hospedagem.md).
+Downloads: [Windows x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-desktop-v2.0.10-windows-x86_64.zip) · [Linux x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-desktop-v2.0.10-linux-x86_64.tar.gz) · [Linux aarch64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-desktop-v2.0.10-linux-aarch64.tar.gz) · [macOS universal](https://github.com/socrateslever1/homedroid/releases/download/v2.0.10/homedroid-desktop-v2.0.10-macos-universal.tar.gz) (versão publicada 2.0.10; a 2.0.11 sai na mesma página). O que o Desktop é — e o plano honesto para hospedar serviços fora do celular — está em [docs/desktop-hospedagem.md](docs/desktop-hospedagem.md).
 
 ## Requisitos e cuidados
 
@@ -225,8 +225,8 @@ Para relatar problemas, informe a versão do aplicativo, o modelo do celular, a 
 
 Projeto original desenvolvido por **Sudipta Goswami** e colaboradores.
 
-**Desenvolvimento e manutenção da edição brasileira: [Sócrates Lever](https://github.com/socrateslever1)** — edição independente com compatibilidade Android 9+, expansão da HomeDroid Store, localização em português e distribuição assinada própria. A autoria do projeto original e as licenças permanecem preservadas.
+**Desenvolvimento e manutenção da edição brasileira: [Sócrates Lever](https://github.com/socrateslever1)** — edição independente com compatibilidade Android 9+, expansão da ServerDroid Store, localização em português e distribuição assinada própria. A autoria do projeto original e as licenças permanecem preservadas.
 
-HomeDroid e HomeDroid Desktop são software livre sob a [GNU General Public License v3.0](LICENSE). Os componentes de terceiros mantêm suas licenças originais, conforme [THIRD_PARTY.md](THIRD_PARTY.md).
+ServerDroid e ServerDroid Desktop são software livre sob a [GNU General Public License v3.0](LICENSE). Os componentes de terceiros mantêm suas licenças originais, conforme [THIRD_PARTY.md](THIRD_PARTY.md).
 
 **Projeto original:** [sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid).

@@ -1,8 +1,8 @@
 # Connecting AI assistants (MCP)
 
-**Video:** [Watch the setup on the Homedroid website](https://homedroid.seltiv.com/guides/mcp/)
+**Video:** [Watch the setup on the original project website](https://homedroid.seltiv.com/guides/mcp/)
 
-Homedroid has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so
+ServerDroid has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so
 assistants such as Claude, Cursor and VS Code can check on the phone and, if you allow it,
 manage it: status, services and their logs, modules, deployments, files, the network, and
 Wake on LAN.
@@ -22,9 +22,9 @@ It is off by default.
 From a script, with the dashboard password:
 
 ```sh
-curl -H "Authorization: Bearer $HOMEDROID_PASSWORD" -H "Content-Type: application/json" \
+curl -H "Authorization: Bearer $SERVERDROID_PASSWORD" -H "Content-Type: application/json" \
      -H "X-Homedroid-Request: 1" -d '{"enabled":true}' http://192.168.1.20:8800/api/mcp/settings
-curl -H "Authorization: Bearer $HOMEDROID_PASSWORD" http://192.168.1.20:8800/api/mcp/token
+curl -H "Authorization: Bearer $SERVERDROID_PASSWORD" http://192.168.1.20:8800/api/mcp/token
 ```
 
 ## Client setup
@@ -34,7 +34,7 @@ Replace `192.168.1.20` with the phone's address and `hdm_…` with your token.
 ### Claude Code
 
 ```sh
-claude mcp add --transport http homedroid http://192.168.1.20:8800/mcp \
+claude mcp add --transport http serverdroid http://192.168.1.20:8800/mcp \
   --header "Authorization: Bearer hdm_…"
 ```
 
@@ -47,11 +47,11 @@ add it to `claude_desktop_config.json` through the `mcp-remote` bridge:
 ```json
 {
   "mcpServers": {
-    "homedroid": {
+    "serverdroid": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "http://192.168.1.20:8800/mcp", "--allow-http",
-               "--header", "Authorization: Bearer ${HOMEDROID_MCP_TOKEN}"],
-      "env": { "HOMEDROID_MCP_TOKEN": "hdm_…" }
+               "--header", "Authorization: Bearer ${SERVERDROID_MCP_TOKEN}"],
+      "env": { "SERVERDROID_MCP_TOKEN": "hdm_…" }
     }
   }
 }
@@ -64,7 +64,7 @@ add it to `claude_desktop_config.json` through the `mcp-remote` bridge:
 ```json
 {
   "mcpServers": {
-    "homedroid": {
+    "serverdroid": {
       "url": "http://192.168.1.20:8800/mcp",
       "headers": { "Authorization": "Bearer hdm_…" }
     }
@@ -79,13 +79,13 @@ add it to `claude_desktop_config.json` through the `mcp-remote` bridge:
 ```json
 {
   "inputs": [
-    { "type": "promptString", "id": "homedroid-token", "description": "Homedroid MCP token", "password": true }
+    { "type": "promptString", "id": "serverdroid-token", "description": "ServerDroid MCP token", "password": true }
   ],
   "servers": {
-    "homedroid": {
+    "serverdroid": {
       "type": "http",
       "url": "http://192.168.1.20:8800/mcp",
-      "headers": { "Authorization": "Bearer ${input:homedroid-token}" }
+      "headers": { "Authorization": "Bearer ${input:serverdroid-token}" }
     }
   }
 }

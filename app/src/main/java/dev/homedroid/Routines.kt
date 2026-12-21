@@ -218,7 +218,7 @@ class Routines(context: Context, private val ai: Ai) {
         transport = { target ->
             val conn = (target.openConnection() as HttpURLConnection).apply {
                 connectTimeout = 10_000; readTimeout = 20_000; instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "Homedroid/0.9 (+https://github.com/sudiptacmd/homedroid)")
+                setRequestProperty("User-Agent", "ServerDroid/2.0 (+https://github.com/socrateslever1/homedroid)")
             }
             try {
                 val status = conn.responseCode
@@ -306,7 +306,7 @@ class Routines(context: Context, private val ai: Ai) {
     /** Sends [text] where the routine asks; returns what happened per channel. */
     private fun deliver(r: JSONObject, text: String): JSONObject {
         val out = JSONObject()
-        val title = r.optString("name", "Homedroid brief")
+        val title = r.optString("name", "ServerDroid brief")
         fun attempt(name: String, block: () -> Unit) {
             out.put(name, try { block(); "sent" } catch (e: Exception) { "failed: ${e.message ?: e.javaClass.simpleName}" })
         }
@@ -323,7 +323,7 @@ class Routines(context: Context, private val ai: Ai) {
             val topic = prefs.getString("ntfy_topic", "").orEmpty().ifEmpty { throw IOException("set up ntfy first") }
             post("$server/${URLEncoder.encode(topic, "UTF-8")}", text.take(4000).toByteArray(), "text/plain",
                 buildMap {
-                    put("Title", title.filter { it.code in 32..126 }.ifEmpty { "Homedroid" })
+                    put("Title", title.filter { it.code in 32..126 }.ifEmpty { "ServerDroid" })
                     prefs.getString("ntfy_token", "")?.takeIf { it.isNotEmpty() }?.let { put("Authorization", "Bearer $it") }
                 })
         }

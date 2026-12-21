@@ -1,4 +1,4 @@
-// Command sshd is a minimal SSH server for Homedroid: public-key auth only, interactive
+// Command sshd is a minimal SSH server for ServerDroid: public-key auth only, interactive
 // shells with a PTY, exec, SFTP and local port forwarding (ssh -L). It also serves the
 // dashboard's web terminal on a loopback port (see terminal.go) and keeps a short log of
 // sessions (see sessions.go).
@@ -49,7 +49,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("host key: %v", err)
 	}
-	cfg := &ssh.ServerConfig{PublicKeyCallback: checkKey, MaxAuthTries: 5, ServerVersion: "SSH-2.0-homedroid"}
+	cfg := &ssh.ServerConfig{PublicKeyCallback: checkKey, MaxAuthTries: 5, ServerVersion: "SSH-2.0-serverdroid"}
 	cfg.AddHostKey(signer)
 
 	ln, err := net.Listen("tcp", *listen)
@@ -89,7 +89,7 @@ func loadHostKey(path string) (ssh.Signer, error) {
 	if err != nil {
 		return nil, err
 	}
-	block, err := ssh.MarshalPrivateKey(priv, "homedroid")
+	block, err := ssh.MarshalPrivateKey(priv, "serverdroid")
 	if err != nil {
 		return nil, err
 	}
@@ -375,7 +375,7 @@ func exit(ch ssh.Channel, cmd *exec.Cmd) {
 }
 
 func fail(ch ssh.Channel, err error) {
-	fmt.Fprintf(ch.Stderr(), "homedroid: %v\n", err)
+	fmt.Fprintf(ch.Stderr(), "serverdroid: %v\n", err)
 	sendExit(ch, 127)
 }
 

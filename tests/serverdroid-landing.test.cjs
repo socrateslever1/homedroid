@@ -29,7 +29,7 @@ test('new landing page marks the published APK edition and keeps the planned fal
  assert.match(html,/\/homedroid\/serverdroid\.css/);
  const tag='v'+brand.technicalVersion;
  const base='https://github.com/socrateslever1/homedroid/releases/download/'+tag+'/';
- const names=['arm64-v8a','armeabi-v7a','x86_64','universal'].map(abi=>'homedroid-'+brand.technicalVersion+'-'+abi+'.apk').concat('SHA256SUMS');
+ const names=['arm64-v8a','armeabi-v7a','x86_64','universal'].map(abi=>'serverdroid-'+brand.technicalVersion+'-'+abi+'.apk').concat('SHA256SUMS');
  const candidate={tag_name:tag,draft:false,prerelease:false,assets:names.map(name=>({name,browser_download_url:base+name,state:'uploaded'}))};
  const duplicate={...candidate,assets:candidate.assets.map(a=>({...a,digest:'sha256:'+'a'.repeat(64)}))};
  assert.equal(selectAndroidRelease([duplicate]),null);

@@ -43,8 +43,8 @@ android {
         minSdk = 28
         targetSdk = 36
         // From 0.9.6.1 the code is the version times 10 (0.9.6.9 = 9069, 0.9.7 = 9070), so a point release never blocks the next one.
-        versionCode = 20100
-        versionName = "2.0.10"
+        versionCode = 20110
+        versionName = "2.0.11"
         testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
     }
 

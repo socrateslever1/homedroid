@@ -75,7 +75,7 @@ object DomainsCore {
                 val port = o.optInt("port", 0)
                 // Not Caddy's own port, and not the dashboard's: Caddy is a loopback client, so the
                 // dashboard would trust a Cf-Connecting-Ip header the visitor sent.
-                if (port !in 1..65535 || port in setOf(8080, 8800, 8801)) fail("Enter the local port the service listens on (not 8080, 8800 or 8801, Homedroid's own)")
+                if (port !in 1..65535 || port in setOf(8080, 8800, 8801)) fail("Enter the local port the service listens on (not 8080, 8800 or 8801, ServerDroid's own)")
                 else Result.success(JSONObject().put("type", "port").put("port", port))
             }
             else -> fail("Unknown target type \"${type.take(20)}\"")
@@ -141,7 +141,7 @@ object DomainsCore {
      * in the order written: verification first, then the firewall, headers, longest path first.
      */
     fun caddyConfig(sites: List<Site>, firewall: String?, logFile: String, port: Int = 8080): String = buildString {
-        append("# Managed by Homedroid; changes here are overwritten. Edit domains in the dashboard.\n\n")
+        append("# Managed by ServerDroid; changes here are overwritten. Edit domains in the dashboard.\n\n")
         append("(homedroid-log) {\n\tlog {\n\t\toutput file ").append(quote(logFile)).append(" {\n")
         append("\t\t\troll_size 5MiB\n\t\t\troll_keep 3\n\t\t}\n\t\tformat json\n\t}\n}\n\n")
         if (firewall != null) append("(homedroid-firewall) {\n").append(firewall).append("}\n\n")
@@ -177,7 +177,7 @@ object DomainsCore {
     }
 
     private val TRUSTED = listOf(
-        "\t# Added by Homedroid: the tunnel connects from this phone and names the visitor in a header.",
+        "\t# Added by ServerDroid: the tunnel connects from this phone and names the visitor in a header.",
         "\tservers {",
         "\t\ttrusted_proxies static 127.0.0.1/8 ::1",
         "\t\tclient_ip_headers Cf-Connecting-Ip X-Forwarded-For",
@@ -237,7 +237,7 @@ object DomainsCore {
             globalEnd = i + TRUSTED.size + 1
         }
         if (lines.none { IMPORT_LINE.matches(code(it).trim()) }) {
-            lines.addAll(globalEnd + 1, listOf("", "# Sites managed by Homedroid (Domains in the dashboard).", IMPORT))
+            lines.addAll(globalEnd + 1, listOf("", "# Sites managed by ServerDroid (Domains in the dashboard).", IMPORT))
         }
         val open = lines.indexOfFirst { DEFAULT_SITE.matches(code(it).trim()) }
         if (open >= 0) {
@@ -365,7 +365,7 @@ class Domains(
             try {
                 val conn = (URL("$scheme://$host${DomainsCore.VERIFY_PATH}$token").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8_000; readTimeout = 8_000; instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "Homedroid")
+                    setRequestProperty("User-Agent", "ServerDroid")
                 }
                 try {
                     val code = conn.responseCode

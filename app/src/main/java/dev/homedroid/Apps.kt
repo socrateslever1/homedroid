@@ -111,7 +111,7 @@ class Apps(ctx: Context, private val paths: Paths) {
     /**
      * What moves with [app] to another phone: its settings and database folders and, with
      * [library], its library. The parts are named by position, so both phones must run the same
-     * catalog (the cluster requires the same Homedroid version).
+     * catalog (the cluster requires the same ServerDroid version).
      */
     fun archiveRoots(app: AppDef, cfg: Config, alpine: Alpine, library: Boolean): List<AppArchive.Root> {
         val lib = libraryDir(app, cfg, alpine)
