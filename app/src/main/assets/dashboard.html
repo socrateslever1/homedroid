@@ -2950,7 +2950,7 @@ function depHooks(d) {
     <ul class="hint" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>Payload URL: the address above</li><li>Content type: <span class="mono">application/json</span></li><li>Secret: the one below</li><li>Events: just the push event</li></ul>
     ${sec.webhookSecret ? secretBox('Your webhook secret', sec.webhookSecret, 'Secret copied') : ''}
     <div class="row"><button class="btn" data-act="depToken" data-kind="webhook">${icon('key')}${d.hasWebhookSecret ? 'Make a new secret…' : 'Make a secret'}</button></div></div>`}
-  <div class="card pad stack" style="margin-top:16px"><h3 style="margin:0">GitHub Actions</h3><p class="hint" style="margin:0">Save as <span class="mono">.github/workflows/deploy.yml</span> and add the deploy token as a repository secret named <span class="mono">HOMEDROID_DEPLOY_TOKEN</span>.</p>
+  <div class="card pad stack" style="margin-top:16px"><h3 style="margin:0">GitHub Actions</h3><p class="hint" style="margin:0">Save as <span class="mono">.github/workflows/deploy.yml</span> and add the deploy token as a repository secret named <span class="mono">SERVERDROID_DEPLOY_TOKEN</span>.</p>
     ${codeBlock(ghActionsYaml(d, o), 'Workflow copied')}</div>`;
 }
 // Upload

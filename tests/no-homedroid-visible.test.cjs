@@ -50,8 +50,10 @@ const ALLOW=[
  /homedroid-mcp/g,
  /homedroid-webview/g,
  /6\.1\.0-homedroid \(homedroid@android\)/g,
- // Variáveis de ambiente e segredos de CI já configurados.
- /HOMEDROID_[A-Z_]+/g,
+ // Variáveis de ambiente e segredos de CI já configurados — só os nomes
+ // reais existentes (enumerados; um HOMEDROID_* novo e visível, como um
+ // segredo de deploy, deve falhar aqui e nascer como SERVERDROID_*).
+ /HOMEDROID_(?:KEYSTORE(?:_B64|_PASSWORD)?|KEY_(?:ALIAS|PASSWORD)|TERMINAL_TOKEN|STEP|DRY_RUN)\b/g,
  /homedroid-release\.jks/g,
  /-alias homedroid\b/g,
  // Desktop: binário, DLL, câmera COM e pasta de configuração já gravados no
