@@ -49,7 +49,14 @@ Choose the highest-priority driver that works cleanly inside unrooted Android/pr
    - Set `UV_LINK_MODE=copy` (because `proot` fakes hard links).
    - Reads `.dist-info/METADATA` and `pyvenv.cfg` locally, and checks `https://pypi.org/pypi/<package>/json` filtering releases by `requires_python` against the venv's Python version.
 
-5. **`manual` (Explicit escape hatch)**
+5. **`signed` (Signed channel for static web apps)**
+   ```json
+   "update": { "kind": "signed", "channel": "<release-tag>", "domain": "ServerDroid <App> v1" }
+   ```
+   - For first-party static frontends installed under `/opt/<id>` with a `current` -> `.release.*` symlink layout, a `source-commit` stamp and a `version.json` marker. The channel is a GitHub release tag with an immutable `<id>-<sha256>.tar.gz` bundle and a `manifest.json` signed by the APK production certificate under the per-app domain (`SignedWebUpdateCore`/`SignedWebUpdates`, `signed-web-update.sh`); checked/applied every 15 minutes while the server runs.
+   - The first install is bound to the signed APK catalog by SHA-256 placeholder + release tag (see `tools/simplecapital/prepare.py`), never a mutable remote checksum.
+
+6. **`manual` (Explicit escape hatch)**
    ```json
    "update": { "kind": "manual" }
    ```

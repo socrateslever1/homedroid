@@ -330,6 +330,8 @@ dialog[open] { animation: pop .14s var(--ease); }
 .notice.info { background: var(--accent-soft); }
 .notice.info svg.i { color: var(--accent); }
 .notice .btn { margin-left: auto; }
+.notice > span { flex: 1 1 auto; min-width: 0; }
+.notice .btn { flex: 0 0 auto; }
 .notice .btn svg.i { color: inherit; margin: 0; }
 .notice.wrap { flex-wrap: wrap; align-items: center; }
 .notice.wrap > span { flex: 1 1 180px; }
@@ -1382,12 +1384,6 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       </div>
       <label for="storeQuery">Pesquisar serviços</label><input id="storeQuery" type="search" placeholder="Nome ou categoria" style="margin:8px 0 12px;width:100%" oninput="renderStoreCards()">
       <div class="grid" id="modApps"></div>
-      <h2>Companion Android apps</h2>
-      <div class="card pad">
-        <h3>CleanYourTV</h3>
-        <p class="hint">Install on your Android phone and pair authorized devices in the app. This is not a web service or remote ADB gateway.</p>
-        <a class="btn primary" href="https://github.com/socrateslever1/cleanyourtv-app/releases/latest" target="_blank" rel="noopener noreferrer">Download or update CleanYourTV</a>
-      </div>
     </section>
 
     <section data-view="settings" class="hidden">
@@ -2322,7 +2318,7 @@ function spark(series, max, cls = ['']) {
 }
 const rate = b => b < 1024 ? b + ' B/s' : b < 1048576 ? (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB/s' : (b / 1048576).toFixed(1) + ' MB/s';
 // ---- Modules ---------------------------------------------------------------------------
-const COLORS = {ai: '#9333ea', camera: '#0f766e', ssh: '#475569', web: '#0f766e', tunnel: '#c2410c', tailscale: '#1f2937', jellyfin: '#7c3aed', qbittorrent: '#4f46e5', prowlarr: '#c2410c', radarr: '#b45309', sonarr: '#0369a1', seerr: '#6d28d9', homeassistant: '#0e7490', immich: '#db2777', syncthing: '#0284c7', vaultwarden: '#175ddc', n8n: '#ea4b71'};
+const COLORS = {ai: '#9333ea', camera: '#0f766e', ssh: '#475569', web: '#0f766e', tunnel: '#c2410c', tailscale: '#1f2937', jellyfin: '#7c3aed', qbittorrent: '#4f46e5', prowlarr: '#c2410c', radarr: '#b45309', sonarr: '#0369a1', seerr: '#6d28d9', homeassistant: '#0e7490', immich: '#db2777', syncthing: '#0284c7', vaultwarden: '#175ddc', n8n: '#ea4b71', simplecapital: '#173b72'};
 const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
 let modules = null, modCheckedNode = Symbol();
@@ -2701,6 +2697,22 @@ const GUIDES = {
       <li>No email server is configured by default, so password hints and email verification stay off unless you add SMTP settings in <span class="mono">/admin</span>.</li>
       <li>Remember your master password: neither Vaultwarden nor ServerDroid can reset it without losing your encrypted vault.</li>
       <li>Once you have saved the initial admin token safely, delete <span class="mono">/var/lib/vaultwarden/.admin-token</span> inside <span class="mono">alpine</span> (<span class="mono">rm -f /var/lib/vaultwarden/.admin-token</span>). More in ${ext('https://github.com/sudiptacmd/homedroid/blob/main/docs/guides/vaultwarden.md', 'the Vaultwarden guide')}.</li></ul>`},
+  ]},
+  simplecapital: {title: 'Set up SimpleCapital', steps: [
+    {title: 'Already configured', html: () => `
+      <p>SimpleCapital runs on this phone as a signed static package on port <span class="mono">3006</span>, served only on loopback and reached through the dashboard address or your private Tailscale address. Updates arrive automatically from the signed channel (checked every 15 minutes while the server runs); no new APK is needed.</p>
+      <p>Click <b>Open</b> on the SimpleCapital card to start.</p>`},
+    {title: 'Account or local notebook', html: () => `
+      <ol><li><b>Sign in to CapitalFlow</b> inside SimpleCapital to download and sync accounts, cards, clients, loans and debts. This is the recommended path when you use more than one device.</li>
+      <li>Or <b>use it without an account</b>: the notebook then lives only in that browser on that device. Clearing browser data or switching devices loses it unless you export a backup from SimpleCapital itself.</li></ol>
+      <p class="hint">Signing out erases the local copy on that device; signing in again downloads a fresh snapshot from CapitalFlow.</p>`},
+    {title: 'Access from other devices', html: () => `
+      <p>On the phone itself, <b>Open</b> works right away. From another device, use the guided flow in the Android app: <b>Settings → Put it online</b>, connect Tailscale on both devices and publish the dashboard as <b>Tailnet only</b>. Then open the dashboard address and the SimpleCapital card from there.</p>
+      <p class="hint">Do not publish SimpleCapital with Funnel or a public tunnel: whoever reaches the address reaches your finance notebook login.</p>`},
+    {title: 'Backups and good to know', html: () => `
+      <ul><li>Removing the service deletes only the package on this phone; CapitalFlow account data stays in the cloud, and local-only notebooks stay in their browsers.</li>
+      <li>Export a backup from SimpleCapital before switching phones, especially for a local-only notebook.</li>
+      <li>Reminders, widgets and the app lock are features of the native SimpleCapital Android app and do not run in this web version.</li></ul>`},
   ]},
   n8n: {title: 'Set up n8n', steps: [
     {title: 'Already configured', html: () => `

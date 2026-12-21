@@ -62,7 +62,7 @@ class DockColors {
 
         fun night() = DockColors().apply {
             ink = DockCore.NIGHT_INK; muted = DockCore.NIGHT_MUTED; accent = DockCore.NIGHT_ACCENT
-            secondary = DockCore.NIGHT_SECONDARY; surface = 0xFF0E0302.toInt(); track = 0xFF230806.toInt()
+            secondary = DockCore.NIGHT_SECONDARY; surface = 0xFF050D12.toInt(); track = 0xFF0E1E28.toInt()
             warn = DockCore.NIGHT_ACCENT; bad = DockCore.NIGHT_ACCENT
         }
     }

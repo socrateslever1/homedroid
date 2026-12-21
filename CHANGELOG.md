@@ -3,6 +3,17 @@
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.10 — Online fácil, SimpleCapital interno e loja enxuta
+
+- **Colocar online num lugar só:** Configurações → Colocar online guia ligar o Tailscale, colar a chave, publicar o painel (Somente na tailnet recomendado; Funnel explicado como público), mostra endereço pronto (nome `.ts.net` + IP `100.x`), aparelhos online e explica o erro de HTTPS/Serve (ativar MagicDNS + HTTPS Certificates no console do Tailscale). **Buscador de configurações** por nome, sem acento, levando à tela certa.
+- **SimpleCapital interno pleno:** novo serviço da loja (porta 3006, só loopback), pré-configurado, com guia de configuração assistida e aviso pós-instalação. Atualização automática do Git pelo canal assinado `simplecapital-stable` (publica a cada 15 min quando a `main` do SimpleCapital avança com CI verde; o celular confere/aplica a cada 15 min) — novo driver `signed` reutilizável.
+- **CapitalFlow interno:** canal assinado passou de 30 para 15 minutos de agenda; com a checagem do celular a cada 15 minutos, uma atualização de produção chega tipicamente em até ~30–45 minutos (não é instantâneo: depende do deploy de produção, dos quality gates e da publicação do canal).
+- **CleanYourTV removido de dentro** do ServerDroid (loja, painel web, página institucional e manifest); o aplicativo/repositório dele não foi tocado.
+- Dock noturna em azul-marinho/lime apagado (sem vermelho gritante), configurações da Dock conferidas em PT-BR; Painel de controle e tela de IA em português, sem texto cortado no aviso.
+- Desktop Windows/Linux/macOS: formatação do PR #5 absorvida, versão do Cargo alinhada à 2.0.10, downloads no README/página e plano honesto de hospedagem em `docs/desktop-hospedagem.md`.
+- Loja passa a 21 aplicativos. README e registro da versão publicada atualizados para a 2.0.9.
+- [Notas da versão](docs/releases/v2.0.10.md).
+
 ## 2.0.9 — Tela Dock redesenhada e em português
 
 - Redesenho da tela Dock (relógio de descanso): relógio em tamanho proporcional com a linha de marca ServerDroid · Heitor, cartões largos em duas colunas com ícones discretos, cartão do servidor em destaque no verde da marca Heitor (#91EF22) sobre painéis azul-marinho, barras consistentes e nenhum texto cortado com reticências (o detalhe quebra em duas linhas ou a fonte encolhe).

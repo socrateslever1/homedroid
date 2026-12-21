@@ -274,7 +274,7 @@ class DockCoreTest {
 
     @Test fun palettesAreReadableOnBlack() {
         for (p in DockCore.PALETTES) assertTrue(p.name, DockCore.contrast(p.primary, 0xFF000000.toInt()) >= 7.0)
-        // Night red stays legible but dim.
+        // Night ink stays legible but dim.
         val c = DockCore.contrast(DockCore.NIGHT_INK, 0xFF000000.toInt())
         assertTrue(c in 3.0..5.0)
         assertEquals("heitor", DockCore.palette("nope").id)
@@ -288,5 +288,15 @@ class DockCoreTest {
         assertEquals(null, DockCore.wrap("uma palavraenormequenãocabe aqui", 2, fits))
         assertEquals(null, DockCore.wrap("um dois três quatro cinco seis", 2) { it.length <= 7 })
         assertEquals(emptyList<String>(), DockCore.wrap("", 2, fits))
+    }
+
+    @Test fun nightPaletteIsNavyLimeNotRed() {
+        for (c in listOf(DockCore.NIGHT_INK, DockCore.NIGHT_MUTED, DockCore.NIGHT_ACCENT, DockCore.NIGHT_SECONDARY)) {
+            val r = c shr 16 and 0xFF; val g = c shr 8 and 0xFF; val b = c and 0xFF
+            assertTrue("night colour must not be red-dominant", r <= g || r <= b)
+        }
+        // Still readable on black, still dim.
+        assertTrue(DockCore.contrast(DockCore.NIGHT_INK, 0xFF000000.toInt()) > 4.5)
+        assertTrue(DockCore.luminance(DockCore.NIGHT_ACCENT) < 0.25)
     }
 }

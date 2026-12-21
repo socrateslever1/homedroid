@@ -67,6 +67,8 @@ class ServerService : Service() {
 
         fun checkCapitalFlow(): Boolean = current?.queueCapitalFlowCheck(true) ?: false
 
+        fun checkSignedWeb(): Boolean = current?.queueSignedWebCheck() ?: false
+
         /** Updates each app in [ids] sequentially inside a single batched server restart. */
         fun updateAll(ctx: Context, ids: List<String>) {
             if (ids.isEmpty()) return
@@ -136,6 +138,7 @@ class ServerService : Service() {
     private val scheduler = Executors.newSingleThreadScheduledExecutor()
     private val storeMonitor = Executors.newSingleThreadScheduledExecutor()
     private val capitalFlowPending = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val signedWebPending = java.util.concurrent.atomic.AtomicBoolean(false)
     private val diagnostics by lazy { ServerDiagnostics(applicationContext) }
     private var dashboard: Dashboard? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -187,6 +190,7 @@ class ServerService : Service() {
         scheduler.scheduleWithFixedDelay({ runCatching { DeployOps(this, Paths(this)).refreshBalancer() } }, 1, AUTO_DEPLOY_MINUTES, TimeUnit.MINUTES)
         scheduler.scheduleWithFixedDelay({ Updater.checkAvailabilityAsync(applicationContext) }, 5, 15 * 60L, TimeUnit.SECONDS)
         scheduler.scheduleWithFixedDelay({ queueCapitalFlowCheck(false) }, 2, 15, TimeUnit.MINUTES)
+        scheduler.scheduleWithFixedDelay({ queueSignedWebCheck() }, 3, 15, TimeUnit.MINUTES)
         // Home-screen widgets, if any are placed. A failure must not cancel the schedule.
         scheduler.scheduleWithFixedDelay({ runCatching { StatusWidget.refresh(this) } }, 5, 60, TimeUnit.SECONDS)
     }
@@ -339,6 +343,26 @@ class ServerService : Service() {
         } catch (_: java.util.concurrent.RejectedExecutionException) { capitalFlowPending.set(false); return false }
     }
 
+    /** Periodic signed-channel check for "signed" web apps; applies when auto-update is on. */
+    private fun queueSignedWebCheck(): Boolean {
+        if (!active || !signedWebPending.compareAndSet(false, true)) return false
+        try {
+            installer.execute {
+                try {
+                    val paths = Paths(this)
+                    val apps = Apps(this, paths)
+                    val auto = Config(this).signedWebAutoUpdate
+                    for (app in apps.installed().filter { it.update.kind == "signed" }) {
+                        if (!active || Config(this).isDisabled(app.id)) continue
+                        val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto)
+                        if (error != null) Jobs.line(app.name + " update: " + error)
+                    }
+                } finally { signedWebPending.set(false) }
+            }
+            return true
+        } catch (_: java.util.concurrent.RejectedExecutionException) { signedWebPending.set(false); return false }
+    }
+
     private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean) {
         val paths = Paths(this)
         val apps = Apps(this, paths)
@@ -351,7 +375,15 @@ class ServerService : Service() {
             catch (e: Exception) { Jobs.finish(e.message ?: "CapitalFlow update failed") }
             return
         }
+        if (action == ACTION_UPDATE && app.update.kind == "signed") {
+            if (!apps.isInstalled(app)) return
+            Jobs.begin("Atualizando " + app.name)
+            try { Jobs.finish(SignedWebUpdates.sync(this, alpine, app, true)) }
+            catch (e: Exception) { Jobs.finish(e.message ?: (app.name + " update failed")) }
+            return
+        }
         if (app.id == CapitalFlowUpdates.ID) CapitalFlowUpdates.reset()
+        if (app.update.kind == "signed") SignedWebUpdates.reset(app.id)
         val install = action == ACTION_INSTALL
         if (install && apps.isInstalled(app)) return // duplicate queued install is a no-op
         Jobs.begin(
@@ -446,13 +478,17 @@ class ServerService : Service() {
         val apps = Apps(this, paths)
         val requested = requestedIds.toSet()
         val capitalFlow = apps.installed().firstOrNull { it.id == CapitalFlowUpdates.ID && it.id in requested }
-        val targets = apps.installed().filter { it.id in requested && it.id != CapitalFlowUpdates.ID }
+        val signed = apps.installed().filter { it.update.kind == "signed" && it.id in requested }
+        val targets = apps.installed().filter {
+            it.id in requested && it.id != CapitalFlowUpdates.ID && it.update.kind != "signed"
+        }
         if (targets.isEmpty()) {
             if (capitalFlow != null) runJob(capitalFlow.id, ACTION_UPDATE, false, false)
+            for (app in signed) runJob(app.id, ACTION_UPDATE, false, false)
             return
         }
         val alpine = Alpine(this, paths)
-        val total = targets.size + if (capitalFlow != null) 1 else 0
+        val total = targets.size + signed.size + if (capitalFlow != null) 1 else 0
         Jobs.begin("Updating ${total} app${if (total == 1) "" else "s"}")
         val succeeded = mutableListOf<String>()
         val failed = mutableListOf<Pair<String, String>>()
@@ -460,6 +496,11 @@ class ServerService : Service() {
             Jobs.step("Updating " + capitalFlow.name)
             val err = CapitalFlowUpdates.sync(this, alpine, true)
             if (err == null) succeeded += capitalFlow.name else failed += capitalFlow.name to err
+        }
+        for (app in signed) {
+            Jobs.step("Updating " + app.name)
+            val err = SignedWebUpdates.sync(this, alpine, app, true)
+            if (err == null) succeeded += app.name else failed += app.name to err
         }
         for (app in targets) apps.markInstalled(app, false)
         try {

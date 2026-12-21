@@ -145,6 +145,11 @@
     "cpu": "low",
     "note": "Estimated static frontend server; cloud database and integrations need internet."
   },
+  "simplecapital": {
+    "ram": "20–60 MB",
+    "cpu": "low",
+    "note": "Estimated static frontend server; CapitalFlow sync needs internet."
+  },
   "n8n": {
     "ram": "250–450 MB",
     "cpu": "medium",
