@@ -53,7 +53,7 @@ Choose the highest-priority driver that works cleanly inside unrooted Android/pr
    ```json
    "update": { "kind": "signed", "channel": "<release-tag>", "domain": "ServerDroid <App> v1" }
    ```
-   - For first-party static frontends installed under `/opt/<id>` with a `current` -> `.release.*` symlink layout, a `source-commit` stamp and a `version.json` marker. The channel is a GitHub release tag with an immutable `<id>-<sha256>.tar.gz` bundle and a `manifest.json` signed by the APK production certificate under the per-app domain (`SignedWebUpdateCore`/`SignedWebUpdates`, `signed-web-update.sh`); checked/applied every 15 minutes while the server runs.
+   - For first-party static frontends installed under `/opt/<id>` with a `current` -> `.release.*` symlink layout, a `source-commit` stamp, a `source-sequence` monotonic floor (upstream committer epoch from the signed payload; downgrade/replay manifests are refused) and a `version.json` marker. The channel is a GitHub release tag with an immutable `<id>-<sha256>.tar.gz` bundle and a `manifest.json` signed by the APK production certificate under the per-app domain (`SignedWebUpdateCore`/`SignedWebUpdates`, `signed-web-update.sh`); checked/applied every 15 minutes while the server runs.
    - The first install is bound to the signed APK catalog by SHA-256 placeholder + release tag (see `tools/simplecapital/prepare.py`), never a mutable remote checksum.
 
 6. **`manual` (Explicit escape hatch)**

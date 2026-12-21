@@ -16,6 +16,12 @@ git commit -am "ci(2.0.10): canais assinados e pacote SimpleCapital"
 git push
 ```
 
+O manifesto assinado do canal inclui `sequence` (epoch do committer do
+commit upstream); o celular recusa pacote com sequência menor ou igual à
+instalada (downgrade/replay), e o workflow também recusa publicar sequência
+que não avance. A primeira instalação pinada já grava o piso
+(`source-sequence`) a partir do commit fixado no catálogo.
+
 Sem esse passo, o APK 2.0.10 não deve ser publicado: a loja promete o
 SimpleCapital interno, cujo pacote da primeira instalação e canal assinado
 dependem desses workflows. Depois de aplicar, disparar

@@ -10,9 +10,11 @@ case "$SW_DIGEST" in ''|*[!0-9a-f]*) exit 1;; esac
 case "$SW_COMMIT" in ''|*[!0-9a-f]*) exit 1;; esac
 case "$SW_SIZE" in ''|*[!0-9]*) exit 1;; esac
 case "$SW_PORT" in ''|*[!0-9]*) exit 1;; esac
+case "$SW_SEQUENCE" in ''|*[!0-9]*) exit 1;; esac
 [ "${#SW_DIGEST}" -eq 64 ] && [ "${#SW_COMMIT}" -eq 40 ]
 [ "$SW_SIZE" -gt 0 ] && [ "$SW_SIZE" -le 157286400 ]
 [ "$SW_PORT" -ge 1024 ] && [ "$SW_PORT" -le 65535 ]
+[ "$SW_SEQUENCE" -ge 1 ] && [ "${#SW_SEQUENCE}" -le 10 ]
 base="/opt/$SW_ID"
 old=$(readlink "$base/current")
 case "$old" in .release.*) ;; *) exit 1;; esac
@@ -39,7 +41,30 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 archive="$stage/bundle.tar.gz"
-curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 15 --max-time 600 --max-filesize "$SW_SIZE" -o "$archive" "https://github.com/socrateslever1/homedroid/releases/download/$SW_CHANNEL/$SW_ID-$SW_DIGEST.tar.gz"
+# Download with a host allowlist: follow redirects manually and refuse any
+# hop that leaves GitHub release hosts (same set SignedWebUpdates.kt allows
+# for the manifest), so a compromised redirect cannot send the phone
+# elsewhere. The bundle is still verified by size + SHA-256 below.
+url="https://github.com/socrateslever1/homedroid/releases/download/$SW_CHANNEL/$SW_ID-$SW_DIGEST.tar.gz"
+hops=0
+while :; do
+  case "$url" in
+    https://github.com/*|https://objects.githubusercontent.com/*|https://release-assets.githubusercontent.com/*|https://github-releases.githubusercontent.com/*) ;;
+    *) echo "$SW_ID: refusing download from unexpected host" >&2; exit 1;;
+  esac
+  headers="$stage/headers"
+  code=$(curl --silent --show-error --proto '=https' --retry 2 --connect-timeout 15 --max-time 600 --max-filesize "$SW_SIZE" -D "$headers" -o "$archive" -w '%{http_code}' "$url")
+  case "$code" in
+    200) break;;
+    301|302|303|307|308)
+      hops=$((hops + 1)); [ "$hops" -le 5 ] || { echo "$SW_ID: too many download redirects" >&2; exit 1; }
+      url=$(sed -n 's/^[Ll]ocation:[[:space:]]*//p' "$headers" | tr -d '\r' | tail -n 1)
+      [ -n "$url" ] || { echo "$SW_ID: redirect without Location" >&2; exit 1; }
+      ;;
+    *) echo "$SW_ID: download failed (HTTP $code)" >&2; exit 1;;
+  esac
+done
+rm -f "$headers"
 [ "$(wc -c < "$archive")" -eq "$SW_SIZE" ]
 printf '%s  %s\n' "$SW_DIGEST" "$archive" | sha256sum -c -
 mkdir "$stage/site"
@@ -51,6 +76,7 @@ grep -q "$SW_COMMIT" "$stage/site/version.json"
 cp "$base/$old/Caddyfile" "$stage/Caddyfile"
 /usr/sbin/caddy validate --config "$stage/Caddyfile" --adapter caddyfile
 printf '%s\n' "$SW_COMMIT" > "$stage/source-commit"
+printf '%s\n' "$SW_SEQUENCE" > "$stage/source-sequence"
 ln -s "$(basename "$stage")" "$next"
 switched=1
 mv -Tf "$next" "$base/current"

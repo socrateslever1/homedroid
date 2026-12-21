@@ -25,16 +25,17 @@ class SignedWebUpdateCoreTest {
     }
 
     @Test fun verifiesSignedManifest() {
-        val payload = """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234}"""
+        val payload = """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234,"sequence":1797828528}"""
         val manifest = SignedWebUpdateCore.verify(
             envelope("ServerDroid SimpleCapital v1", payload), keys.public, "ServerDroid SimpleCapital v1")
         assertEquals(commit, manifest.commit)
         assertEquals(digest, manifest.digest)
         assertEquals(1234L, manifest.size)
+        assertEquals(1797828528L, manifest.sequence)
     }
 
     @Test fun rejectsOtherAppsDomainAndTampering() {
-        val payload = """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234}"""
+        val payload = """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234,"sequence":1797828528}"""
         try {
             SignedWebUpdateCore.verify(
                 envelope("ServerDroid SimpleCapital v1", payload), keys.public, "HomeDroid CapitalFlow Cloud v1")
@@ -57,12 +58,40 @@ class SignedWebUpdateCoreTest {
     }
 
     @Test fun decideAndValidation() {
-        assertEquals(SignedWebUpdateCore.Decision.CURRENT, SignedWebUpdateCore.decide(commit, commit))
-        assertEquals(SignedWebUpdateCore.Decision.UPDATE, SignedWebUpdateCore.decide(null, commit))
-        assertEquals(SignedWebUpdateCore.Decision.UPDATE, SignedWebUpdateCore.decide("a".repeat(40), commit))
+        val manifest = SignedWebUpdateCore.Manifest(commit, digest, 1234, 2000)
+        assertEquals(SignedWebUpdateCore.Decision.CURRENT,
+            SignedWebUpdateCore.decide(commit, 2000, manifest))
+        // Same commit republished newer is still CURRENT (floor is raised by caller).
+        assertEquals(SignedWebUpdateCore.Decision.CURRENT,
+            SignedWebUpdateCore.decide(commit, 1000, manifest))
+        // First install (nothing installed) and legacy install without a
+        // sequence stamp accept the first signed channel package.
+        assertEquals(SignedWebUpdateCore.Decision.UPDATE,
+            SignedWebUpdateCore.decide(null, null, manifest))
+        assertEquals(SignedWebUpdateCore.Decision.UPDATE,
+            SignedWebUpdateCore.decide("a".repeat(40), null, manifest))
+        // Strictly newer sequence upgrades.
+        assertEquals(SignedWebUpdateCore.Decision.UPDATE,
+            SignedWebUpdateCore.decide("a".repeat(40), 1999, manifest))
+        // Downgrade and replay of an older (or equal-sequence) signed
+        // manifest for a different commit are refused.
+        assertEquals(SignedWebUpdateCore.Decision.REJECTED,
+            SignedWebUpdateCore.decide("a".repeat(40), 2001, manifest))
+        assertEquals(SignedWebUpdateCore.Decision.REJECTED,
+            SignedWebUpdateCore.decide("a".repeat(40), 2000, manifest))
         assertTrue(SignedWebUpdateCore.validChannel("simplecapital-stable"))
         assertFalse(SignedWebUpdateCore.validChannel("../etc"))
         assertFalse(SignedWebUpdateCore.validChannel(null))
+        for (bad in listOf(
+            """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234}""",
+            """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234,"sequence":0}""",
+            """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234,"sequence":99999999999}""")) {
+            try {
+                SignedWebUpdateCore.verify(
+                    envelope("ServerDroid SimpleCapital v1", bad), keys.public, "ServerDroid SimpleCapital v1")
+                fail("manifest without a valid sequence must fail: $bad")
+            } catch (_: Exception) { /* expected */ }
+        }
         assertTrue(SignedWebUpdateCore.validDomain("ServerDroid SimpleCapital v1"))
         assertFalse(SignedWebUpdateCore.validDomain("bad\ndomain"))
     }

@@ -75,7 +75,7 @@ new file mode 100644
 index 0000000..e3f204b
 --- /dev/null
 +++ b/.github/workflows/simplecapital-stable.yml
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,139 @@
 +name: SimpleCapital stable channel
 +on:
 +  schedule:
@@ -98,6 +98,7 @@ index 0000000..e3f204b
 +    timeout-minutes: 20
 +    outputs:
 +      commit: ${{ steps.resolve.outputs.commit }}
++      sequence: ${{ steps.resolve.outputs.sequence }}
 +    steps:
 +      - uses: actions/checkout@v4
 +        with:
@@ -110,14 +111,26 @@ index 0000000..e3f204b
 +          set -euo pipefail
 +          commit=$(gh api repos/socrateslever1/simplecapital/commits/main --jq .sha)
 +          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
++          # Monotonic sequence: committer epoch of the upstream commit. The
++          # phone refuses any signed package whose sequence is not newer
++          # than the installed one (downgrade/replay protection).
++          committed=$(gh api "repos/socrateslever1/simplecapital/commits/$commit" --jq .commit.committer.date)
++          sequence=$(date -u -d "$committed" +%s)
++          [[ "$sequence" =~ ^[0-9]+$ ]] && [ "$sequence" -gt 0 ]
 +          if gh release download simplecapital-stable --repo "$GITHUB_REPOSITORY" -p manifest.json -D "$RUNNER_TEMP" 2>/dev/null; then
 +            published=$(jq -r '.payload | @base64d | fromjson | .commit' "$RUNNER_TEMP/manifest.json" || true)
 +            if [ "$published" = "$commit" ]; then exit 0; fi
++            published_sequence=$(jq -r '.payload | @base64d | fromjson | .sequence // 0' "$RUNNER_TEMP/manifest.json" || echo 0)
++            if [ "$sequence" -le "$published_sequence" ]; then
++              echo "::error::SimpleCapital main head sequence $sequence is not newer than published $published_sequence; refusing to publish a downgrade"
++              exit 1
++            fi
 +          fi
 +          # Only publish commits whose own CI is green on main.
 +          ok=$(gh api "repos/socrateslever1/simplecapital/actions/runs?head_sha=$commit&branch=main&status=success&per_page=10" --jq '[.workflow_runs[] | select(.conclusion=="success" and .event=="push")] | length')
 +          if [ "$ok" -eq 0 ]; then echo "::error::SimpleCapital main head has no green CI yet; signed channel not advanced"; exit 1; fi
 +          echo "commit=$commit" >> "$GITHUB_OUTPUT"
++          echo "sequence=$sequence" >> "$GITHUB_OUTPUT"
 +      - uses: actions/checkout@v4
 +        if: steps.resolve.outputs.commit != ''
 +        with:
@@ -150,6 +163,7 @@ index 0000000..e3f204b
 +      contents: write
 +    env:
 +      COMMIT: ${{ needs.package.outputs.commit }}
++      SEQUENCE: ${{ needs.package.outputs.sequence }}
 +      GH_TOKEN: ${{ github.token }}
 +    steps:
 +      - uses: actions/checkout@v4
@@ -174,11 +188,12 @@ index 0000000..e3f204b
 +          umask 077
 +          trap 'rm -f "$RUNNER_TEMP/stable-key"' EXIT
 +          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
++          [[ "$SEQUENCE" =~ ^[0-9]+$ ]] && [ "$SEQUENCE" -gt 0 ]
 +          cd "$RUNNER_TEMP/stable"
 +          digest=$(sha256sum bundle.tar.gz | cut -d' ' -f1)
 +          size=$(wc -c < bundle.tar.gz)
 +          test "$size" -gt 0 && test "$size" -le 157286400
-+          jq -n --arg commit "$COMMIT" --arg digest "$digest" --argjson size "$size" '{schema:1,commit:$commit,sha256:$digest,size:$size}' > payload.json
++          jq -n --arg commit "$COMMIT" --arg digest "$digest" --argjson size "$size" --argjson sequence "$SEQUENCE" '{schema:1,commit:$commit,sha256:$digest,size:$size,sequence:$sequence}' > payload.json
 +          : "${HOMEDROID_KEYSTORE_B64:?missing production signing key}"
 +          printf '%s' "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stable-key"
 +          java "$GITHUB_WORKSPACE/tools/capitalflow-cloud/SignManifest.java" "$RUNNER_TEMP/stable-key" payload.json manifest.json "ServerDroid SimpleCapital v1"

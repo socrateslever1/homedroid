@@ -10,7 +10,11 @@ import java.util.Base64
  * (the "signed" update driver). A channel is a GitHub release tag carrying an
  * immutable `<id>-<sha256>.tar.gz` bundle plus a `manifest.json` envelope
  * signed by the APK's own production certificate under a per-app domain, so a
- * package for one app can never be replayed into another.
+ * package for one app can never be replayed into another. The signed payload
+ * also carries a monotonic [Manifest.sequence] (the upstream commit's
+ * committer epoch), so an older signed manifest replayed later — a downgrade
+ * or rollback to a vulnerable build — is refused even though its signature
+ * is genuine.
  */
 object SignedWebUpdateCore {
     private val commitPattern = Regex("[0-9a-f]{40}")
@@ -19,7 +23,7 @@ object SignedWebUpdateCore {
     private val domainPattern = Regex("[A-Za-z0-9 ._-]{3,80}")
     const val MAX_PACKAGE = 150L * 1024 * 1024
 
-    data class Manifest(val commit: String, val digest: String, val size: Long)
+    data class Manifest(val commit: String, val digest: String, val size: Long, val sequence: Long)
 
     fun validChannel(channel: String?): Boolean = channel != null && channelPattern.matches(channel)
     fun validDomain(domain: String?): Boolean = domain != null && domainPattern.matches(domain)
@@ -30,11 +34,22 @@ object SignedWebUpdateCore {
         return "$domain\n".toByteArray(Charsets.UTF_8)
     }
 
-    enum class Decision { CURRENT, UPDATE }
+    enum class Decision { CURRENT, UPDATE, REJECTED }
 
-    /** The channel only advances along the upstream main branch; a different commit is an update. */
-    fun decide(installedCommit: String?, manifestCommit: String): Decision =
-        if (installedCommit != null && installedCommit == manifestCommit) Decision.CURRENT else Decision.UPDATE
+    /**
+     * Only a strictly newer sequence may replace the installed package. The
+     * same commit is CURRENT; a different commit whose sequence is not newer
+     * than the installed one is a downgrade/replay and is REJECTED. With no
+     * installed sequence (first install, whose package is pinned by the
+     * signed APK catalog, or a legacy install predating the stamp) the first
+     * signed channel package is accepted and its sequence recorded, after
+     * which the monotonic floor applies.
+     */
+    fun decide(installedCommit: String?, installedSequence: Long?, manifest: Manifest): Decision = when {
+        installedCommit != null && installedCommit == manifest.commit -> Decision.CURRENT
+        installedSequence != null && manifest.sequence <= installedSequence -> Decision.REJECTED
+        else -> Decision.UPDATE
+    }
 
     fun verify(envelope: ByteArray, key: PublicKey, domain: String): Manifest {
         require(envelope.size in 1..32768)
@@ -53,8 +68,11 @@ object SignedWebUpdateCore {
         val commit = data.getString("commit")
         val digest = data.getString("sha256")
         val size = data.getLong("size")
+        val sequence = data.getLong("sequence")
         require(commitPattern.matches(commit) && digestPattern.matches(digest))
         require(size in 1..MAX_PACKAGE)
-        return Manifest(commit, digest, size)
+        // Committer epoch of the upstream commit; reject nonsense far-future floors.
+        require(sequence in 1..4102444800L) { "Invalid signed-channel sequence" }
+        return Manifest(commit, digest, size, sequence)
     }
 }

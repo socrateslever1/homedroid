@@ -20,6 +20,12 @@ test('signed web update script is valid shell and fails closed before switching'
   assert.ok(script.indexOf('caddy validate') < script.indexOf('switched=1'));
   assert.match(script,/trap cleanup EXIT/);
   assert.match(script,/cmp -s "\$stage\/served-version"/);
+  // Host allowlist: redirects are followed manually, never off GitHub hosts.
+  assert.doesNotMatch(script,/curl[^\n]*--location/);
+  for (const host of ['github.com','objects.githubusercontent.com','release-assets.githubusercontent.com','github-releases.githubusercontent.com'])
+    assert.ok(script.includes('https://'+host+'/*'), host);
+  assert.match(script,/refusing download from unexpected host/);
+  assert.match(script,/source-sequence/);
 });
 test('SimpleCapital channel signs in the isolated job and the phone checks every 15 minutes', () => {
   const wf = workflow('simplecapital-stable.yml');
@@ -28,6 +34,10 @@ test('SimpleCapital channel signs in the isolated job and the phone checks every
   assert.doesNotMatch(build,/secrets\.HOMEDROID/);
   assert.match(publish,/SignManifest\.java/);
   assert.match(publish,/ServerDroid SimpleCapital v1/);
+  // Monotonic sequence in the signed payload; channel refuses downgrades.
+  assert.match(build,/\.commit\.committer\.date/);
+  assert.match(build,/refusing to publish a downgrade/);
+  assert.match(publish,/sequence:\$sequence/);
   assert.ok(publish.indexOf('gh release upload "$tag" "$asset"') < publish.indexOf('gh release upload "$tag" manifest.json'));
   const service = read('app/src/main/java/dev/homedroid/ServerService.kt');
   assert.match(service,/queueSignedWebCheck\(\).*15, TimeUnit\.MINUTES/);
@@ -41,4 +51,6 @@ test('SimpleCapital first install is bound to the signed catalog like CapitalFlo
  assert.match(app.install,/__SIMPLECAPITAL_SHA256__/);
  assert.match(read('tools/simplecapital/prepare.py'),/archive\.name/);
  assert.match(read('app/src/main/assets/dashboard.html'),/simplecapital: \{title: 'Set up SimpleCapital'/);
+ // First install stamps the monotonic floor of the pinned commit.
+ assert.match(app.install,/printf '%s\\n' '\d+' > "\$stage\/source-sequence"/);
 });

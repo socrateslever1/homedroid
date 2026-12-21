@@ -2538,6 +2538,26 @@
       "{title: 'Backup e bom saber'"
     ],
     [
+      "{title: 'Already configured'",
+      "{title: 'Já configurado'"
+    ],
+    [
+      "\n      <p>SimpleCapital runs on this phone as a signed static package on port <span class=\"mono\">3006</span>, served only on loopback and reached through the dashboard address or your private Tailscale address. Updates arrive automatically from the signed channel (checked every 15 minutes while the server runs); no new APK is needed.</p>\n      <p>Click <b>Open</b> on the SimpleCapital card to start.</p>",
+      "\n      <p>O SimpleCapital roda neste celular como pacote estático assinado na porta <span class=\"mono\">3006</span>, servido só em loopback e acessado pelo endereço do painel ou pelo seu endereço privado do Tailscale. As atualizações chegam automaticamente pelo canal assinado (verificação a cada 15 minutos com o servidor ligado); não precisa de APK novo.</p>\n      <p>Clique em <b>Abrir</b> no cartão do SimpleCapital para começar.</p>"
+    ],
+    [
+      "\n      <ol><li><b>Sign in to CapitalFlow</b> inside SimpleCapital to download and sync accounts, cards, clients, loans and debts. This is the recommended path when you use more than one device.</li>\n      <li>Or <b>use it without an account</b>: the notebook then lives only in that browser on that device. Clearing browser data or switching devices loses it unless you export a backup from SimpleCapital itself.</li></ol>\n      <p class=\"hint\">Signing out erases the local copy on that device; signing in again downloads a fresh snapshot from CapitalFlow.</p>",
+      "\n      <ol><li><b>Entre na sua conta do CapitalFlow</b> dentro do SimpleCapital para baixar e sincronizar contas, cartões, clientes, empréstimos e dívidas. É o caminho recomendado para quem usa mais de um aparelho.</li>\n      <li>Ou <b>use sem conta</b>: o caderno fica só naquele navegador, naquele aparelho. Limpar os dados do navegador ou trocar de aparelho perde o caderno, a menos que você exporte um backup do próprio SimpleCapital.</li></ol>\n      <p class=\"hint\">Sair da conta apaga a cópia local naquele aparelho; entrar de novo baixa uma cópia nova do CapitalFlow.</p>"
+    ],
+    [
+      "\n      <p>On the phone itself, <b>Open</b> works right away. From another device, use the guided flow in the Android app: <b>Settings → Put it online</b>, connect Tailscale on both devices and publish the dashboard as <b>Tailnet only</b>. Then open the dashboard address and the SimpleCapital card from there.</p>\n      <p class=\"hint\">Do not publish SimpleCapital with Funnel or a public tunnel: whoever reaches the address reaches your finance notebook login.</p>",
+      "\n      <p>No próprio celular, <b>Abrir</b> funciona na hora. De outro aparelho, use o fluxo guiado no app Android: <b>Configurações → Colocar online</b>, conecte o Tailscale nos dois aparelhos e publique o painel como <b>Só na tailnet</b>. Depois abra o endereço do painel e o cartão do SimpleCapital por lá.</p>\n      <p class=\"hint\">Não publique o SimpleCapital com Funnel nem túnel público: quem alcançar o endereço alcança a tela de entrada do seu caderno financeiro.</p>"
+    ],
+    [
+      "\n      <ul><li>Removing the service deletes only the package on this phone; CapitalFlow account data stays in the cloud, and local-only notebooks stay in their browsers.</li>\n      <li>Export a backup from SimpleCapital before switching phones, especially for a local-only notebook.</li>\n      <li>Reminders, widgets and the app lock are features of the native SimpleCapital Android app and do not run in this web version.</li></ul>",
+      "\n      <ul><li>Remover o serviço apaga só o pacote neste celular; os dados da conta do CapitalFlow ficam na nuvem, e cadernos locais ficam nos navegadores deles.</li>\n      <li>Exporte um backup do SimpleCapital antes de trocar de celular, principalmente de caderno só local.</li>\n      <li>Lembretes, widgets e bloqueio do app são recursos do app Android nativo do SimpleCapital e não rodam nesta versão web.</li></ul>"
+    ],
+    [
       "<div>Pick a model and ask something. Answers stream in as they're written.</div>",
       "<div>Escolha um modelo e pergunte algo. As respostas aparecem enquanto são escritas.</div>"
     ],
