@@ -51,6 +51,50 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("signed_web_auto_update", true)
         set(v) = prefs.edit().putBoolean("signed_web_auto_update", v).apply()
 
+    // --- First-run setup assistant (see OnboardingCore) -------------------------------------
+    // Its keys share the "onboarding_" prefix so [hasPriorConfig] can tell the
+    // assistant's own bookkeeping apart from settings that predate it.
+
+    /** The assistant was finished or skipped; it never appears on its own again. */
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean("onboarding_done", false)
+        set(v) = prefs.edit().putBoolean("onboarding_done", v).apply()
+
+    /** Where an unfinished assistant resumes; null when it was never started. */
+    var onboardingStep: String?
+        get() = prefs.getString("onboarding_step", null)
+        set(v) = prefs.edit().apply {
+            if (v == null) remove("onboarding_step") else putString("onboarding_step", v)
+        }.apply()
+
+    /** Services picked in the assistant, so leaving and coming back keeps the choice. */
+    var onboardingServices: Set<String>
+        get() = prefs.getString("onboarding_services", null)
+            ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+            ?: emptySet()
+        set(v) = prefs.edit().putString("onboarding_services", v.joinToString(",")).apply()
+
+    /** Whether the services choice was already saved once (an empty choice is a choice). */
+    val onboardingServicesChosen: Boolean
+        get() = prefs.contains("onboarding_services")
+
+    /** The assistant's permissions step was shown, so notifications were explained there. */
+    var onboardingPermissionsSeen: Boolean
+        get() = prefs.getBoolean("onboarding_permissions_seen", false)
+        set(v) = prefs.edit().putBoolean("onboarding_permissions_seen", v).apply()
+
+    /** The main screen already made its one notification request (skip-before-permissions path). */
+    var onboardingNotificationsAsked: Boolean
+        get() = prefs.getBoolean("onboarding_notifications_asked", false)
+        set(v) = prefs.edit().putBoolean("onboarding_notifications_asked", v).apply()
+
+    /**
+     * Saved settings that are not the assistant's own bookkeeping. Read-only:
+     * checking must never create configuration (secrets are only made on read
+     * through their own getters, which this deliberately avoids).
+     */
+    fun hasPriorConfig(): Boolean = prefs.all.keys.any { !it.startsWith("onboarding_") }
+
     var healthAlerts: Boolean
         get() = prefs.getBoolean("health_alerts", false)
         set(v) = prefs.edit().putBoolean("health_alerts", v).apply()

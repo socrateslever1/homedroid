@@ -68,7 +68,7 @@ class AppsActivity : MobileActivity() {
         alpine = Alpine(this, paths)
         cfg = Config(this)
 
-        val page = design.page(AppsActivity::class.java, "ServerDroid Store", " ")
+        val page = design.page(AppsActivity::class.java, getString(R.string.store_title), " ")
         subtitle = page.findViewWithTag("subtitle")
         design.topAction(Icon.Refresh, tr("Verificar atualizações", "Check for updates")) { checkUpdates() }
         design.topAction(Icon.Logs, tr("Histórico de operações", "Installation activity")) { activitySheet() }
@@ -89,7 +89,6 @@ class AppsActivity : MobileActivity() {
             DashboardActivity.open(this, "modules")
         }.view)
 
-        page.addView(design.header(tr("Loja de serviços", "Service store")))
         val search = design.field(page, tr("Pesquisar serviços", "Search services"), "", hint = tr("Nome ou categoria", "Name or category"))
         search.edit.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -99,7 +98,7 @@ class AppsActivity : MobileActivity() {
         val seg = design.segmented(if (pt) listOf("Todos", "Instalados", "Disponíveis") else listOf("All", "Installed", "Available"), 0) { filter = it; refresh() }
         page.addView(seg.view, design.lp(bottom = Space.MD))
         emptyInstalled = design.state(Icon.Apps, tr("Nenhum app instalado", "No apps installed yet"), tr("Escolha um serviço na loja.", "Choose a service in the store."),
-            "Show all apps") { seg.select(0, notify = true) }
+            tr("Mostrar todos", "Show all apps")) { seg.select(0, notify = true) }
         page.addView(emptyInstalled)
         apps.catalog.forEachIndexed { i, app -> page.addView(card(app, i)) }
         if (savedInstanceState == null) design.enter(page)
@@ -136,7 +135,9 @@ class AppsActivity : MobileActivity() {
         }, design.lp(design.dp(40), design.dp(40), end = Space.SM))
         val words = design.column()
         words.addView(design.text(app.name, TypeStyle.TitleMedium).apply { isAccessibilityHeading = true })
-        words.addView(design.text(tr("Porta ${app.port} · ${app.size}", "Port ${app.port} · ${app.size}"), TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
+        val category = if (pt) StoreCore.entry(app.id)?.category else null
+        words.addView(design.text(listOfNotNull(category, app.size).joinToString(" · "),
+            TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
         head.addView(words, design.lp(0, -2, 1f))
         val pill = design.pill()
         head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
@@ -147,10 +148,8 @@ class AppsActivity : MobileActivity() {
         box.addView(design.text(description.substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }, TypeStyle.BodyMedium, p.onSurfaceVariant),
             design.lp(top = Space.SM))
         ModuleResources.of(this, app.id)?.let { resources ->
-            box.addView(design.text(resources.localizedSummary(pt), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
-                maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
-                tooltipText = resources.localizedSummary(pt)
-            }, design.lp(top = Space.XS))
+            box.addView(design.text(resources.localizedSummary(pt), TypeStyle.BodySmall, p.onSurfaceVariant),
+                design.lp(top = Space.XS))
         }
         val notice = design.text("", TypeStyle.BodySmall).apply {
             setPadding(design.dp(Space.MD), design.dp(Space.SM + 2), design.dp(Space.MD), design.dp(Space.SM + 2)); visibility = View.GONE
@@ -259,7 +258,7 @@ class AppsActivity : MobileActivity() {
                 }
             }
             c.storageRow?.setVisibleIfChanged(installed)
-            c.storage?.setTextIfChanged("${app.storageLabel}: " + (cfg.storageDir(app) ?: "inside the app"))
+            c.storage?.setTextIfChanged("${app.storageLabel}: " + (cfg.storageDir(app) ?: tr("no aplicativo", "inside the app")))
 
             c.install.setVisibleIfChanged(!installed)
             c.open.setTextIfChanged(if (needsSetup) tr("Configurar", "Set up") else tr("Abrir", "Open"))
@@ -469,7 +468,7 @@ class AppsActivity : MobileActivity() {
             else -> Triple(tr("Atualizar", "Update"), tr("Os dados serão mantidos.", "Data is kept."), !busy)
         }
         g.item(design.listRow(Icon.Refresh, updTitle, updSub) { s.close(); confirmUpdate(app) }.also { it.setEnabled(updEnabled) }.view)
-        if (app.storagePath != null) g.item(design.listRow(Icon.Folder, "${app.storageLabel} location", cfg.storageDir(app) ?: "Inside the app") {
+        if (app.storagePath != null) g.item(design.listRow(Icon.Folder, tr("Local de armazenamento", "${app.storageLabel} location"), cfg.storageDir(app) ?: tr("No aplicativo", "Inside the app")) {
             s.close(); chooseStorage(app)
         }.view)
         val danger = design.group(s.body)
@@ -531,7 +530,8 @@ class AppsActivity : MobileActivity() {
         cfg.setStorageDir(app, dir?.path)
         if (ServerService.running) ServerService.restart(this)
         val sharing = apps.catalog.filter { it.storageKey == app.storageKey && it != app }.joinToString { it.name }
-        design.snackbar("${app.name}${if (sharing.isEmpty()) "" else " and $sharing"} now use ${dir ?: "app storage"}. Existing files were not moved.", long = true)
+        design.snackbar(tr("${app.name}${if (sharing.isEmpty()) "" else " e $sharing"} agora usa ${dir ?: "o armazenamento do aplicativo"}. Os arquivos existentes não foram movidos.",
+            "${app.name}${if (sharing.isEmpty()) "" else " and $sharing"} now use ${dir ?: "app storage"}. Existing files were not moved."), long = true)
     }
 
     private fun confirmRemove(app: AppDef) {

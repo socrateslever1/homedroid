@@ -226,3 +226,18 @@ object Space {
 
 /** Semantic tone for pills, banners, tiles and buttons. */
 enum class Tone { Neutral, Primary, Success, Warning, Error }
+
+/**
+ * The Heitor brand pair from the Dock: deep navy panels with the lime mark
+ * (#91EF22, see DockCore.PALETTES). Used for the few hero surfaces that carry
+ * the brand — the setup assistant, the online-setup card, the running-server
+ * hero — whatever the wallpaper palette is doing elsewhere.
+ */
+object Brand {
+    const val NAVY = 0xFF102631.toInt()
+    const val NAVY_DEEP = 0xFF0B1B24.toInt()
+    const val LIME = 0xFF91EF22.toInt()
+    const val ON_NAVY = 0xFFF2F7F4.toInt()
+    const val ON_NAVY_MUTED = 0xFFB9CBD3.toInt()
+    const val ON_LIME = 0xFF14240A.toInt()
+}

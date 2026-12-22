@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.12",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Configuração inicial guiada na primeira abertura: boas-vindas, nome do servidor, colocar online com Tailscale (painel só na tailnet), escolha dos serviços (CapitalFlow, SimpleCapital e n8n sugeridos, instalação em segundo plano), permissões explicadas uma a uma e resumo com o endereço do painel. Dá para pular, continuar de onde parou e refazer depois em Configurações. Quem já usa o ServerDroid não vê o assistente ao atualizar.",
+        "Faxina visual: Configurações ganha o cartão azul-marinho/lime de Colocar online e perde títulos repetidos; a loja passa a se chamar Loja, sem texto cortado e sem inglês vazando no português; a tela inicial fica azul-marinho/lime com o servidor ligado.",
+        "README e registro da versão publicada atualizados para a 2.0.11."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Guided initial setup on first launch: welcome, server name, put it online with Tailscale (dashboard on your tailnet only), choose services (CapitalFlow, SimpleCapital and n8n suggested, installing in the background), permissions explained one by one, and a summary with the dashboard address. Skippable, resumable, and redoable later in Settings. Existing users never see it when updating.",
+        "Visual cleanup: Settings gains the navy/lime Put it online card and loses repeated titles; the store is simply called Store, with no clipped text and no English leaking into Portuguese; the home screen turns navy/lime while the server runs.",
+        "README and the published-release record updated to 2.0.11."
+      ]
+    }
+  },
+  {
     "version": "2.0.11",
     "pt": {
       "title": "ServerDroid — Heitor",
