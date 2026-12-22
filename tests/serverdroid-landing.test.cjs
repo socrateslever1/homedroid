@@ -54,8 +54,10 @@ test('new landing page marks the published APK edition and keeps the planned fal
  assert.ok(!html.includes('CleanYourTV'),'CleanYourTV removed from the landing');
  assert.ok(html.includes('SimpleCapital'));
  assert.ok(html.includes(catalog.length+' aplicativos prontos para instalar'));
- assert.ok(html.includes('homedroid-desktop-v'+release.version+'-windows-x86_64.zip'),'desktop windows download');
- assert.ok(html.includes('homedroid-desktop-v'+release.version+'-linux-x86_64.tar.gz'),'desktop linux download');
+ // Desktop assets were renamed serverdroid-* in 2.0.11; older fixtures keep homedroid-*.
+ const desktopPrefix=release.desktopPrefix||(release.version.split('.').map(Number).reduce((a,n,i)=>a+n*[10000,100,1][i],0)>=20011?'serverdroid':'homedroid');
+ assert.ok(html.includes(desktopPrefix+'-desktop-v'+release.version+'-windows-x86_64.zip'),'desktop windows download');
+ assert.ok(html.includes(desktopPrefix+'-desktop-v'+release.version+'-linux-x86_64.tar.gz'),'desktop linux download');
  const appsHtml=html.slice(html.indexOf('id="aplicativos"'));
  assert.ok(appsHtml.indexOf('CapitalFlow Cloud')<appsHtml.indexOf('Jellyfin'),'featured apps come first');
 });

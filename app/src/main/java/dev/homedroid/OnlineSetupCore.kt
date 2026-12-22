@@ -87,6 +87,7 @@ object OnlineSetupCore {
 
     val CATALOG = listOf(
         Entry("online", "online colocar na internet acesso remoto publicar painel tailscale serve funnel https endereço"),
+        Entry("onboarding", "configuração inicial assistente refazer setup onboarding primeira vez nome do servidor permissões"),
         Entry("tailscale", "tailscale vpn chave auth key nome dispositivo hostname rede privada"),
         Entry("tunnel", "cloudflare tunnel túnel domínio público token"),
         Entry("dns", "dns servidores resolver"),

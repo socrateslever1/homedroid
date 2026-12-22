@@ -42,6 +42,7 @@ class MainActivity : MobileActivity() {
     private lateinit var noAddress: TextView
     private val heroTexts = mutableListOf<TextView>()
     private val heroIcons = mutableListOf<IconView>()
+    private val heroButtons = mutableListOf<UiButton>()
     private var heroOnline: Boolean? = null
 
     // Vitals
@@ -88,6 +89,15 @@ class MainActivity : MobileActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // First run only: a fresh install goes through the setup assistant
+        // before anything here writes configuration. Existing users (update
+        // over an old install, saved settings, services installed) never see
+        // it — see OnboardingCore.decide.
+        if (savedInstanceState == null && OnboardingActivity.shouldShow(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+            finish()
+            return
+        }
         cfg = Config(this)
         Paths(this).ensure()
         val page = design.page(MainActivity::class.java, getString(R.string.nav_overview), maxWidth = 1040)
@@ -138,8 +148,17 @@ class MainActivity : MobileActivity() {
         ))
 
         if (savedInstanceState == null) design.enter(page)
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+        // Ask once, and only when the setup assistant never explained
+        // notifications (skipped before its permissions step, or an existing
+        // user). Reaching that step counts as deciding, grant or not.
+        if (Build.VERSION.SDK_INT >= 33 && OnboardingCore.shouldAskNotificationsInMain(
+                granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED,
+                permissionsSeen = cfg.onboardingPermissionsSeen,
+                askedInMain = cfg.onboardingNotificationsAsked)) {
+            cfg.onboardingNotificationsAsked = true
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
         refresh()
     }
 
@@ -193,11 +212,12 @@ class MainActivity : MobileActivity() {
         line.addView(openIcon, design.lp(design.dp(18), design.dp(18), start = Space.SM))
         connect.addView(line)
         val actions = design.row()
-        actions.addView(design.button(getString(R.string.common_copy), ButtonKind.Text, compact = true) {
+        heroButtons += design.button(getString(R.string.common_copy), ButtonKind.Text, compact = true) {
             dashboardUrl()?.let { design.copy(getString(R.string.home_dashboard_address), it) }
-        }, design.lp(0, -2, 1f))
-        actions.addView(design.button(getString(R.string.home_share), ButtonKind.Text, compact = true) { share() }, design.lp(0, -2, 1f))
-        actions.addView(design.button(getString(R.string.common_password), ButtonKind.Text, compact = true) { showCredentials() }, design.lp(0, -2, 1f))
+        }
+        heroButtons += design.button(getString(R.string.home_share), ButtonKind.Text, compact = true) { share() }
+        heroButtons += design.button(getString(R.string.common_password), ButtonKind.Text, compact = true) { showCredentials() }
+        heroButtons.forEach { actions.addView(it, design.lp(0, -2, 1f)) }
         connect.addView(actions)
         noAddress = design.text(getString(R.string.home_connect_wifi), TypeStyle.BodyMedium, p.onSurfaceVariant)
         heroTexts += url
@@ -487,14 +507,14 @@ class MainActivity : MobileActivity() {
         }
     }
 
-    /** Colours the hero by server state: primary container when on, a neutral surface when off. */
+    /** Colours the hero by server state: Heitor navy/lime when on, a neutral surface when off. */
     private fun paintHero(on: Boolean) {
         if (heroOnline == on) return
         val first = heroOnline == null
         heroOnline = on
-        val bg = if (on) p.primaryContainer else p.surfaceHigh
-        val ink = if (on) p.onPrimaryContainer else p.onSurface
-        val soft = if (on) p.alpha(p.onPrimaryContainer, 0.8f) else p.onSurfaceVariant
+        val bg = if (on) Brand.NAVY else p.surfaceHigh
+        val ink = if (on) Brand.ON_NAVY else p.onSurface
+        val soft = if (on) Brand.ON_NAVY_MUTED else p.onSurfaceVariant
         fun apply(b: Int, i: Int, s: Int) {
             heroBg.setColor(b)
             heroTexts.forEach { it.setTextColor(i) }
@@ -503,12 +523,17 @@ class MainActivity : MobileActivity() {
         }
         if (first) apply(bg, ink, soft)
         else {
-            val oldBg = if (!on) p.primaryContainer else p.surfaceHigh
+            val oldBg = if (!on) Brand.NAVY else p.surfaceHigh
             design.animateColor(oldBg, bg) { heroBg.setColor(it) }
             apply(bg, ink, soft)
         }
         connectBg.setColor(p.alpha(ink, 0.06f))
-        if (on) toggle.paint(p.onPrimaryContainer, p.primaryContainer) else toggle.paint(ButtonKind.Filled)
+        // Copy/Share/Password sit on the navy hero too: lime text there,
+        // the usual text-button colour on the neutral surface.
+        heroButtons.forEach {
+            if (on) it.paint(Color.TRANSPARENT, Brand.LIME) else it.paint(ButtonKind.Text)
+        }
+        if (on) toggle.paint(Brand.LIME, Brand.ON_LIME) else toggle.paint(ButtonKind.Filled)
         toggle.icon = if (on) Icon.Stop else Icon.Power
     }
 

@@ -3,6 +3,15 @@
 What changed in each ServerDroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.12 — Configuração inicial guiada e faxina visual
+
+- **Assistente de configuração inicial na primeira abertura** (pedido do mantenedor, 22/12/2026): boas-vindas ServerDroid — Heitor, nome do servidor (padrão `serverdroid`), colocar online com Tailscale reaproveitando o fluxo de Configurações → Colocar online (colar chave ou entrar pelo link, painel publicado só na tailnet por padrão, ou fazer depois), escolha dos serviços da loja (CapitalFlow, SimpleCapital e n8n sugeridos e marcados — o n8n, com cerca de 650 MB, é exceção intencional e vem marcado mesmo com o aviso de pesado; os demais pesados ficam desmarcados com aviso de tamanho; instalação em segundo plano pela fila existente, sem travar o assistente), permissões essenciais uma a uma com explicação curta (notificações, bateria sem restrição e armazenamento só quando um serviço escolhido precisa) e resumo final com endereço do painel e serviços escolhidos. **Pulável** em qualquer passo, **retomável** de onde parou e refeito quando quiser em Configurações → Sobre → Refazer configuração inicial (também pelo buscador de configurações).
+- **Quem já usa não vê o assistente:** ele só aparece em instalação nova sem configuração prévia — atualização por cima, configurações salvas, serviços instalados ou Alpine pronto fazem a abertura ir direto para a tela principal, sem marcar nada por ninguém. Na dúvida, não mostra.
+- **Faxina visual** (foco em Configurações e loja, padrão azul-marinho/lime da Dock): Configurações ganha o cartão de destaque de Colocar online e perde os títulos repetidos (Idioma, Central de diagnóstico, Servidor MCP); a loja perde o título em inglês e o cabeçalho duplicado, passa a se chamar Loja, mostra categoria e tamanho em vez da porta, não corta mais o resumo dos serviços com reticências e não vaza mais inglês no português (armazenamento, estado vazio); a tela inicial fica azul-marinho/lime com o servidor ligado; cabeçalhos de seção ganham respiro.
+- Assistente inteiro em PT-BR (padrão) e inglês, com a lógica pura em `OnboardingCore.kt` e testes JVM (detecção de instalação nova, retomada, sugestões/pesados, nome).
+- README e registro da versão publicada atualizados para a 2.0.11.
+- [Notas da versão](docs/releases/v2.0.12.md).
+
 ## 2.0.11 — Sem menções ao nome antigo
 
 - **O nome antigo saiu das superfícies visíveis** (ordem do mantenedor, 21/12/2026): aplicativo Android (notificações, mensagens de erro e de permissão, guias do painel), painel web (exemplos de endereço, snippets MCP e de deploy, nome padrão do repetidor Wi-Fi), loja de serviços, Desktop (câmera virtual e MacroPads passam a se chamar ServerDroid), página institucional publicada, README e documentação atual. Os créditos ao projeto original e ao seu autor permanecem, sem o nome antigo.

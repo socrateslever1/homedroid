@@ -375,7 +375,7 @@ class MobileUi(val activity: Activity) {
 
     /** A list section title, aligned with the rows' content. */
     fun header(title: String, supporting: String? = null): LinearLayout = column().apply {
-        setPadding(dp(Space.MD), dp(Space.MD), dp(Space.MD), dp(Space.XS))
+        setPadding(dp(Space.MD), dp(Space.LG), dp(Space.MD), dp(Space.XS))
         addView(text(title, TypeStyle.TitleSmall, p.primary).apply { isAccessibilityHeading = true })
         if (supporting != null) addView(text(supporting, TypeStyle.BodySmall, p.onSurfaceVariant), lp(top = 2))
     }

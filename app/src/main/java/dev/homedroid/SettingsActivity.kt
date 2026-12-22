@@ -61,12 +61,30 @@ class SettingsActivity : MobileActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
-        // Guided online setup: the one place to connect and publish.
-        val online = design.group(page, getString(R.string.online_title))
-        online.item(design.listRow(Icon.Globe, getString(R.string.online_title), getString(R.string.online_body)) { onlineSheet() }.view)
+        // Guided online setup: the one place to connect and publish, as the
+        // brand hero card at the top instead of one more identical list row.
+        val online = design.column().apply {
+            background = design.shape(Brand.NAVY, Shape.XL - 4)
+            setPadding(design.dp(Space.LG), design.dp(Space.LG), design.dp(Space.LG), design.dp(Space.LG))
+            layoutParams = design.lp(top = Space.MD, bottom = Space.SM)
+        }
+        val onlineHead = design.row()
+        onlineHead.addView(design.iconBadge(Icon.Globe, Brand.LIME, Brand.ON_LIME, 40, Shape.MD),
+            design.lp(design.dp(40), design.dp(40), end = Space.MD))
+        val onlineWords = design.column()
+        onlineWords.addView(design.text(getString(R.string.online_title), TypeStyle.TitleMedium, Brand.ON_NAVY))
+        onlineWords.addView(design.text(getString(R.string.online_body), TypeStyle.BodyMedium, Brand.ON_NAVY_MUTED),
+            design.lp(top = 2))
+        onlineHead.addView(onlineWords, design.lp(0, -2, 1f))
+        online.addView(onlineHead)
+        online.addView(design.button(getString(R.string.online_setup), ButtonKind.Filled, Icon.Globe) {
+            onlineSheet()
+        }.apply { paint(Brand.LIME, Brand.ON_LIME) }, design.lp(top = Space.MD))
+        page.addView(online)
+        searchTargets["online"] = online
 
         // Language (applies to the phone app only; the web dashboard and help pages stay English)
-        val language = design.group(page, getString(R.string.settings_language))
+        val language = design.group(page)
         searchTargets["language"] = language
         language.item(design.listRow(Icon.Globe, getString(R.string.settings_language),
             getString(R.string.settings_language_body), value = languageName(cfg.language)) {
@@ -147,7 +165,7 @@ class SettingsActivity : MobileActivity() {
         // MCP server
         val ai = design.group(page, getString(R.string.settings_mcp), getString(R.string.settings_mcp_body))
         searchTargets["mcp"] = ai
-        mcp = design.switchRow(Icon.Sparkle, getString(R.string.settings_mcp), "", cfg.mcpEnabled) { on ->
+        mcp = design.switchRow(Icon.Sparkle, getString(R.string.settings_mcp_enable), "", cfg.mcpEnabled) { on ->
             cfg.mcpEnabled = on; bind()
             if (on) design.snackbar(getString(R.string.settings_mcp_on_snackbar), getString(R.string.settings_token)) { tokenSheet() }
         }
@@ -213,11 +231,16 @@ class SettingsActivity : MobileActivity() {
             s.done(); s.show()
         }.view)
 
-        val health = design.group(page, getString(R.string.health_title))
+        val health = design.group(page)
         health.item(design.listRow(Icon.Shield, getString(R.string.health_title), getString(R.string.health_subtitle)) { startActivity(Intent(this, DiagnosticsActivity::class.java)) }.view)
 
         // About
         val about = design.group(page, getString(R.string.settings_about))
+        about.item(design.listRow(Icon.Refresh, getString(R.string.onboarding_redo),
+            getString(R.string.onboarding_redo_body)) {
+            startActivity(Intent(this, OnboardingActivity::class.java)
+                .putExtra(OnboardingActivity.EXTRA_REDO, true))
+        }.view)
         about.item(design.listRow(Icon.Download, getString(R.string.settings_updates), getString(R.string.settings_updates_body)) { startActivity(Intent(this, NativeUpdateActivity::class.java)) }.view)
         about.item(design.listRow(Icon.Logs, getString(R.string.release_history_title), getString(R.string.release_history_body)) {
             startActivity(Intent(this, ReleaseHistoryActivity::class.java))
@@ -416,6 +439,7 @@ class SettingsActivity : MobileActivity() {
 
     private fun searchTitle(id: String): String = getString(when (id) {
         "online" -> R.string.online_title
+        "onboarding" -> R.string.onboarding_redo
         "tailscale" -> R.string.settings_tailscale_setup
         "tunnel" -> R.string.service_cloudflare
         "dns" -> R.string.settings_dns
@@ -457,6 +481,8 @@ class SettingsActivity : MobileActivity() {
     private fun openSetting(id: String) {
         when (id) {
             "online" -> onlineSheet()
+            "onboarding" -> startActivity(Intent(this, OnboardingActivity::class.java)
+                .putExtra(OnboardingActivity.EXTRA_REDO, true))
             "tailscale" -> editTailscale()
             "tunnel" -> editTunnel()
             "dns" -> editDns()
