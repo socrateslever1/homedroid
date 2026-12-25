@@ -96,6 +96,16 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800} =
       const source = phoneById(b.from), from = need(source.apps.find(a => a.def.id === id && a.installed)), to = need(p.apps.find(a => a.def.id === id));
       return job(p, `Moving ${to.def.name}`, () => { to.installed = to.enabled = true; from.enabled = false; if (b.removeSource) from.installed = false; });
     }
+    if (F.OPTIONAL.some(m => m.id === id) && ['install', 'remove'].includes(action)) {
+      if (action === 'install') p.optionalInstalled.add(id); else p.optionalInstalled.delete(id);
+      return ok;
+    }
+    if (id === 'terminal' || id === 'domains') {
+      if (!['enable', 'disable'].includes(action)) fail(400, 'This module can only be turned on or off');
+      p.core[id === 'terminal' ? 'ssh' : 'tunnel'] = action === 'enable';
+      if (id === 'domains' && b.token) p.tunnelToken = b.token;
+      return ok;
+    }
     const core = F.CORE.find(c => c.id === id);
     if (core || ['ai', 'camera', 'wol', 'solver', 'network'].includes(id)) {
       if (!['enable', 'disable'].includes(action)) fail(400, 'Built-in modules can only be enabled or disabled');

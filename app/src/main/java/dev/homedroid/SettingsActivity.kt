@@ -14,6 +14,11 @@ import java.util.Locale
 
 /** Phone settings, grouped by topic; edits happen in bottom sheets and apply when saved. */
 class SettingsActivity : MobileActivity() {
+    companion object {
+        const val EXTRA_FOCUS = "focus"
+        private const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
+        private const val REQUEST_REPEATER = 77
+    }
     private lateinit var cfg: Config
     private val p get() = design.p
     private val ui = Handler(Looper.getMainLooper())
@@ -142,27 +147,27 @@ class SettingsActivity : MobileActivity() {
         val services = design.group(page, getString(R.string.settings_services), getString(R.string.settings_services_body))
         searchTargets["repeater"] = services; searchTargets["web"] = services
         ssh = design.switchRow(Icon.Terminal, getString(R.string.service_ssh), "", cfg.sshEnabled) { cfg.sshEnabled = it; applyServices() }
-        services.item(ssh.view)
+        if (cfg.moduleInstalled("terminal")) services.item(ssh.view)
         sshPort = design.listRow(Icon.Plug, getString(R.string.settings_ssh_port), getString(R.string.settings_ssh_port_body)) { editSshPort() }
-        services.item(sshPort.view)
+        if (cfg.moduleInstalled("terminal")) services.item(sshPort.view)
         web = design.switchRow(Icon.Globe, getString(R.string.service_web), getString(R.string.settings_web_body, cfg.webPort), cfg.webEnabled) { cfg.webEnabled = it; applyServices() }
         services.item(web.view)
         tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), getString(R.string.settings_tailscale_body), cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
         services.item(tailscale.view)
         repeater = design.switchRow(Icon.Wifi, getString(R.string.settings_repeater), "", cfg.repeaterEnabled) { setRepeater(it) }
-        services.item(repeater.view)
+        if (cfg.moduleInstalled("repeater")) services.item(repeater.view)
         repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), getString(R.string.settings_repeater_network_body)) { repeaterSheet() }
-        services.item(repeaterInfo.view)
+        if (cfg.moduleInstalled("repeater")) services.item(repeaterInfo.view)
         tunnel = design.listRow(Icon.Cloud, getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_body)) { editTunnel() }
-        services.item(tunnel.view)
+        if (cfg.moduleInstalled("domains")) services.item(tunnel.view)
         dns = design.listRow(Icon.Server, getString(R.string.settings_dns), getString(R.string.settings_dns_body)) { editDns() }
         services.item(dns.view)
-        services.item(design.listRow(Icon.Tune, getString(R.string.settings_all_modules), getString(R.string.settings_all_modules_body), Trailing.External) {
-            DashboardActivity.open(this, "modules")
+        services.item(design.listRow(Icon.Layers, getString(R.string.modules_title), getString(R.string.home_modules_body)) {
+            startActivity(Intent(this, ModulesActivity::class.java))
         }.view)
 
         // MCP server
-        val ai = design.group(page, getString(R.string.settings_mcp), getString(R.string.settings_mcp_body))
+        val ai = design.group(if (cfg.moduleInstalled("mcp")) page else null, getString(R.string.settings_mcp), getString(R.string.settings_mcp_body))
         searchTargets["mcp"] = ai
         mcp = design.switchRow(Icon.Sparkle, getString(R.string.settings_mcp_enable), "", cfg.mcpEnabled) { on ->
             cfg.mcpEnabled = on; bind()
@@ -175,7 +180,7 @@ class SettingsActivity : MobileActivity() {
         ai.item(mcpToken.view)
 
         // App lock
-        val security = design.group(page, getString(R.string.settings_app_lock), getString(R.string.settings_app_lock_body))
+        val security = design.group(if (cfg.moduleInstalled("applock")) page else null, getString(R.string.settings_app_lock), getString(R.string.settings_app_lock_body))
         searchTargets["lock"] = security
         lock = design.switchRow(Icon.Lock, getString(R.string.settings_pin_lock), getString(R.string.settings_pin_lock_body), AppLock.enabled(this)) { on -> if (on) setPin(change = false) else removePin() }
         security.item(lock.view)
@@ -200,10 +205,7 @@ class SettingsActivity : MobileActivity() {
             DashboardActivity.open(this, "settings")
         }.view)
         access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), getString(R.string.settings_dashboard_password_body)) { editPassword() }.view)
-        access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
-        access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
-            DashboardActivity.open(this, "ssh")
-        }.view)
+        if (cfg.moduleInstalled("terminal")) access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
 
         // Phone & permissions
         val phone = design.group(page, getString(R.string.settings_phone))
@@ -229,9 +231,6 @@ class SettingsActivity : MobileActivity() {
             }, design.lp(top = Space.SM))
             s.done(); s.show()
         }.view)
-
-        val health = design.group(page)
-        health.item(design.listRow(Icon.Shield, getString(R.string.health_title), getString(R.string.health_subtitle)) { startActivity(Intent(this, DiagnosticsActivity::class.java)) }.view)
 
         // About
         val about = design.group(page, getString(R.string.settings_about))
@@ -450,15 +449,30 @@ class SettingsActivity : MobileActivity() {
         "dock" -> R.string.label_dock
         "autostart" -> R.string.settings_start_on_boot
         "mcp" -> R.string.settings_mcp
-        "ai" -> R.string.settings_all_modules
+        "ai" -> R.string.module_ai
         "lock" -> R.string.settings_app_lock
         "background" -> R.string.settings_background
         "permissions" -> R.string.settings_permissions
         "storage" -> R.string.settings_storage
-        "modules" -> R.string.settings_all_modules
+        "modules" -> R.string.modules_title
         "updates" -> R.string.settings_updates
         "health" -> R.string.health_title
         "repeater" -> R.string.settings_repeater
+        "module_macropads" -> R.string.module_macropads
+        "module_desktop" -> R.string.module_desktop
+        "module_solver" -> R.string.module_solver
+        "module_cluster" -> R.string.module_cluster
+        "module_ddns" -> R.string.module_ddns
+        "module_domains" -> R.string.module_domains
+        "module_deploys" -> R.string.module_deploys
+        "module_documents" -> R.string.module_documents
+        "module_databases" -> R.string.module_databases
+        "module_firewall" -> R.string.module_firewall
+        "module_backup" -> R.string.module_backup
+        "module_wol" -> R.string.module_wol
+        "module_network" -> R.string.module_network
+        "module_mail" -> R.string.module_mail
+        "module_camera" -> R.string.module_camera
         else -> R.string.service_web
     })
 
@@ -488,11 +502,18 @@ class SettingsActivity : MobileActivity() {
             "ssh" -> editSshPort()
             "ssh_keys" -> editKeys()
             "password" -> editPassword()
-            "ai" -> DashboardActivity.open(this, "ai")
-            "modules" -> DashboardActivity.open(this, "modules")
+            "ai", "modules", "dock", "health" ->
+                startActivity(Intent(this, ModulesActivity::class.java))
+            "mcp", "lock", "repeater" -> {
+                val module = when (id) { "mcp" -> "mcp"; "lock" -> "applock"; else -> "repeater" }
+                val target = searchTargets[id]
+                if (cfg.moduleInstalled(module) && target != null) {
+                    target.requestRectangleOnScreen(android.graphics.Rect(0, 0, target.width, target.height), false)
+                } else startActivity(Intent(this, ModulesActivity::class.java))
+            }
             "updates" -> startActivity(Intent(this, NativeUpdateActivity::class.java))
-            "health" -> startActivity(Intent(this, DiagnosticsActivity::class.java))
-            else -> searchTargets[id]?.let { target ->
+            else -> if (id.startsWith("module_")) startActivity(Intent(this, ModulesActivity::class.java))
+            else searchTargets[id]?.let { target ->
                 target.requestRectangleOnScreen(android.graphics.Rect(0, 0, target.width, target.height), false)
             }
         }
@@ -747,11 +768,6 @@ class SettingsActivity : MobileActivity() {
             true
         }
         save
-    }
-
-    private companion object {
-        const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
-        const val REQUEST_REPEATER = 77
     }
 
     override fun onDestroy() { ui.removeCallbacksAndMessages(null); super.onDestroy() }

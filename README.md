@@ -100,6 +100,8 @@ Atualize por cima da instalação desta edição, sem desinstalar. O certificado
 
 O aplicativo permite habilitar somente os módulos necessários. O consumo de memória e armazenamento depende dos serviços instalados e da carga de trabalho.
 
+**Núcleo enxuto + uma única seção Módulos (2.0.15):** o núcleo é servidor, Loja e colocar online (Tailscale); CapitalFlow, SimpleCapital e n8n são serviços instaláveis da Loja. Todo o resto — Dock, MacroPads, Desktop/webcam, repetidor Wi-Fi, Solver Prowlarr, IA/Hermes/rotinas, cluster, DNS dinâmico, domínios e túnel, deploys, documentos, bancos de dados, firewall, diagnósticos, backup e mover, terminal e SSH, Wake on LAN, ferramentas de rede, MCP, configurar e-mail, IPCam e bloqueio do app — é módulo opcional na seção única **Módulos** do app e do painel: instalar/remover num lugar só, estado visível, dados preservados ao remover e serviço parado enquanto não instalado. Quem já usava mantém tudo. Detalhe em [docs/MODULES.md](docs/MODULES.md).
+
 
 ## Estimativas de memória e CPU
 

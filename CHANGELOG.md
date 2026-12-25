@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.15 — Seção única de Módulos e núcleo mínimo
+
+- **Critério do dono (25/12/2026):** servidor mais limpo, somente com o que interessa; coisas paralelas instaláveis depois. Núcleo mínimo: servidor, Loja e colocar online (Tailscale). Todo o resto é módulo opcional ou serviço instalável da Loja (CapitalFlow/SimpleCapital/n8n), preservado — **nada removido em definitivo**, quem já usa mantém tudo, remover mantém os dados.
+- **Uma única seção Módulos** no app Android (nova aba) e no painel web: cada módulo com instalar/remover, estado (instalado/não instalado/rodando), explicação PT-BR/EN e Abrir quando instalado. Tela inicial sem atalhos soltos de Dock/MacroPads/IA/deploys/cluster/câmera/diagnósticos; painel sem seções separadas (navegação só com o núcleo); buscador de configurações acha "Módulos" e cada módulo.
+- **Enxugou mais:** IA/Hermes/rotinas, cluster, DNS dinâmico, domínios e túnel, deploys, documentos, bancos de dados, firewall, diagnósticos, backup e mover, terminal e SSH, Wake on LAN, ferramentas de rede, MCP, configurar e-mail, IPCam e bloqueio do app viraram módulos, junto dos cinco da 2.0.14. Gating real (UI some, serviço não sobe, API 409 sem instalar). Núcleo restante, motivos e candidatos futuros a serviço da Loja em `docs/MODULES.md`.
+- [Notas da versão](docs/releases/v2.0.15.md).
+
 What changed in each ServerDroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 

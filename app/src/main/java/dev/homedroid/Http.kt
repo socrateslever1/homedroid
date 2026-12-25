@@ -119,20 +119,23 @@ class Http(
     private val port: Int,
     /** With TLS (the cluster port), clients must present a certificate; see [ClusterTls]. */
     private val tls: javax.net.ssl.SSLContext? = null,
-    threads: Int = 16,
+    private val threads: Int = 16,
     /** The address to listen on; every interface when null. */
     private val bindAddress: java.net.InetAddress? = null,
     private val handler: (Request) -> Response,
 ) {
-    private val pool = ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS, ArrayBlockingQueue(32))
+    private var pool = ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS, ArrayBlockingQueue(32))
     private val clients = ConcurrentHashMap.newKeySet<Socket>()
-    private val leases = Executors.newSingleThreadScheduledExecutor()
+    private var leases = Executors.newSingleThreadScheduledExecutor()
     private var socket: ServerSocket? = null
 
     /** The port actually bound, e.g. when started on port 0. */
     val localPort get() = socket?.localPort ?: port
 
     fun start() {
+        // Restartable: the cluster module can be removed and reinstalled.
+        if (pool.isShutdown) pool = ThreadPoolExecutor(threads, threads, 0, TimeUnit.MILLISECONDS, ArrayBlockingQueue(32))
+        if (leases.isShutdown) leases = Executors.newSingleThreadScheduledExecutor()
         val server = (tls?.serverSocketFactory?.createServerSocket() ?: ServerSocket()).apply {
             reuseAddress = true
             (this as? javax.net.ssl.SSLServerSocket)?.let(ClusterTls::configureServer)

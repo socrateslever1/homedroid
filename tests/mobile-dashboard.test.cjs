@@ -65,10 +65,15 @@ test('resizing to desktop restores persistent navigation and unlocks the page', 
   assert.equal(t.$('main').inert, false);
   assert.equal(t.classes.has('nav-open'), false);
 });
-test('each page has one navigation entry, including optional cameras, and no bottom tab bar', () => {
+test('navigation holds only the lean core; module pages open from the Modules section', () => {
   assert.ok(!html.includes('class="tabbar"'));
   const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
-  for (const page of ['overview', 'modules', 'deploys', 'files', 'ssh', 'ai', 'camera', 'cameras', 'cluster', 'settings']) {
-    assert.equal((nav.match(new RegExp(`data-tab="${page}"`, 'g')) || []).length, 1);
+  for (const page of ['overview', 'modules', 'files', 'settings']) {
+    assert.equal((nav.match(new RegExp(`data-tab="${page}"`, 'g')) || []).length, 1, page);
   }
+  for (const page of ['deploys', 'ssh', 'ai', 'camera', 'cameras', 'cluster', 'desktop', 'repeater', 'mail', 'mcp', 'domains', 'ddns', 'firewall', 'databases', 'documents', 'wol', 'network']) {
+    assert.equal((nav.match(new RegExp(`data-tab="${page}"`, 'g')) || []).length, 0, page + ' has no separate nav entry');
+    assert.ok(html.includes(`data-view="${page}"`), page + ' view is preserved');
+  }
+  assert.ok(html.includes('id="modOptional"'), 'single Modules section lists optional modules');
 });

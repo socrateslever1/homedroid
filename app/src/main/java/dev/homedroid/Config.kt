@@ -106,15 +106,21 @@ class Config(ctx: Context) {
     fun moduleInstalled(id: String): Boolean =
         ModulesCore.installed(id,
             if (prefs.contains("module_$id")) prefs.getBoolean("module_$id", false) else null,
-            hasPriorConfig())
+            ModulesCore.hasPriorConfig(prefs.all.keys))
 
     fun setModuleInstalled(id: String, installed: Boolean) {
-        prefs.edit().putBoolean("module_$id", installed).apply()
-        // Removing a module keeps its data; it only stops running.
-        if (!installed) when (id) {
-            "solver" -> solverEnabled = false
-            "repeater" -> repeaterEnabled = false
-        }
+        // On a fresh install, the first explicit choice freezes the lean
+        // default for every other module, so installing one never
+        // silently installs the rest. Removing keeps data and the
+        // on/off choice, so reinstalling picks up where it left off;
+        // callers stop the runtime (Dashboard.applyModule).
+        val fresh = !ModulesCore.hasPriorConfig(prefs.all.keys)
+        prefs.edit().apply {
+            if (fresh) for (m in ModulesCore.OPTIONAL) {
+                if (!prefs.contains("module_${m.id}")) putBoolean("module_${m.id}", false)
+            }
+            putBoolean("module_$id", installed)
+        }.apply()
     }
 
     var cameraEnabled: Boolean

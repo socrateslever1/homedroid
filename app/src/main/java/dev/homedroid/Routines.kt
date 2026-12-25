@@ -37,14 +37,18 @@ class Routines(context: Context, private val ai: Ai) {
     private val file = File(dir, "routines.json")
     private val briefsFile = File(dir, "briefs.json")
     private val prefs = ctx.getSharedPreferences("routines", Context.MODE_PRIVATE)
-    private val scheduler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "routines-clock").apply { isDaemon = true } }
+    private var scheduler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "routines-clock").apply { isDaemon = true } }
     // One routine at a time: a phone running a model has no room for two.
-    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "routines").apply { isDaemon = true } }
+    private var worker = Executors.newSingleThreadExecutor { r -> Thread(r, "routines").apply { isDaemon = true } }
     @Volatile private var running: String? = null
     private val queued = mutableSetOf<String>()
     private val maxQueued = 16
 
-    fun start() { scheduler.scheduleWithFixedDelay({ runCatching { tick() }.onFailure { android.util.Log.w("ServerDroid", "Routine clock failed", it) } }, 30, 30, TimeUnit.SECONDS) }
+    fun start() {
+        if (scheduler.isShutdown) scheduler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "routines-clock").apply { isDaemon = true } }
+        if (worker.isShutdown) worker = Executors.newSingleThreadExecutor { r -> Thread(r, "routines").apply { isDaemon = true } }
+        scheduler.scheduleWithFixedDelay({ runCatching { tick() }.onFailure { android.util.Log.w("ServerDroid", "Routine clock failed", it) } }, 30, 30, TimeUnit.SECONDS)
+    }
 
     fun stop() { scheduler.shutdownNow(); worker.shutdownNow() }
 

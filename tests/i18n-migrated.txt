@@ -8,3 +8,4 @@ app/src/main/java/dev/homedroid/DockScreen.kt
 app/src/main/java/dev/homedroid/DockSettings.kt
 app/src/main/java/dev/homedroid/DockFaces.kt
 app/src/main/java/dev/homedroid/OnboardingActivity.kt
+app/src/main/java/dev/homedroid/ModulesActivity.kt

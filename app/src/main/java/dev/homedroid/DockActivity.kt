@@ -46,6 +46,7 @@ class DockActivity : Activity(), DockScreen.Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Config(this).moduleInstalled("dock")) { finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         screen = DockScreen(this, true, this)
         setContentView(screen.root)

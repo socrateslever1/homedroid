@@ -404,8 +404,8 @@ test('the Cloudflare solver is an in-app module on the port the helper connects 
   assert.match(solver, /bindAddress = InetAddress\.getLoopbackAddress\(\)/, 'it listens on loopback only');
   assert.match(solver, /cf-connecting-ip/, 'tunnel traffic is refused');
   const dashboard = fs.readFileSync('app/src/main/java/dev/homedroid/Dashboard.kt', 'utf8');
-  assert.match(dashboard, /put\("id", "solver"\)/);
-  assert.match(dashboard, /if \(name == "solver"\) return Response\.json/, 'the Logs button has something to show');
+  assert.match(dashboard, /"solver" to listOf/, 'listed in the Modules section');
+  assert.match(dashboard, /if \(name == "solver"\) return moduleGate\("solver"\)/, 'the Logs button has something to show, once installed');
   assert.match(solver, /note\("\$\{job\.method\} \$\{hostOf\(job\.url\)\}/, 'every request is logged, not only errors');
   assert.ok(!catalog.some(a => a.port === 8191), 'no app uses the solver port');
 });

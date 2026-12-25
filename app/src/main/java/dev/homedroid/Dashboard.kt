@@ -42,18 +42,25 @@ class Dashboard(private val ctx: Context) {
     fun start() {
         http.start()
         phoneInstance = this
-        ai.start()
-        solver.start()
-        routines.start()
-        domains.start()
-        ddns.start()
-        repeater.resume()
-        try {
+        // Optional modules only run when installed (docs/MODULES.md); the
+        // lean core is the server, the store and putting it online.
+        if (cfg.moduleInstalled("ai")) { ai.start(); routines.start() }
+        if (cfg.moduleInstalled("solver")) solver.start()
+        domains.start() // applies (or clears) custom sites/firewall web rules per module state
+        if (cfg.moduleInstalled("ddns")) ddns.start()
+        if (cfg.moduleInstalled("repeater")) repeater.resume()
+        if (cfg.moduleInstalled("cluster")) try {
             cluster.start()
         } catch (e: java.io.IOException) {
             Jobs.line("cluster port could not open: ${e.message}")
         }
     }
+
+    /** 409 when [id] is an optional module that is not installed; null when it may run. */
+    private fun moduleGate(id: String?): Response? =
+        if (id != null && !cfg.moduleInstalled(id))
+            Response.error(409, "Install the $id module first (Modules section); its data is kept meanwhile")
+        else null
 
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
@@ -71,7 +78,7 @@ class Dashboard(private val ctx: Context) {
 
     private fun handle(r: Request): Response {
         // Loopback (the phone itself) is never blocked; see FirewallCore.allows.
-        if (!firewall.allows(r)) return Response.error(403, "This address is blocked by the dashboard firewall")
+        if (cfg.moduleInstalled("firewall") && !firewall.allows(r)) return Response.error(403, "This address is blocked by the dashboard firewall")
         if (r.method == "GET" && (r.path == "/" || r.path == "/index.html")) return page(r)
         if (r.method == "GET" && r.path == "/favicon.svg") {
             val svg = ctx.assets.open("favicon.svg").use { it.readBytes() }
@@ -79,11 +86,11 @@ class Dashboard(private val ctx: Context) {
         }
         if (r.method == "GET" && r.path.startsWith("/vendor/")) return vendor(r)
         if (r.method == "GET" && r.path.startsWith("/guides/")) return guideImage(r.path.removePrefix("/guides/"))
-        if (r.path.startsWith("/desktop/v1/")) return DesktopLink.get(ctx).handle(r)
+        if (r.path.startsWith("/desktop/v1/")) return moduleGate("desktop") ?: DesktopLink.get(ctx).handle(r)
         // MCP clients use their own token, not a dashboard session.
-        if (r.path == "/mcp" || r.path.startsWith("/mcp/")) return mcp.handle(r)
+        if (r.path == "/mcp" || r.path.startsWith("/mcp/")) return moduleGate("mcp") ?: mcp.handle(r)
         // Deploy hooks for CI: authenticated by their own token or signature, not a session.
-        if (r.path.startsWith("/hooks/")) return deployApi.hook(r)
+        if (r.path.startsWith("/hooks/")) return moduleGate("deploys") ?: deployApi.hook(r)
         if (!r.path.startsWith("/api/")) return Response.error(404, "not found")
         val terminal = r.path == "/api/terminal" || r.path.startsWith("/api/nodes/") && r.path.endsWith("/terminal")
         if (!AuthSecurity.browserAllowed(r.method, r.headers, terminal)) {
@@ -92,8 +99,8 @@ class Dashboard(private val ctx: Context) {
         if (r.path == "/api/login" && r.method == "POST") return login(r)
         authorized(r)?.let { return it }
         val seg = r.path.removePrefix("/api/").split('/')
-        if (seg[0] == "nodes" && seg.size >= 3) return cluster.proxy(r, seg[1], seg.drop(2)) { sessionValid(r) }
-        if (seg[0] == "cluster") return clusterRoute(r, seg.drop(1))
+        if (seg[0] == "nodes" && seg.size >= 3) return moduleGate("cluster") ?: cluster.proxy(r, seg[1], seg.drop(2)) { sessionValid(r) }
+        if (seg[0] == "cluster") return moduleGate("cluster") ?: clusterRoute(r, seg.drop(1))
         return route(r)
     }
 
@@ -191,9 +198,12 @@ class Dashboard(private val ctx: Context) {
 
     /** The API itself; [peer] is set when another phone in the cluster sent the request. */
     private fun route(r: Request, peer: Peer? = null): Response {
-        if (r.path.startsWith("/api/desktop/")) return DesktopLink.get(ctx).api(r)
-        if (r.path == "/api/macropads" || r.path.startsWith("/api/macropads/")) return MacroPads.get(ctx).api(r)
+        if (r.path.startsWith("/api/desktop/")) return moduleGate("desktop") ?: DesktopLink.get(ctx).api(r)
+        if (r.path == "/api/macropads" || r.path.startsWith("/api/macropads/")) return moduleGate("macropads") ?: MacroPads.get(ctx).api(r)
         val seg = r.path.removePrefix("/api/").split('/')
+        // Module APIs are closed until the module is installed in the Modules
+        // section; core (overview, modules/store, files, settings, online) stays open.
+        if (seg.firstOrNull() != "modules") moduleGate(ModulesCore.moduleForApi(seg))?.let { return it }
         return when {
             r.method == "POST" && seg == listOf("logout") -> {
                 auth.logout(r.cookie(COOKIE))
@@ -214,7 +224,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "GET" && seg == listOf("status") -> Response.json(status())
             // Everything the overview shows, in one request instead of four.
             r.method == "GET" && seg == listOf("overview") -> Response.json(
-                JSONObject().put("status", status()).put("modules", modules()).put("deploys", deploysJson()).put("services", servicesJson())
+                JSONObject().put("status", status()).put("modules", modules()).put("deploys", if (cfg.moduleInstalled("deploys")) deploysJson() else jsonArray(emptyList())).put("services", servicesJson())
             )
             r.method == "GET" && seg == listOf("settings") -> Response.json(settings())
             r.method == "POST" && seg == listOf("settings") -> saveSettings(r)
@@ -345,7 +355,7 @@ class Dashboard(private val ctx: Context) {
 
     /** Every module the user can add or remove: built-ins and catalog apps. */
     private fun modules(): JSONObject {
-        val core = jsonArray(CORE.map { m ->
+        val core = jsonArray(CORE.filter { it.id in setOf("web", "tailscale") }.map { m ->
             serviceJson(
                 JSONObject()
                     .put("id", m.id)
@@ -402,36 +412,74 @@ class Dashboard(private val ctx: Context) {
             o.put("services", jsonArray(a.serviceNames))
             appState(o, a)
         })
-        core.put(JSONObject().put("id", "camera").put("name", "IPCam")
-            .put("description", "Remote photos, video, flash, microphone and speaker announcements. Enable access in the phone app.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.cameraEnabled)
-            .put("state", if (CameraService.instance != null) "ready" else "needs phone setup"))
-        core.put(JSONObject().put("id", "ai").put("name", "AI")
-            .put("description", "Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.")
-            .put("port", AiCore.PORT).put("kind", "core").put("installed", true).put("enabled", ai.cfg.enabled)
-            .put("state", if (ai.running) "running" else "stopped"))
-        core.put(JSONObject().put("id", "wol").put("name", "Wake on LAN")
-            .put("description", "Wake computers at home from anywhere: the phone sends the magic packet on your network.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.wolEnabled)
-            .put("state", if (cfg.wolEnabled) "ready" else "stopped"))
-        core.put(JSONObject().put("id", "solver").put("name", "Cloudflare solver")
-            .put("description", "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.")
-            .put("port", 0).put("kind", "core").put("optional", true).put("installed", cfg.moduleInstalled("solver")).put("enabled", cfg.solverEnabled)
-            .put("state", if (solver.running) "running" else "stopped")
-            .put("notice", solver.lastError?.let { "The last check failed: $it" }))
-        core.put(JSONObject().put("id", "repeater").put("name", "Wi-Fi repeater")
-            .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
-            .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("optional", true).put("installed", cfg.moduleInstalled("repeater")).put("enabled", cfg.repeaterEnabled)
-            .put("state", repeater.json().getString("state")))
-        core.put(network.module())
+        val optional = jsonArray(ModulesCore.OPTIONAL.map { m -> optionalJson(m) })
         // Typical memory and CPU use, shown on each module card.
         val resources = ModuleResources.all(ctx)
-        for (list in listOf(core, catalog)) for (i in 0 until list.length()) {
+        for (list in listOf(core, optional, catalog)) for (i in 0 until list.length()) {
             val m = list.getJSONObject(i)
             resources[m.getString("id")]?.let { m.put("resources", it.json()) }
         }
-        return JSONObject().put("core", core).put("apps", catalog).put("job", job())
+        return JSONObject().put("core", core).put("optional", optional).put("apps", catalog).put("job", job())
             .put("updateChecking", AppUpdates.checking)
+    }
+
+    /** One optional module for the single Modules section (phone app mirrors this list). */
+    private fun optionalJson(m: ModulesCore.Module): JSONObject {
+        val (name, namePt, desc, descPt) = OPTIONAL_META.getValue(m.id)
+        val installed = cfg.moduleInstalled(m.id)
+        val enabled = when (m.id) {
+            "ai" -> ai.cfg.enabled
+            "camera" -> cfg.cameraEnabled
+            "wol" -> cfg.wolEnabled
+            "solver" -> cfg.solverEnabled
+            "repeater" -> cfg.repeaterEnabled
+            "mcp" -> cfg.mcpEnabled
+            "terminal" -> cfg.sshEnabled
+            "domains" -> cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel")
+            "network" -> network.module().optBoolean("enabled")
+            "applock" -> AppLock.enabled(ctx)
+            else -> installed
+        }
+        val running = when (m.id) {
+            "ai" -> ai.running
+            "camera" -> CameraService.instance != null
+            "solver" -> solver.running
+            "repeater" -> repeater.json().optString("state") == "running"
+            "terminal" -> cfg.sshEnabled && daemon("sshd") != null
+            "domains" -> daemon("cloudflared") != null
+            "deploys" -> deploys.all().any { daemon(Deploys.serviceName(it.id)) != null }
+            else -> false
+        }
+        val o = JSONObject()
+            .put("id", m.id).put("name", name).put("namePtBr", namePt)
+            .put("description", desc).put("descriptionPtBr", descPt)
+            .put("port", when (m.id) { "ai" -> AiCore.PORT; "repeater" -> RepeaterCore.HTTP_PORT; "terminal" -> cfg.sshPort; else -> 0 })
+            .put("kind", "optional").put("optional", true)
+            .put("installed", installed).put("enabled", enabled)
+            .put("state", ModulesCore.state(installed, running))
+            .put("tab", m.tab ?: JSONObject.NULL)
+        if (m.id == "solver") o.put("notice", solver.lastError?.let { "The last check failed: $it" } ?: JSONObject.NULL)
+        if (m.id == "network") network.module().let { o.put("notice", it.opt("notice") ?: JSONObject.NULL) }
+        return o
+    }
+
+    /** Starts/stops a module's runtime after install/remove; data is never touched. */
+    private fun applyModule(id: String, installed: Boolean) {
+        when (id) {
+            "ai" -> if (installed) { ai.start(); routines.start() } else { routines.stop(); ai.stop() }
+            "solver" -> if (installed) solver.start() else solver.stop()
+            "repeater" -> if (installed) repeater.resume() else repeater.suspend()
+            "ddns" -> if (installed) ddns.start() else ddns.stop()
+            "cluster" -> if (installed) runCatching { cluster.start() } else cluster.stop()
+            "camera" -> if (!installed) CameraService.stop(ctx)
+            "desktop" -> if (!installed) DesktopLink.closeIfInitialized()
+            "domains", "firewall" -> Thread({ runCatching { domains.apply() } }, "domains-apply")
+                .apply { isDaemon = true; start() }
+        }
+        // Daemon-backed modules (AI model, deploys, SSH listen, tunnel) follow the supervisor.
+        if (id in setOf("ai", "deploys", "terminal", "domains") && ServerService.running) {
+            ServerService.restart(ctx)
+        }
     }
 
     private fun job() = JSONObject()
@@ -441,7 +489,7 @@ class Dashboard(private val ctx: Context) {
         .put("log", jsonArray(Jobs.log.tail(200)))
 
     private fun logs(name: String): Response {
-        if (name == "solver") return Response.json(JSONObject().put("name", name).put("lines", jsonArray(solver.log.tail(200))))
+        if (name == "solver") return moduleGate("solver") ?: Response.json(JSONObject().put("name", name).put("lines", jsonArray(solver.log.tail(200))))
         val d = daemon(name) ?: return Response.error(404, "$name is not running")
         return Response.json(JSONObject().put("name", name).put("lines", jsonArray(d.log.tail(200))))
     }
@@ -449,6 +497,7 @@ class Dashboard(private val ctx: Context) {
     // --- actions ------------------------------------------------------------------------
 
     private fun restart(name: String): Response {
+        moduleGate(when (name) { "sshd" -> "terminal"; "cloudflared" -> "domains"; else -> null })?.let { return it }
         val d = daemon(name) ?: return Response.error(404, "$name is not running")
         d.restart()
         return Response.ok()
@@ -475,6 +524,19 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
+        if (ModulesCore.isOptional(id) && action in setOf("install", "remove")) {
+            val install = action == "install"
+            cfg.setModuleInstalled(id, install)
+            applyModule(id, install)
+            return Response.ok()
+        }
+        if (ModulesCore.isOptional(id)) moduleGate(id)?.let { return it }
+        if (id == "terminal" || id == "domains") {
+            if (action !in setOf("enable", "disable")) return Response.error(400, "This module can only be turned on or off")
+            setCoreEnabled(if (id == "terminal") "ssh" else "tunnel", action == "enable", r)?.let { return it }
+            ServerService.restart(ctx)
+            return Response.ok()
+        }
         if (id == "network") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "Network tools can only be turned on or off")
             return network.enable(action == "enable")
@@ -492,12 +554,10 @@ class Dashboard(private val ctx: Context) {
         }
         if (id == "repeater") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Wi-Fi repeater can only be turned on or off")
-            if (action == "enable") cfg.setModuleInstalled("repeater", true)
             return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
         }
         if (id == "solver") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Cloudflare solver can only be turned on or off")
-            if (action == "enable") cfg.setModuleInstalled("solver", true)
             cfg.solverEnabled = action == "enable"
             if (cfg.solverEnabled) solver.start() else solver.stop()
             return Response.ok()
@@ -560,6 +620,7 @@ class Dashboard(private val ctx: Context) {
      * measures it. The app must be off, so its database isn't copied mid-write.
      */
     private fun exportApp(id: String, r: Request, peer: Peer?): Response {
+        moduleGate("backup")?.let { return it }
         if (peer == null) return Response.error(403, "Only other phones in the cluster can copy an app's data")
         val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
         if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed on ${cluster.name}")
@@ -580,6 +641,8 @@ class Dashboard(private val ctx: Context) {
 
     /** Takes over app or deployment [id] from another phone; runs as a job on this phone. */
     private fun startMove(kind: String, id: String, r: Request): Response {
+        moduleGate("backup")?.let { return it }
+        moduleGate("cluster")?.let { return it }
         val body = r.json()
         val from = cluster.state.peer(body.optString("from")) ?: return Response.error(404, "Pick a phone in the cluster to move it from")
         if (Jobs.running) return Response.error(409, "Another job is running on ${cluster.name}; wait for it to finish")
@@ -719,6 +782,7 @@ class Dashboard(private val ctx: Context) {
             Thread({ runCatching { Alpine(ctx, paths).refresh() } }, "dns").start()
         }
         if (body.has("sshPort")) {
+            moduleGate("terminal")?.let { return it }
             val port = body.optInt("sshPort", -1)
             if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that ServerDroid doesn't use")
             if (port != cfg.sshPort) {
@@ -872,6 +936,33 @@ class Dashboard(private val ctx: Context) {
             "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             "X-Frame-Options" to "DENY",
             "Referrer-Policy" to "no-referrer",
+        )
+
+
+        /** id -> (name EN, name PT-BR, description EN, description PT-BR) for optional modules. */
+        private val OPTIONAL_META = mapOf(
+            "dock" to listOf("Dock", "Dock", "Bedside clock, screen saver and charging display.", "Relógio de cabeceira, proteção de tela e tela ao carregar."),
+            "macropads" to listOf("MacroPads", "MacroPads", "Button decks to control your PC, with an editor.", "Decks de botões para controlar o PC, com editor."),
+            "desktop" to listOf("Desktop & webcam", "Desktop e webcam", "Pair the PC companion and use this phone as a webcam.", "Pareie o companion do PC e use o celular como webcam."),
+            "repeater" to listOf("Wi-Fi repeater", "Repetidor Wi-Fi", "Share this phone's internet over its own Wi-Fi network.", "Compartilhe a internet do celular pela própria rede Wi-Fi."),
+            "solver" to listOf("Cloudflare solver", "Solver Prowlarr", "Passes Cloudflare checks for Prowlarr on this phone.", "Passa checagens Cloudflare para o Prowlarr neste celular."),
+            "ai" to listOf("AI, Hermes & routines", "IA, Hermes e rotinas", "Local models, chat, the Hermes agent and scheduled routines.", "Modelos locais, chat, agente Hermes e rotinas agendadas."),
+            "cluster" to listOf("Cluster", "Cluster", "Pair several phones and manage them as one server.", "Pareie vários celulares e gerencie como um servidor só."),
+            "ddns" to listOf("Dynamic DNS", "DNS dinâmico", "Keep a hostname pointing at this phone when the IP changes.", "Mantenha um nome apontando para o celular quando o IP mudar."),
+            "domains" to listOf("Domains & tunnel", "Domínios e túnel", "Custom domains, Cloudflare Tunnel and request logs.", "Domínios próprios, túnel Cloudflare e registros de acesso."),
+            "deploys" to listOf("Deployments", "Deploys", "Host your projects from Git or an uploaded archive.", "Hospede seus projetos do Git ou de um arquivo enviado."),
+            "documents" to listOf("Documents", "Documentos", "A built-in JSON document store for scripts and apps.", "Banco de documentos JSON embutido para scripts e apps."),
+            "databases" to listOf("Databases", "Bancos de dados", "Browse SQLite databases and run SQL queries.", "Explore bancos SQLite e rode consultas SQL."),
+            "firewall" to listOf("Firewall", "Firewall", "Allow and deny rules for the dashboard and sites.", "Regras de permitir e bloquear para painel e sites."),
+            "diagnostics" to listOf("Diagnostics", "Diagnósticos", "Health checks and fixes for this phone and server.", "Checagens de saúde e correções do celular e do servidor."),
+            "backup" to listOf("Backup & move", "Backup e mover", "Export apps and their data, or move them to another phone.", "Exporte apps e dados, ou mova para outro celular."),
+            "terminal" to listOf("Terminal & SSH", "Terminal e SSH", "Shell, SSH and SFTP admin access to this phone.", "Terminal, SSH e SFTP de administração neste celular."),
+            "wol" to listOf("Wake on LAN", "Wake on LAN", "Wake computers at home from anywhere.", "Ligue computadores de casa de qualquer lugar."),
+            "network" to listOf("Network tools", "Ferramentas de rede", "Speed tests and device discovery on your network.", "Teste de velocidade e descoberta de aparelhos na rede."),
+            "mcp" to listOf("MCP server", "Servidor MCP", "Let AI assistants look after this phone via MCP.", "Deixe assistentes de IA cuidarem do celular via MCP."),
+            "mail" to listOf("Mail setup", "Configurar e-mail", "Set up and check the mail service from the store.", "Configure e confira o serviço de e-mail da loja."),
+            "camera" to listOf("IPCam", "IPCam", "Camera, microphone and motion monitoring from the panel.", "Câmera, microfone e movimento pelo painel."),
+            "applock" to listOf("App lock", "Bloqueio do app", "PIN and biometric lock for the ServerDroid app.", "Bloqueio do app ServerDroid com PIN e biometria."),
         )
 
         private val CORE = listOf(
