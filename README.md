@@ -24,7 +24,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.12) e a assinatura seguem contínuas.
+**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.13) e a assinatura seguem contínuas.
 
 ServerDroid é um fork independente do projeto original, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 
@@ -41,16 +41,16 @@ A localização ainda é parcial: tela principal, configuração inicial, config
 
 **Aviso:** a distribuição 2.0.2 foi retirada. Não desinstale nem tente rebaixar uma instalação mais recente. A página oficial com o APK e os aplicativos disponíveis é https://socrateslever1.github.io/homedroid/
 
-**Versão Android publicada: [2.0.11](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.11) — Android 9+**
+**Versão Android publicada: [2.0.12](https://github.com/socrateslever1/homedroid/releases/tag/v2.0.12) — Android 9+**
 
 | Arquitetura | APK assinado |
 | --- | --- |
-| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-arm64-v8a.apk) |
-| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-armeabi-v7a.apk) |
-| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-x86_64.apk) |
-| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-universal.apk) |
+| ARM64 (celulares modernos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-arm64-v8a.apk) |
+| ARM de 32 bits (celulares antigos) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-armeabi-v7a.apk) |
+| x86_64 (emuladores e aparelhos compatíveis) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-x86_64.apk) |
+| Universal (todas as arquiteturas incluídas) | [Baixar APK](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-universal.apk) |
 
-[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
+[SHA256SUMS](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/SHA256SUMS) · [Todas as versões](https://github.com/socrateslever1/homedroid/releases)
 
 Atualize por cima da instalação desta edição, sem desinstalar. O certificado de produção foi validado contra o APK anterior. A compatibilidade Android 9+ foi validada por compilação e testes automatizados; alguns serviços exigem arquitetura de 64 bits. Testes em aparelhos reais ainda são necessários.
 
@@ -58,7 +58,7 @@ Atualize por cima da instalação desta edição, sem desinstalar. O certificado
 
 **[Guia completo de uso](site/pt-br/guides/serverdroid/index.html):** configuração de todas as ferramentas, Hermes, Tailscale, Cloudflare Tunnel e publicação online segura.
 
-**Desktop (Windows/Linux/macOS):** arquivos na mesma página de [Releases](https://github.com/socrateslever1/homedroid/releases) — na 2.0.11: `serverdroid-desktop-v2.0.11-windows-x86_64.zip`, `serverdroid-desktop-v2.0.11-linux-x86_64.tar.gz`, `serverdroid-desktop-v2.0.11-linux-aarch64.tar.gz` e `serverdroid-desktop-v2.0.11-macos-universal.tar.gz`.
+**Desktop (Windows/Linux/macOS):** arquivos na mesma página de [Releases](https://github.com/socrateslever1/homedroid/releases) — na 2.0.12: `serverdroid-desktop-v2.0.12-windows-x86_64.zip`, `serverdroid-desktop-v2.0.12-linux-x86_64.tar.gz`, `serverdroid-desktop-v2.0.12-linux-aarch64.tar.gz` e `serverdroid-desktop-v2.0.12-macos-universal.tar.gz`.
 
 ## Melhorias da edição brasileira
 
@@ -174,7 +174,7 @@ O aplicativo complementar permite usar o celular como webcam sem fio e controlar
 - [Configuração dos MacroPads](docs/guides/macropads.md)
 - [Protocolo Desktop](docs/desktop-protocol.md)
 
-Downloads: [Windows x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-desktop-v2.0.11-windows-x86_64.zip) · [Linux x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-desktop-v2.0.11-linux-x86_64.tar.gz) · [Linux aarch64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-desktop-v2.0.11-linux-aarch64.tar.gz) · [macOS universal](https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-desktop-v2.0.11-macos-universal.tar.gz) (versão publicada 2.0.11; a 2.0.12 sai na mesma página). O que o Desktop é — e o plano honesto para hospedar serviços fora do celular — está em [docs/desktop-hospedagem.md](docs/desktop-hospedagem.md).
+Downloads: [Windows x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-windows-x86_64.zip) · [Linux x86_64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-linux-x86_64.tar.gz) · [Linux aarch64](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-linux-aarch64.tar.gz) · [macOS universal](https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-macos-universal.tar.gz) (versão publicada 2.0.12; a 2.0.13 sai na mesma página). O que o Desktop é — e o plano honesto para hospedar serviços fora do celular — está em [docs/desktop-hospedagem.md](docs/desktop-hospedagem.md).
 
 ## Requisitos e cuidados
 

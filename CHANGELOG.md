@@ -3,6 +3,13 @@
 What changed in each ServerDroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.13 — n8n com correções de segurança
+
+- **n8n da loja atualizado de 3.6.8 para 3.7.6** (imagem oficial fixada, ARM64 e x86_64). A 3.6.8 estava entre as versões afetadas pelos sete avisos de segurança que o n8n publicou em 23/12/2026 (cinco de gravidade alta); na linha 3.x as correções vêm a partir da 3.7.5. Quem já tem o n8n instalado vê a atualização em Módulos, no painel web, pelo driver `oci`; os dados em `/home/node/.n8n` são preservados.
+- Teste do catálogo passa a recusar uma imagem do n8n abaixo da versão corrigida.
+- README e registro da versão publicada atualizados para a 2.0.12.
+- [Notas da versão](docs/releases/v2.0.13.md).
+
 ## 2.0.12 — Configuração inicial guiada e faxina visual
 
 - **Assistente de configuração inicial na primeira abertura** (pedido do mantenedor, 22/12/2026): boas-vindas ServerDroid — Heitor, nome do servidor (padrão `serverdroid`), colocar online com Tailscale reaproveitando o fluxo de Configurações → Colocar online (colar chave ou entrar pelo link, painel publicado só na tailnet por padrão, ou fazer depois), escolha dos serviços da loja (CapitalFlow, SimpleCapital e n8n sugeridos e marcados — o n8n, com cerca de 650 MB, é exceção intencional e vem marcado mesmo com o aviso de pesado; os demais pesados ficam desmarcados com aviso de tamanho; instalação em segundo plano pela fila existente, sem travar o assistente), permissões essenciais uma a uma com explicação curta (notificações, bateria sem restrição e armazenamento só quando um serviço escolhido precisa) e resumo final com endereço do painel e serviços escolhidos. **Pulável** em qualquer passo, **retomável** de onde parou e refeito quando quiser em Configurações → Sobre → Refazer configuração inicial (também pelo buscador de configurações).
