@@ -59,3 +59,23 @@ test('n8n is a pinned, preconfigured OCI app with assisted setup copy', () => {
   assert.ok(core.includes('"n8n" to Entry("Automação"'), 'PT-BR store entry');
   assert.ok(core.includes('"n8n" to "https://github.com/n8n-io/n8n"'), 'project link');
 });
+
+test('OCI pins stay at or above security-patched floors (audit 25/12/2026)', () => {
+  const ver = (ref) => ref.split(':').pop().replace(/^v/, '').split('.').map(Number);
+  const atLeast = (v, floor) => v[0] > floor[0] || (v[0] === floor[0] && (v[1] > floor[1] || (v[1] === floor[1] && v[2] >= floor[2])));
+  // Immich 3.4.3 corrige CVE crítica de RCE via exiftool no upload (notas oficiais da
+  // v3.4.3, 16/12/2026). A linha 4.x exige migração do Postgres: não pular sem caminho
+  // testado, mas também não voltar para abaixo de 3.4.3.
+  const immich = apps.find(a => a.id === 'immich');
+  assert.ok(immich, 'immich in catalog');
+  assert.equal(immich.update.kind, 'oci');
+  assert.match(immich.images.server, /^ghcr\.io\/immich-app\/immich-server:v\d+\.\d+\.\d+$/);
+  assert.ok(atLeast(ver(immich.images.server), [3, 4, 3]), `immich ${immich.images.server} below patched 3.4.3`);
+  // Seerr 3.5.2 corrige os avisos de 16/11/2026 (ex.: GHSA-849x-56wc-5rrv, alto,
+  // image-proxy sem autenticação); afetadas eram <= 3.5.1.
+  const seerr = apps.find(a => a.id === 'seerr');
+  assert.ok(seerr, 'seerr in catalog');
+  assert.equal(seerr.update.kind, 'oci');
+  assert.match(seerr.images.server, /^ghcr\.io\/seerr-team\/seerr:v\d+\.\d+\.\d+$/);
+  assert.ok(atLeast(ver(seerr.images.server), [3, 5, 2]), `seerr ${seerr.images.server} below patched 3.5.2`);
+});

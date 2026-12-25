@@ -35,6 +35,62 @@
     "name": "SHA256SUMS",
     "size": 846,
     "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz",
+    "digest": "sha256:081b133dc12ebbd1ec3284b90db043418df771aa66184bc441d7e307c907cf91",
+    "name": "capitalflow-cloud-2aeef508f966fd8aaac10c66a77b0143653ec863.tar.gz",
+    "size": 5608455,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/llama-runtime-arm64-v8a.tar.gz",
+    "digest": "sha256:99ae08b982589924d1ec2a34b5e1125f19ff0c08745e2b275ea2cdd1c379d6cf",
+    "name": "llama-runtime-arm64-v8a.tar.gz",
+    "size": 20047019,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/llama-runtime-x86_64.tar.gz",
+    "digest": "sha256:0f54795ac38627b453aa2735ff3cf70c52d4c71e2349c2b073aa36959d71dfd6",
+    "name": "llama-runtime-x86_64.tar.gz",
+    "size": 24375498,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-linux-aarch64.tar.gz",
+    "digest": "sha256:df9fb7b9ff8a08ad82dc0f1d2748d8084c29dcdab7d5ae1c538d892f89daf10e",
+    "name": "serverdroid-desktop-v2.0.12-linux-aarch64.tar.gz",
+    "size": 537158,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-linux-x86_64.tar.gz",
+    "digest": "sha256:ba7e6e4c4aeb63bba02ae809b536d72aca25810fa28f580f08c123c10bfb79a3",
+    "name": "serverdroid-desktop-v2.0.12-linux-x86_64.tar.gz",
+    "size": 574484,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-macos-universal.tar.gz",
+    "digest": "sha256:8ee3dd3cf84254e715a7a43c72383ffaa79ff12f498974a8fc9f68cea7e8adb7",
+    "name": "serverdroid-desktop-v2.0.12-macos-universal.tar.gz",
+    "size": 748314,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-desktop-v2.0.12-windows-x86_64.zip",
+    "digest": "sha256:dcda3fbd2721d7648348c4a72e3bd1f204d2abafe292a81db0cd092be12853bd",
+    "name": "serverdroid-desktop-v2.0.12-windows-x86_64.zip",
+    "size": 464126,
+    "state": "uploaded"
+   },
+   {
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz",
+    "digest": "sha256:75a8241c5359328e98b08782a5691b9bbbe181b24c2f130a12e2a5f6101fd038",
+    "name": "simplecapital-ccf7b79403e8e735f7b3a6d95bde1dc889779756.tar.gz",
+    "size": 661871,
+    "state": "uploaded"
    }
   ],
   "draft": false,
