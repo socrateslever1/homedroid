@@ -59,4 +59,27 @@ class StoreCoreTest {
         assertTrue(StoreCore.matches(" ", "anything"))
         assertTrue(StoreCore.entry("vaultwarden")!!.setup.contains("HTTPS"))
     }
+
+    @Test fun everyCatalogAppHasCompleteBilingualCopy() {
+        val file = listOf(java.io.File("src/main/assets/apps.json"), java.io.File("app/src/main/assets/apps.json")).first(java.io.File::isFile)
+        val ids = org.json.JSONArray(file.readText()).let { arr -> (0 until arr.length()).map { arr.getJSONObject(it).getString("id") } }
+        assertTrue(ids.isNotEmpty())
+        for (id in ids) {
+            val e = StoreCore.entry(id)
+            assertNotNull("apps.json id $id has no StoreCore.Entry", e)
+            for (text in listOf(e!!.category, e.pt, e.setup, e.categoryEn, e.en, e.setupEn)) {
+                assertTrue("$id has blank copy", text.isNotBlank())
+                assertFalse("$id copy carries code backticks", text.contains('`'))
+            }
+        }
+    }
+
+    @Test fun cardTextIsOneSentenceAndPlain() {
+        assertEquals("Abra no celular.", StoreCore.firstSentence("Abra no celular. Depois configure."))
+        assertEquals("Run hermes model.", StoreCore.firstSentence("Run `hermes model`."))
+        assertEquals("Sem ponto.", StoreCore.firstSentence("Sem ponto"))
+        assertEquals("Instalando", StoreCore.jobPhase("Installing Jellyfin", true))
+        assertEquals("Em andamento", StoreCore.jobPhase("Whatever else", true))
+        assertEquals("Working", StoreCore.jobPhase(null, false))
+    }
 }

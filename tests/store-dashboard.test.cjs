@@ -47,3 +47,11 @@ test('CapitalFlow link is restricted to a verified private HTTPS origin',()=>{
  assert.match(render({...cf,remoteUrl:'https://phone.tail1234.ts.net:8443'}),/href="https:\/\/phone.tail1234.ts.net:8443"/);
  assert.doesNotMatch(render({...cf,remoteUrl:'https://evil.example:8443'}),/href="https:\/\/evil/);
 });
+
+test('SimpleCapital link is restricted to its verified private HTTPS origin (10000)',()=>{
+ const sc={id:'simplecapital',name:'SimpleCapital',port:3006,installed:true,state:'running',responding:true};
+ assert.doesNotMatch(render(sc),/href="http:\/\/localhost:3006"/);
+ assert.match(render({...sc,remoteUrl:'https://phone.tail1234.ts.net:10000'}),/href="https:\/\/phone.tail1234.ts.net:10000"/);
+ assert.doesNotMatch(render({...sc,remoteUrl:'https://evil.example:10000'}),/href="https:\/\/evil/);
+ assert.match(render({...sc,remoteUrl:'https://phone.tail1234.ts.net:10000'}),/Abrir/);
+});

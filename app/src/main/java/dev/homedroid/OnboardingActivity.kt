@@ -56,6 +56,8 @@ class OnboardingActivity : MobileActivity() {
     private var onlineStatus: TextView? = null
     private var onlineLogin: UiButton? = null
     private var onlineLoginUrl: String? = null
+    private var awaitingConnect = false
+    private var doneOnline: TextView? = null
     private val permissionButtons = mutableMapOf<String, UiButton>()
     private var doneAddress: TextView? = null
 
@@ -64,6 +66,13 @@ class OnboardingActivity : MobileActivity() {
             if (step != OnboardingCore.Step.ONLINE) return
             refreshOnlineStatus()
             ui.postDelayed(this, 4000)
+        }
+    }
+
+    private val donePoll = object : Runnable {
+        override fun run() {
+            if (step != OnboardingCore.Step.DONE) return
+            refreshDoneOnline()
         }
     }
 
@@ -140,7 +149,7 @@ class OnboardingActivity : MobileActivity() {
         }
         stepLabel = design.text("", TypeStyle.LabelLarge, p.onSurfaceVariant)
         header.addView(stepLabel, design.lp(0, -2, 1f))
-        skipButton = design.button(getString(R.string.onboarding_skip), ButtonKind.Text) { skip() }
+        skipButton = design.button(getString(R.string.onboarding_skip), ButtonKind.Text) { confirmSkip() }
         header.addView(skipButton)
         shell.addView(header)
         progress = LinearProgress(this, p.surfaceHighest, p.primary)
@@ -190,8 +199,10 @@ class OnboardingActivity : MobileActivity() {
     private fun showStep(next: OnboardingCore.Step) {
         step = next
         if (!redo) cfg.onboardingStep = OnboardingCore.store(step)
-        ui.removeCallbacks(onlinePoll)
-        onlineStatus = null; onlineLogin = null; doneAddress = null
+        ui.removeCallbacks(onlinePoll); ui.removeCallbacks(donePoll)
+        onlineStatus = null; onlineLogin = null; doneAddress = null; doneOnline = null
+        awaitingConnect = false
+        continueButton.isEnabled = true
         permissionButtons.clear()
         stepLabel.text = getString(R.string.onboarding_step_of,
             OnboardingCore.position(step), OnboardingCore.STEPS.size)
@@ -264,7 +275,8 @@ class OnboardingActivity : MobileActivity() {
                 getString(R.string.onboarding_online_connected), null).view, design.lp(top = Space.MD))
 
         val key = design.field(content, getString(R.string.settings_auth_key),
-            typedKey ?: cfg.tailscaleAuthKey, secret = true)
+            typedKey ?: cfg.tailscaleAuthKey, secret = true,
+            supporting = OnlineUi.keySupport(design, typedKey ?: cfg.tailscaleAuthKey))
         key.edit.addTextChangedListener(watcher { typedKey = it })
         val keyRow = design.row()
         keyRow.addView(design.button(getString(R.string.online_get_key), ButtonKind.Outlined, Icon.Key) {
@@ -279,23 +291,7 @@ class OnboardingActivity : MobileActivity() {
             content.addView(design.text(getString(R.string.onboarding_online_publish_title),
                 TypeStyle.TitleMedium), design.lp(top = Space.LG))
             content.addView(body(getString(R.string.online_step2_body)), design.lp(top = Space.XS))
-            val funnelWarn = design.text(getString(R.string.online_funnel_warn),
-                TypeStyle.BodyMedium, p.error)
-            val modes = listOf(OnlineSetupCore.ServeMode.OFF,
-                OnlineSetupCore.ServeMode.TAILNET, OnlineSetupCore.ServeMode.FUNNEL)
-            val segmented = design.segmented(
-                listOf(getString(R.string.online_serve_off),
-                    getString(R.string.online_serve_tailnet),
-                    getString(R.string.online_serve_funnel)),
-                modes.indexOf(publishMode).coerceAtLeast(0)) { i ->
-                publishMode = modes[i]
-                funnelWarn.visibility =
-                    if (publishMode == OnlineSetupCore.ServeMode.FUNNEL) View.VISIBLE else View.GONE
-            }
-            content.addView(segmented.view, design.lp(top = Space.MD))
-            funnelWarn.visibility =
-                if (publishMode == OnlineSetupCore.ServeMode.FUNNEL) View.VISIBLE else View.GONE
-            content.addView(funnelWarn, design.lp(top = Space.SM))
+            OnlineUi.serveChooser(design, content, publishMode) { publishMode = it }
         } else {
             val publish = design.group(content)
             (publish.layoutParams as LinearLayout.LayoutParams).topMargin = design.dp(Space.LG)
@@ -308,7 +304,7 @@ class OnboardingActivity : MobileActivity() {
         }
 
         content.addView(design.button(getString(R.string.online_connect), ButtonKind.Tonal, Icon.Nodes) {
-            connectOnline()
+            requestConnect()
         }, design.lp(top = Space.LG))
         onlineStatus = design.text("", TypeStyle.BodyMedium, p.onSurfaceVariant)
             .apply { visibility = View.GONE }
@@ -317,10 +313,22 @@ class OnboardingActivity : MobileActivity() {
             onlineLoginUrl?.let { openUrl(it) }
         }.apply { visibility = View.GONE }
         content.addView(onlineLogin, design.lp(top = Space.SM))
-        content.addView(design.button(getString(R.string.onboarding_later), ButtonKind.Text) {
-            showStep(OnboardingCore.next(step))
-        }, design.lp(top = Space.SM))
         if (cfg.tailscaleEnabled) ui.post(onlinePoll)
+    }
+
+    /** Public exposure (Funnel) is explicit: confirm before applying it, then connect. */
+    private fun requestConnect() {
+        if (OnlineSetupCore.needsFunnelConfirm(publishMode, OnlineSetupCore.serveMode(cfg.tailscaleServe))) {
+            design.confirm(getString(R.string.online_funnel_confirm_title), getString(R.string.online_funnel_confirm_body),
+                getString(R.string.online_funnel_confirm_action), destructive = true) { connectOnline() }
+        } else connectOnline()
+    }
+
+    /** Re-enables Continue once tailscaled answered (or after a wait), so the result was visible first. */
+    private fun settleConnect() {
+        if (!awaitingConnect) return
+        awaitingConnect = false
+        continueButton.isEnabled = true
     }
 
     /** Applies name/key/publish choices and brings Tailscale up, like Settings → Put it online. */
@@ -330,10 +338,13 @@ class OnboardingActivity : MobileActivity() {
         cfg.tailscaleServe = OnlineSetupCore.serveValue(publishMode)
         if (ServerService.active) ServerService.restart(this) else ServerService.start(this)
         connectedThisSession = true
+        awaitingConnect = true
+        continueButton.isEnabled = false
         onlineStatus?.apply {
-            text = getString(R.string.online_status_waiting); visibility = View.VISIBLE
+            text = getString(R.string.onboarding_connecting); visibility = View.VISIBLE
         }
         ui.removeCallbacks(onlinePoll); ui.postDelayed(onlinePoll, 1500)
+        ui.postDelayed({ settleConnect() }, CONNECT_WAIT_MS)
     }
 
     private fun refreshOnlineStatus() {
@@ -343,10 +354,12 @@ class OnboardingActivity : MobileActivity() {
             ui.post {
                 val label = onlineStatus ?: return@post
                 if (status == null) {
-                    label.text = getString(R.string.online_status_waiting); label.visibility = View.VISIBLE
+                    label.text = getString(if (awaitingConnect) R.string.onboarding_connecting else R.string.online_status_waiting)
+                    label.visibility = View.VISIBLE
                     return@post
                 }
                 val state = status.optString("state")
+                if (awaitingConnect && OnboardingCore.onlineSettled(true, state)) settleConnect()
                 val running = state == "Running"
                 val dns = status.optString("dnsName")
                 val ips = status.optJSONArray("ips")
@@ -358,9 +371,8 @@ class OnboardingActivity : MobileActivity() {
                     running -> getString(R.string.online_status_connected,
                         dns.ifEmpty { cfg.tailscaleHostname }, status.optInt("peersOnline")) +
                         addresses.firstOrNull()?.let { "\n$it" }.orEmpty()
-                    state == "NeedsLogin" || state == "NeedsMachineAuth" ->
-                        getString(R.string.online_status_login)
-                    else -> getString(R.string.online_status_waiting)
+                    OnlineSetupCore.needsLogin(state) -> getString(R.string.online_status_login)
+                    else -> getString(if (awaitingConnect) R.string.onboarding_connecting else R.string.online_status_waiting)
                 }
                 label.visibility = View.VISIBLE
                 onlineLogin?.visibility =
@@ -399,10 +411,9 @@ class OnboardingActivity : MobileActivity() {
 
     private fun serviceRow(app: AppDef, candidate: OnboardingCore.Candidate, changed: () -> Unit): View {
         val entry = StoreCore.entry(app.id)
-        val description = (if (pt) entry?.pt ?: app.description else app.description)
-            .substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }
+        val description = StoreCore.firstSentence(entry?.description(pt) ?: app.description)
         val meta = listOfNotNull(
-            if (pt) entry?.category else null,
+            entry?.category(pt),
             when {
                 candidate.installed -> getString(R.string.onboarding_services_installed)
                 !candidate.compatible -> getString(R.string.onboarding_services_unavailable)
@@ -533,14 +544,14 @@ class OnboardingActivity : MobileActivity() {
         card.addView(doneAddress, design.lp(top = 2))
         content.addView(card)
 
-        val onlineSummaryRes = when (OnboardingCore.onlineSummary(
-            cfg.tailscaleEnabled, OnlineSetupCore.serveMode(cfg.tailscaleServe))) {
-            OnboardingCore.OnlineSummary.OFF -> R.string.onboarding_done_online_off
-            OnboardingCore.OnlineSummary.UNPUBLISHED -> R.string.onboarding_done_online_unpublished
-            OnboardingCore.OnlineSummary.TAILNET -> R.string.onboarding_done_online_on
-            OnboardingCore.OnlineSummary.FUNNEL -> R.string.onboarding_done_online_funnel
-        }
-        content.addView(body(getString(onlineSummaryRes)), design.lp(top = Space.MD))
+        doneOnline = body(getString(onlineSummaryRes(OnboardingCore.onlineSummary(
+            cfg.tailscaleEnabled, OnlineSetupCore.serveMode(cfg.tailscaleServe)))))
+        content.addView(doneOnline, design.lp(top = Space.MD))
+        onlineLogin = design.button(getString(R.string.online_login_link), ButtonKind.Tonal, Icon.OpenExternal) {
+            onlineLoginUrl?.let { openUrl(it) }
+        }.apply { visibility = View.GONE }
+        content.addView(onlineLogin, design.lp(top = Space.SM))
+        refreshDoneOnline()
         val toInstall = OnboardingCore.toInstall(selected, candidates)
         val names = installingNames.ifEmpty {
             catalog.filter { it.id in toInstall }.map { it.name }
@@ -551,6 +562,34 @@ class OnboardingActivity : MobileActivity() {
             chosen.isNotEmpty() -> getString(R.string.onboarding_done_services_ready, chosen.joinToString())
             else -> getString(R.string.onboarding_done_services_none)
         }), design.lp(top = Space.SM))
+    }
+
+    private fun onlineSummaryRes(summary: OnboardingCore.OnlineSummary) = when (summary) {
+        OnboardingCore.OnlineSummary.OFF -> R.string.onboarding_done_online_off
+        OnboardingCore.OnlineSummary.NEEDS_LOGIN -> R.string.onboarding_done_online_login
+        OnboardingCore.OnlineSummary.UNPUBLISHED -> R.string.onboarding_done_online_unpublished
+        OnboardingCore.OnlineSummary.TAILNET -> R.string.onboarding_done_online_on
+        OnboardingCore.OnlineSummary.FUNNEL -> R.string.onboarding_done_online_funnel
+    }
+
+    /** The summary claims only what tailscaled reports: a missing login shows up with its link. */
+    private fun refreshDoneOnline() {
+        if (!cfg.tailscaleEnabled) return
+        Thread({
+            val status = runCatching { Tailscale(Paths(applicationContext), cfg).status() }.getOrNull()
+            ui.post {
+                val label = doneOnline ?: return@post
+                if (step != OnboardingCore.Step.DONE || status == null) return@post
+                val state = status.optString("state")
+                onlineLoginUrl = status.optString("authUrl").ifEmpty { null }
+                label.text = getString(onlineSummaryRes(OnboardingCore.onlineSummary(
+                    true, OnlineSetupCore.serveMode(cfg.tailscaleServe), state)))
+                val login = OnlineSetupCore.needsLogin(state)
+                onlineLogin?.visibility = if (login && onlineLoginUrl != null) View.VISIBLE else View.GONE
+                ui.removeCallbacks(donePoll)
+                if (state != "Running") ui.postDelayed(donePoll, 4000)
+            }
+        }, "onboarding-done-tailscale").start()
     }
 
     private fun panelAddress(): String? =
@@ -573,6 +612,7 @@ class OnboardingActivity : MobileActivity() {
                 typedName = name
             }
             OnboardingCore.Step.ONLINE -> {
+                if (awaitingConnect) return
                 // A pasted key (or a first connect) applies on the way through,
                 // so Continue never silently drops what the user typed.
                 val keyTyped = (typedKey ?: "").trim().isNotEmpty() &&
@@ -580,7 +620,11 @@ class OnboardingActivity : MobileActivity() {
                 val publishChanged = OnboardingCore.publishChanged(
                     cfg.tailscaleEnabled, publishMode,
                     OnlineSetupCore.serveMode(cfg.tailscaleServe))
-                if (keyTyped || publishChanged) connectOnline()
+                if (keyTyped || publishChanged) {
+                    // Stay on the step: the status and login link must be seen before leaving.
+                    requestConnect()
+                    return
+                }
             }
             OnboardingCore.Step.SERVICES -> startInstalls()
             OnboardingCore.Step.DONE -> { finishAssistant(); return }
@@ -614,6 +658,11 @@ class OnboardingActivity : MobileActivity() {
     @Deprecated("Legacy back callback for API 28-32")
     override fun onBackPressed() { goBack() }
 
+    private fun confirmSkip() {
+        design.confirm(getString(R.string.onboarding_skip_confirm_title), getString(R.string.onboarding_skip_confirm_body),
+            getString(R.string.onboarding_skip)) { skip() }
+    }
+
     private fun skip() {
         cfg.onboardingDone = true
         cfg.onboardingStep = null
@@ -635,8 +684,10 @@ class OnboardingActivity : MobileActivity() {
 
     override fun onResumeUnlocked() {
         if (step == OnboardingCore.Step.PERMISSIONS) refreshPermissions()
-        if (step == OnboardingCore.Step.DONE)
+        if (step == OnboardingCore.Step.DONE) {
             doneAddress?.text = panelAddress() ?: getString(R.string.onboarding_done_panel_wifi)
+            refreshDoneOnline()
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
@@ -663,6 +714,7 @@ class OnboardingActivity : MobileActivity() {
 
     companion object {
         const val EXTRA_REDO = "redo"
+        private const val CONNECT_WAIT_MS = 20_000L
         private const val REQUEST_NOTIFICATIONS = 91
         private const val STATE_STEP = "onboarding_state_step"
         private const val STATE_NAME = "onboarding_state_name"

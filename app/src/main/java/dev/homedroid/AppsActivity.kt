@@ -49,6 +49,7 @@ class AppsActivity : MobileActivity() {
         val app: AppDef,
         val view: LinearLayout,
         val pill: MobileUi.Pill,
+        val updated: MobileUi.Pill,
         val notice: TextView,
         val progress: LinearProgress,
         val storageRow: View?,
@@ -74,7 +75,6 @@ class AppsActivity : MobileActivity() {
         design.topAction(Icon.Logs, tr("Histórico de operações", "Installation activity")) { activitySheet() }
 
         job = design.banner(Tone.Primary, Icon.Download, "", "", tr("Ver atividade", "View activity")) { errorSeen = Jobs.error; activitySheet() }
-        job.body.apply { typeface = Typeface.MONOSPACE; textSize = 12f; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
         jobProgress = LinearProgress(this, p.alpha(p.onPrimaryContainer, 0.2f), p.onPrimaryContainer)
         job.view.addView(jobProgress, 1, design.lp(top = Space.MD, bottom = Space.XS))
         job.view.visibility = View.GONE
@@ -135,17 +135,22 @@ class AppsActivity : MobileActivity() {
         }, design.lp(design.dp(40), design.dp(40), end = Space.SM))
         val words = design.column()
         words.addView(design.text(app.name, TypeStyle.TitleMedium).apply { isAccessibilityHeading = true })
-        val category = if (pt) StoreCore.entry(app.id)?.category else null
+        val category = StoreCore.entry(app.id)?.category(pt)
         words.addView(design.text(listOfNotNull(category, app.size).joinToString(" · "),
             TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(top = 2))
         head.addView(words, design.lp(0, -2, 1f))
         val pill = design.pill()
-        head.addView(pill.view, design.lp(-2, -2, start = Space.SM))
+        val updated = design.pill().apply { set(tr("Atualizado", "Up to date"), Tone.Success) }
+        updated.view.visibility = View.GONE
+        val pills = design.column().apply { gravity = Gravity.END }
+        pills.addView(pill.view)
+        pills.addView(updated.view, design.lp(-2, -2, top = Space.XS))
+        head.addView(pills, design.lp(-2, -2, start = Space.SM))
         box.addView(head)
 
         val entry = StoreCore.entry(app.id)
-        val description = if (pt) entry?.pt ?: app.description else app.description
-        box.addView(design.text(description.substringBefore(". ").let { if (it.endsWith('.')) it else "$it." }, TypeStyle.BodyMedium, p.onSurfaceVariant),
+        val description = entry?.description(pt) ?: app.description
+        box.addView(design.text(StoreCore.firstSentence(description), TypeStyle.BodyMedium, p.onSurfaceVariant),
             design.lp(top = Space.SM))
         ModuleResources.of(this, app.id)?.let { resources ->
             box.addView(design.text(resources.localizedSummary(pt), TypeStyle.BodySmall, p.onSurfaceVariant),
@@ -191,7 +196,7 @@ class AppsActivity : MobileActivity() {
             actions.addView(b, design.lp(0, -2, 1f, start = Space.XXS, end = Space.XXS))
         }
         box.addView(actions, design.lp(top = Space.SM))
-        cards += Card(app, box, pill, notice, progress, storageRow, storage, install, open, turnOn, update, manage)
+        cards += Card(app, box, pill, updated, notice, progress, storageRow, storage, install, open, turnOn, update, manage)
         return box
     }
 
@@ -220,7 +225,7 @@ class AppsActivity : MobileActivity() {
             val upd = if (installed) AppUpdates.statusFor(this, apps, alpine, app) else null
             if (installed && upd?.eligible == true) eligible += app
             when {
-                mine -> c.pill.set(tr("Em andamento", Jobs.title.orEmpty().substringBefore(' ')), Tone.Primary)
+                mine -> c.pill.set(StoreCore.jobPhase(Jobs.title, pt), Tone.Primary)
                 blocked != null -> c.pill.set(tr("Indisponível", "Unavailable"), Tone.Warning)
                 !installed -> c.pill.set(tr("Disponível", "Available"), Tone.Neutral)
                 off -> c.pill.set(tr("Desativado", "Off"), Tone.Neutral)
@@ -240,7 +245,8 @@ class AppsActivity : MobileActivity() {
                 updateWarning(app, upd.error)
             } else ""
             val note = if (installed && d != null) notice(app, d) else ""
-            val setup = if (installed && pt && app.id != CapitalFlowUpdates.ID) StoreCore.entry(app.id)?.setup.orEmpty() else ""
+            // One line on the card; the full steps live under "How to set up" in Manage.
+            val setup = if (installed && app.id != CapitalFlowUpdates.ID) StoreCore.entry(app.id)?.setup(pt)?.let(StoreCore::firstSentence).orEmpty() else ""
             val initialLogin = if (installed) StoreHealth.initialLogin(app, alpine, pt).orEmpty() else ""
             val message = listOf(blocked.orEmpty(), problem, updateWarn, note, setup, initialLogin).filter { it.isNotEmpty() }.joinToString("\n")
             c.notice.setVisibleIfChanged(message.isNotEmpty())
@@ -264,14 +270,15 @@ class AppsActivity : MobileActivity() {
             c.open.setTextIfChanged(if (needsSetup) tr("Configurar", "Set up") else tr("Abrir", "Open"))
             c.open.setVisibleIfChanged(installed && !mine && !off && (needsSetup || (d?.state == Supervisor.State.RUNNING && ready == true && app.openable)))
             c.turnOn.setVisibleIfChanged(installed && off)
-            c.update.setVisibleIfChanged(installed)
+            c.update.setVisibleIfChanged(installed && upd?.status != AppUpdatesCore.STATUS_CURRENT)
+            c.updated.view.setVisibleIfChanged(installed && upd?.status == AppUpdatesCore.STATUS_CURRENT)
             c.manage.setVisibleIfChanged(installed)
             if (installed) applyUpdateButton(c, app, upd, busy)
             c.install.isEnabled = !busy && blocked == null
             for (b in listOf(c.turnOn, c.manage)) if (b.isEnabled == busy) b.isEnabled = !busy
             val entry = StoreCore.entry(app.id)
             c.view.setVisibleIfChanged((when (filter) { 1 -> installed; 2 -> !installed; else -> true }) &&
-                StoreCore.matches(query, app.name, app.description, entry?.pt.orEmpty(), entry?.category.orEmpty()))
+                StoreCore.matches(query, app.name, app.description, entry?.pt.orEmpty(), entry?.en.orEmpty(), entry?.category.orEmpty(), entry?.categoryEn.orEmpty()))
         }
         emptyInstalled.setVisibleIfChanged(filter == 1 && installedCount == 0)
         val checkingSuffix = if (AppUpdates.checking) tr(" · Verificando atualizações…", " · Checking for updates…") else ""
@@ -295,12 +302,12 @@ class AppsActivity : MobileActivity() {
         val last = Jobs.log.tail(1).firstOrNull()?.takeUnless { it.startsWith("──") }
         when {
             busy && title != null -> {
-                job.set(Tone.Primary, Icon.Download, tr("Operação em andamento", "$title…"), if (pt) "Consulte o registro para detalhes." else last ?: "Starting…")
+                job.set(Tone.Primary, Icon.Download, tr("Operação em andamento", "$title…"), last ?: tr("Iniciando…", "Starting…"))
                 jobProgress.setVisibleIfChanged(true)
                 job.view.setVisibleIfChanged(true)
             }
             !busy && error != null && error != errorSeen && title != null -> {
-                job.set(Tone.Error, Icon.Alert, tr("Falha na operação", "$title didn't finish"), if (pt) "Consulte o registro para detalhes." else error)
+                job.set(Tone.Error, Icon.Alert, tr("Falha na operação", "$title didn't finish"), error)
                 jobProgress.setVisibleIfChanged(false)
                 job.view.setVisibleIfChanged(true)
             }
@@ -397,7 +404,7 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmUpdate(app: AppDef) {
-        if (app.id == CapitalFlowUpdates.ID && CapitalFlowUpdates.status(alpine).status != AppUpdatesCore.STATUS_OUTDATED) {
+        if (app.id == CapitalFlowUpdates.ID && SignedWebUpdates.status(alpine, app).status != AppUpdatesCore.STATUS_OUTDATED) {
             val started = ServerService.checkCapitalFlow()
             design.snackbar(if (started) tr("Verificando atualizações…", "Checking for updates…") else tr("Inicie o servidor para verificar.", "Start the server to check."))
             refresh()
@@ -420,8 +427,9 @@ class AppsActivity : MobileActivity() {
                 design.lp(bottom = Space.MD))
         }
         val busy = Jobs.running
-        if (app.id == CapitalFlowUpdates.ID && pt) {
-            s.body.addView(design.text(StoreCore.entry(app.id)?.setup.orEmpty(), TypeStyle.BodySmall, p.onSurfaceVariant), design.lp(bottom = Space.MD))
+        StoreCore.entry(app.id)?.setup(pt)?.let(StoreCore::plain)?.takeIf { it.isNotBlank() }?.let { steps ->
+            s.body.addView(design.text(getString(R.string.store_setup_title), TypeStyle.LabelLarge, p.onSurfaceVariant), design.lp(top = Space.XS))
+            s.body.addView(design.text(steps, TypeStyle.BodyMedium, p.onSurfaceVariant).apply { setTextIsSelectable(true) }, design.lp(top = Space.XS, bottom = Space.MD))
         }
         val g = design.group(s.body)
         StoreCore.sources[app.id]?.let { url ->

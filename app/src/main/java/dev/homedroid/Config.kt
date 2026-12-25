@@ -102,6 +102,21 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("health_recovery", false)
         set(v) = prefs.edit().putBoolean("health_recovery", v).apply()
 
+    /** Optional module installed state (see ModulesCore/docs/MODULES.md). */
+    fun moduleInstalled(id: String): Boolean =
+        ModulesCore.installed(id,
+            if (prefs.contains("module_$id")) prefs.getBoolean("module_$id", false) else null,
+            hasPriorConfig())
+
+    fun setModuleInstalled(id: String, installed: Boolean) {
+        prefs.edit().putBoolean("module_$id", installed).apply()
+        // Removing a module keeps its data; it only stops running.
+        if (!installed) when (id) {
+            "solver" -> solverEnabled = false
+            "repeater" -> repeaterEnabled = false
+        }
+    }
+
     var cameraEnabled: Boolean
         get() = prefs.getBoolean("camera", false)
         set(v) = prefs.edit().putBoolean("camera", v).apply()

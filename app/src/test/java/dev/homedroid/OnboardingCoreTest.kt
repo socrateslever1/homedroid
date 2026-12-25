@@ -191,4 +191,21 @@ class OnboardingCoreTest {
         assertNull(OnboardingCore.normalizeName("-comeca-mal"))
         assertNull(OnboardingCore.normalizeName("a".repeat(64)))
     }
+
+    @Test fun summaryNeverClaimsSuccessWhileLoginIsMissing() {
+        assertEquals(OnboardingCore.OnlineSummary.NEEDS_LOGIN,
+            OnboardingCore.onlineSummary(true, OnlineSetupCore.ServeMode.TAILNET, "NeedsLogin"))
+        assertEquals(OnboardingCore.OnlineSummary.TAILNET,
+            OnboardingCore.onlineSummary(true, OnlineSetupCore.ServeMode.TAILNET, "Running"))
+        assertEquals(OnboardingCore.OnlineSummary.OFF,
+            OnboardingCore.onlineSummary(false, OnlineSetupCore.ServeMode.TAILNET, "NeedsLogin"))
+    }
+
+    @Test fun continueWaitsForTailscaleAfterConnecting() {
+        assertTrue(OnboardingCore.onlineSettled(false, null))
+        assertFalse(OnboardingCore.onlineSettled(true, null))
+        assertFalse(OnboardingCore.onlineSettled(true, "Starting"))
+        assertTrue(OnboardingCore.onlineSettled(true, "Running"))
+        assertTrue(OnboardingCore.onlineSettled(true, "NeedsLogin"))
+    }
 }

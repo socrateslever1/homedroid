@@ -11,10 +11,12 @@ case "$SW_COMMIT" in ''|*[!0-9a-f]*) exit 1;; esac
 case "$SW_SIZE" in ''|*[!0-9]*) exit 1;; esac
 case "$SW_PORT" in ''|*[!0-9]*) exit 1;; esac
 case "$SW_SEQUENCE" in ''|*[!0-9]*) exit 1;; esac
+case "$SW_BUNDLE" in ''|*[!a-z0-9-]*) exit 1;; esac
+case "$SW_BUILD" in *[!0-9a-z-]*) exit 1;; esac
 [ "${#SW_DIGEST}" -eq 64 ] && [ "${#SW_COMMIT}" -eq 40 ]
 [ "$SW_SIZE" -gt 0 ] && [ "$SW_SIZE" -le 157286400 ]
 [ "$SW_PORT" -ge 1024 ] && [ "$SW_PORT" -le 65535 ]
-[ "$SW_SEQUENCE" -ge 1 ] && [ "${#SW_SEQUENCE}" -le 10 ]
+[ "$SW_SEQUENCE" -ge 1 ] && [ "${#SW_SEQUENCE}" -le 13 ]
 base="/opt/$SW_ID"
 old=$(readlink "$base/current")
 case "$old" in .release.*) ;; *) exit 1;; esac
@@ -45,7 +47,7 @@ archive="$stage/bundle.tar.gz"
 # hop that leaves GitHub release hosts (same set SignedWebUpdates.kt allows
 # for the manifest), so a compromised redirect cannot send the phone
 # elsewhere. The bundle is still verified by size + SHA-256 below.
-url="https://github.com/socrateslever1/homedroid/releases/download/$SW_CHANNEL/$SW_ID-$SW_DIGEST.tar.gz"
+url="https://github.com/socrateslever1/homedroid/releases/download/$SW_CHANNEL/$SW_BUNDLE-$SW_DIGEST.tar.gz"
 hops=0
 while :; do
   case "$url" in
@@ -72,11 +74,14 @@ tar -xzf "$archive" -C "$stage/site"
 rm -f "$archive"
 test -s "$stage/site/index.html"
 test -s "$stage/site/version.json"
-grep -q "$SW_COMMIT" "$stage/site/version.json"
+# Legacy production-build packages carry the commit prefix in version.json,
+# not the full commit; the signed build marker below pins the exact build.
+if [ -n "$SW_BUILD" ]; then grep -q "$SW_BUILD" "$stage/site/version.json"; else grep -q "$SW_COMMIT" "$stage/site/version.json"; fi
 cp "$base/$old/Caddyfile" "$stage/Caddyfile"
 /usr/sbin/caddy validate --config "$stage/Caddyfile" --adapter caddyfile
 printf '%s\n' "$SW_COMMIT" > "$stage/source-commit"
 printf '%s\n' "$SW_SEQUENCE" > "$stage/source-sequence"
+[ -z "$SW_BUILD" ] || printf '%s\n' "$SW_BUILD" > "$stage/production-build"
 ln -s "$(basename "$stage")" "$next"
 switched=1
 mv -Tf "$next" "$base/current"

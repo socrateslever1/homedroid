@@ -11,6 +11,12 @@
 - Testar em 320–430 px, tablet, desktop, fonte ampliada (1,3x), modo claro/escuro, menus, tooltips, textos acessíveis, diálogos, carregamento, erro, vazio e confirmação. Não alegar validação visual sem execução real.
 - Toda alteração em UI acompanha tradução, teste e changelog. Baseline de legado só pode diminuir, salvo exceção técnica documentada.
 
+## Glossário PT-BR
+- Tailscale: "app gratuito que liga seus aparelhos numa rede privada"; evitar "tailnet" na interface — usar "seus aparelhos" / "rede Tailscale".
+- Publicação do painel: Desligado, Privado (só seus aparelhos) e Público (qualquer pessoa na internet, Funnel).
+- Chave do Tailscale: "chave de autenticação"; token de assistentes/túnel: "chave de acesso (token)".
+- Proteção de tela: "marca na tela" (não "burn-in"); a Dock usa "OLED".
+
 ## Exemplo
 Antes: "Idioma do app no celular. Inglês é o padrão; Português (Brasil) continua disponível em Configurações..."
 Depois: "Escolha o idioma da interface." O valor selecionado aparece separadamente.

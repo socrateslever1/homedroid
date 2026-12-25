@@ -693,9 +693,11 @@
       "caddyfile"
     ],
     "update": {
-      "kind": "stamp",
-      "file": "/opt/capitalflow-cloud/current/source-commit",
-      "target": "2aeef508f966fd8aaac10c66a77b0143653ec863"
+      "kind": "signed",
+      "channel": "capitalflow-cloud-stable",
+      "domain": "HomeDroid CapitalFlow Cloud v1",
+      "bundle": "capitalflow",
+      "productionUrl": "https://capflow.pages.dev/version.json"
     }
   },
   {

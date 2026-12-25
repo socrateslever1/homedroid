@@ -34,6 +34,18 @@ class SignedWebUpdateCoreTest {
         assertEquals(1797828528L, manifest.sequence)
     }
 
+    @Test fun verifiesLegacyCapitalFlowManifest() {
+        // CapitalFlow's channel predates sequences: productionBuildId carries
+        // the monotonic build-time floor instead.
+        val build = commit.take(12) + "-mabc1234-deadbeef"
+        val payload = """{"schema":1,"commit":"$commit","productionBuildId":"$build","sha256":"$digest","size":1234}"""
+        val manifest = SignedWebUpdateCore.verify(
+            envelope("HomeDroid CapitalFlow Cloud v1", payload), keys.public, "HomeDroid CapitalFlow Cloud v1")
+        assertEquals(build, manifest.build)
+        assertEquals("mabc1234".toLong(36), manifest.sequence)
+        assertEquals(manifest.sequence, SignedWebUpdateCore.buildSequence(build))
+    }
+
     @Test fun rejectsOtherAppsDomainAndTampering() {
         val payload = """{"schema":1,"commit":"$commit","sha256":"$digest","size":1234,"sequence":1797828528}"""
         try {

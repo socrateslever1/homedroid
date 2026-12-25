@@ -34,6 +34,10 @@ class UpdateSpec(
     /** "signed" driver: release-tag channel and manifest signing domain. */
     val channel: String? = null,
     val domain: String? = null,
+    /** "signed" driver: bundle file prefix when it differs from the app id (legacy channels). */
+    val bundle: String? = null,
+    /** "signed" driver: production version.json whose build the channel must not lag behind. */
+    val productionUrl: String? = null,
 )
 
 /**
@@ -177,6 +181,8 @@ class Apps(ctx: Context, private val paths: Paths) {
                 venv = o.optString("venv").ifEmpty { null },
                 channel = o.optString("channel").ifEmpty { null },
                 domain = o.optString("domain").ifEmpty { null },
+                bundle = o.optString("bundle").ifEmpty { null },
+                productionUrl = o.optString("productionUrl").ifEmpty { null },
             )
         }
 

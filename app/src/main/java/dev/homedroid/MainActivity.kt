@@ -47,6 +47,7 @@ class MainActivity : MobileActivity() {
 
     // Vitals
     private lateinit var heat: MobileUi.Banner
+    private lateinit var jobBanner: MobileUi.Banner
     private lateinit var battery: MobileUi.GaugeTile
     private lateinit var temperature: MobileUi.GaugeTile
     private lateinit var cpu: MobileUi.GaugeTile
@@ -108,6 +109,13 @@ class MainActivity : MobileActivity() {
         heat.view.visibility = View.GONE
         page.addView(heat.view)
 
+        // Installs queued by the setup assistant (or the store) report here:
+        // progress while running, the real error when one fails.
+        jobBanner = design.banner(Tone.Primary, Icon.Download, getString(R.string.home_job_running), null,
+            getString(R.string.home_job_action)) { startActivity(Intent(this, AppsActivity::class.java)) }
+        jobBanner.view.visibility = View.GONE
+        page.addView(jobBanner.view)
+
         page.addView(design.header(getString(R.string.home_vitals)))
         battery = design.gaugeTile(Icon.Battery, getString(R.string.home_battery))
         temperature = design.gaugeTile(Icon.Thermometer, getString(R.string.home_temperature))
@@ -143,8 +151,8 @@ class MainActivity : MobileActivity() {
 
         page.addView(design.header(getString(R.string.home_tools), getString(R.string.home_tools_body)))
         design.grid(page, listOf(
-            design.actionTile(Icon.Dock, getString(R.string.home_dock), getString(R.string.home_dock_body), tone = Tone.Primary, action = { DockActivity.open(this) }),
-            design.actionTile(Icon.Keypad, getString(R.string.home_macropads), getString(R.string.home_macropads_body), tone = Tone.Primary, action = { MacroPadActivity.open(this) }),
+            design.actionTile(Icon.Dock, getString(R.string.home_dock), getString(R.string.home_dock_body), tone = Tone.Primary, action = { openModule("dock", getString(R.string.home_dock)) { DockActivity.open(this) } }),
+            design.actionTile(Icon.Keypad, getString(R.string.home_macropads), getString(R.string.home_macropads_body), tone = Tone.Primary, action = { openModule("macropads", getString(R.string.home_macropads)) { MacroPadActivity.open(this) } }),
         ))
 
         if (savedInstanceState == null) design.enter(page)
@@ -160,6 +168,15 @@ class MainActivity : MobileActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         refresh()
+    }
+
+    /** Optional modules install on first use; existing installs already have them. */
+    private fun openModule(id: String, name: String, open: () -> Unit) {
+        if (cfg.moduleInstalled(id)) return open()
+        design.confirm(getString(R.string.module_install_title, name),
+            getString(R.string.module_install_body), getString(R.string.module_install_action)) {
+            cfg.setModuleInstalled(id, true); open()
+        }
     }
 
     private fun buildHero(): LinearLayout {
@@ -484,6 +501,14 @@ class MainActivity : MobileActivity() {
         noAddress.setVisibleIfChanged(address == null)
         if (address != null) url.setTextIfChanged(address)
         if (camera.checked != (CameraService.instance != null)) camera.set(CameraService.instance != null)
+        val jobError = Jobs.error
+        jobBanner.view.setVisibleIfChanged(Jobs.running || jobError != null)
+        if (Jobs.running) {
+            val last = Jobs.log.tail(1).firstOrNull()?.removePrefix("── ")?.takeIf { it.isNotBlank() }
+            jobBanner.set(Tone.Primary, Icon.Download, Jobs.title ?: getString(R.string.home_job_running), last)
+        } else if (jobError != null) {
+            jobBanner.set(Tone.Warning, Icon.Alert, getString(R.string.home_job_error), jobError)
+        }
 
         // Services: rebuild the rows only when the set of services changes.
         val names = daemons.map { it.spec.name }

@@ -63,4 +63,13 @@ class OnlineSetupCoreTest {
         // Every catalog id is unique, so the UI mapping stays one-to-one.
         assertEquals(OnlineSetupCore.CATALOG.size, OnlineSetupCore.CATALOG.map { it.id }.distinct().size)
     }
+
+    @Test fun funnelNeedsConfirmationOnlyWhenNewlyChosen() {
+        val m = OnlineSetupCore.ServeMode.entries
+        for (stored in m) assertEquals(stored != OnlineSetupCore.ServeMode.FUNNEL,
+            OnlineSetupCore.needsFunnelConfirm(OnlineSetupCore.ServeMode.FUNNEL, stored))
+        assertFalse(OnlineSetupCore.needsFunnelConfirm(OnlineSetupCore.ServeMode.TAILNET, OnlineSetupCore.ServeMode.FUNNEL))
+        assertTrue(OnlineSetupCore.needsLogin("NeedsLogin"))
+        assertFalse(OnlineSetupCore.needsLogin("Running"))
+    }
 }

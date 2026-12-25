@@ -385,8 +385,8 @@ class Dashboard(private val ctx: Context) {
                 .put("freeSoftware", true)
                 .put("sourceUrl", StoreCore.sources[a.id] ?: JSONObject.NULL)
             StoreCore.entry(a.id)?.let { o.put("categoryPtBr", it.category).put("descriptionPtBr", it.pt).put("setupPtBr", it.setup) }
-            if (installed && a.id == CapitalFlowUpdates.ID) {
-                o.put("remoteUrl", tailscale.capitalFlowUrl() ?: JSONObject.NULL)
+            if (installed && Tailscale.PRIVATE_APPS.any { it.id == a.id }) {
+                o.put("remoteUrl", tailscale.privateAppUrl(a.id) ?: JSONObject.NULL)
             }
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }
@@ -416,12 +416,12 @@ class Dashboard(private val ctx: Context) {
             .put("state", if (cfg.wolEnabled) "ready" else "stopped"))
         core.put(JSONObject().put("id", "solver").put("name", "Cloudflare solver")
             .put("description", "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.")
-            .put("port", 0).put("kind", "core").put("installed", true).put("enabled", cfg.solverEnabled)
+            .put("port", 0).put("kind", "core").put("optional", true).put("installed", cfg.moduleInstalled("solver")).put("enabled", cfg.solverEnabled)
             .put("state", if (solver.running) "running" else "stopped")
             .put("notice", solver.lastError?.let { "The last check failed: $it" }))
         core.put(JSONObject().put("id", "repeater").put("name", "Wi-Fi repeater")
             .put("description", "Share this phone's internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.")
-            .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("installed", true).put("enabled", cfg.repeaterEnabled)
+            .put("port", RepeaterCore.HTTP_PORT).put("kind", "core").put("optional", true).put("installed", cfg.moduleInstalled("repeater")).put("enabled", cfg.repeaterEnabled)
             .put("state", repeater.json().getString("state")))
         core.put(network.module())
         // Typical memory and CPU use, shown on each module card.
@@ -492,10 +492,12 @@ class Dashboard(private val ctx: Context) {
         }
         if (id == "repeater") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Wi-Fi repeater can only be turned on or off")
+            if (action == "enable") cfg.setModuleInstalled("repeater", true)
             return repeater.setEnabled(action == "enable")?.let { Response.error(409, it) } ?: Response.ok()
         }
         if (id == "solver") {
             if (action !in setOf("enable", "disable")) return Response.error(400, "The Cloudflare solver can only be turned on or off")
+            if (action == "enable") cfg.setModuleInstalled("solver", true)
             cfg.solverEnabled = action == "enable"
             if (cfg.solverEnabled) solver.start() else solver.stop()
             return Response.ok()
@@ -647,6 +649,14 @@ class Dashboard(private val ctx: Context) {
                 // The proxy is a tailscaled flag, so it needs a new process (which then applies
                 // everything); the rest is applied to the running one with `tailscale up`.
                 if (proxy != cfg.tailscaleProxy) ServerService.restart(ctx) else background { tailscale.apply() }
+                // Never fail silently when publishing before login: say plainly
+                // that the choice was saved and takes effect after connecting.
+                val state = tailscale.status().optString("state")
+                if (cfg.tailscaleServe != "off" && state != "Running") {
+                    return Response.json(JSONObject().put("ok", true).put("pending", true)
+                        .put("state", state)
+                        .put("message", "Publication saved. It takes effect as soon as Tailscale connects."))
+                }
             }
             listOf("login") -> background { tailscale.apply() }
             listOf("logout") -> tailscale.logout()?.let { return Response.error(500, it) }

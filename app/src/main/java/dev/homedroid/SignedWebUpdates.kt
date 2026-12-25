@@ -33,8 +33,16 @@ object SignedWebUpdates {
     /** Monotonic floor of the installed package; null on legacy installs without the stamp. */
     private fun readSequence(alpine: Alpine, app: AppDef): Long? = runCatching {
         File(base(alpine, app), "current/source-sequence").readText().trim().toLong()
-            .takeIf { it in 1..4102444800L }
-    }.getOrNull()
+            .takeIf { it > 0 }
+    }.getOrNull() ?: installedBuild(alpine, app)?.let(SignedWebUpdateCore::buildSequence)
+
+    /** Legacy production build marker (CapitalFlow), from the stamp or served version.json. */
+    private fun installedBuild(alpine: Alpine, app: AppDef): String? =
+        runCatching { File(base(alpine, app), "current/production-build").readText().trim().ifEmpty { null } }.getOrNull()
+            ?: runCatching {
+                CapitalFlowUpdateCore.productionBuild(
+                    File(base(alpine, app), "current/site/version.json").readText())
+            }.getOrNull()
 
     fun status(alpine: Alpine, app: AppDef): AppUpdatesCore.UpdateInfo =
         last[app.id] ?: AppUpdatesCore.UpdateInfo(
@@ -44,10 +52,12 @@ object SignedWebUpdates {
         if (appId == null) last.clear() else last.remove(appId)
     }
 
-    private fun fetch(url: String, max: Int): ByteArray {
+    private class EndpointFailure(val status: Int, val endpoint: String) : IOException("Update HTTP $status ($endpoint)")
+
+    private fun fetch(url: String, max: Int, hosts: Set<String> = releaseHosts, endpoint: String = "channel"): ByteArray {
         var next = URL(url)
         repeat(6) {
-            require(next.protocol == "https" && next.host in releaseHosts && next.userInfo == null &&
+            require(next.protocol == "https" && next.host in hosts && next.userInfo == null &&
                 (next.port == -1 || next.port == 443)) { "Unexpected update endpoint" }
             val conn = next.openConnection() as HttpsURLConnection
             try {
@@ -60,7 +70,7 @@ object SignedWebUpdates {
                 if (code in 300..399) {
                     next = URL(next, conn.getHeaderField("Location") ?: throw IOException("Missing redirect"))
                 } else {
-                    if (code != 200) throw IOException("Update channel HTTP $code")
+                    if (code != 200) throw EndpointFailure(code, endpoint)
                     require(conn.contentLengthLong <= max)
                     return conn.inputStream.use { input ->
                         val out = ByteArrayOutputStream()
@@ -99,10 +109,39 @@ object SignedWebUpdates {
         last[app.id] = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CHECKING, installed?.take(12), checkedAt = now)
         var ownsJob = false
         return try {
+            // Apps with a production endpoint (CapitalFlow) are current when the
+            // installed build already matches production, even if the signed
+            // channel has not published that build yet.
+            // Best effort: production being down must not block the signed
+            // channel, which alone decides what may install.
+            val productionBuild = app.update.productionUrl?.let { url ->
+                runCatching {
+                    CapitalFlowUpdateCore.productionBuild(
+                        fetch(url, 4096, setOf(URL(url).host), "production").toString(Charsets.UTF_8))
+                }.getOrNull()
+            }
+            if (productionBuild != null && installedBuild(alpine, app) == productionBuild) {
+                last[app.id] = AppUpdatesCore.UpdateInfo(
+                    AppUpdatesCore.STATUS_CURRENT, installed?.take(12), installed?.take(12), checkedAt = now)
+                return null
+            }
             val manifest = SignedWebUpdateCore.verify(
                 fetch(RELEASES + channel + "/manifest.json", 32768), signer(ctx), domain!!)
+            if (productionBuild != null && manifest.build != null &&
+                CapitalFlowUpdateCore.decide(installedBuild(alpine, app), productionBuild, manifest.build) ==
+                    CapitalFlowUpdateCore.Decision.WAITING_CHANNEL) {
+                last[app.id] = AppUpdatesCore.UpdateInfo(
+                    AppUpdatesCore.STATUS_OUTDATED, installed?.take(12), productionBuild.take(12), checkedAt = now)
+                return if (apply) "A versão nova do ${app.name} ainda está sendo publicada no canal assinado; tente novamente mais tarde." else null
+            }
             val installedSequence = readSequence(alpine, app)
-            when (SignedWebUpdateCore.decide(installed, installedSequence, manifest)) {
+            // Legacy build-id packages: a rebuild of the same commit with a
+            // newer production build is an update, not "current".
+            val decision = if (manifest.build != null &&
+                CapitalFlowUpdateCore.isNewerBuild(manifest.build, installedBuild(alpine, app)))
+                SignedWebUpdateCore.Decision.UPDATE
+            else SignedWebUpdateCore.decide(installed, installedSequence, manifest)
+            when (decision) {
                 SignedWebUpdateCore.Decision.CURRENT -> {
                     // Same commit republished with a newer sequence: raise the
                     // floor so intermediate manifests cannot be replayed later.
@@ -128,7 +167,7 @@ object SignedWebUpdates {
                 AppUpdatesCore.STATUS_OUTDATED, installed?.take(12), manifest.commit.take(12), checkedAt = now)
             if (!apply) return null
             require(!Config(ctx).isDisabled(app.id)) { "Start ${app.name} before updating" }
-            require(base(alpine, app).usableSpace >= manifest.size + 256L * 1024 * 1024) {
+            require(base(alpine, app).usableSpace >= manifest.size + (if (manifest.build != null) 768L else 256L) * 1024 * 1024) {
                 "Insufficient space for a safe update"
             }
             val local = URL("http://127.0.0.1:${app.port}/version.json").openConnection()
@@ -147,14 +186,25 @@ object SignedWebUpdates {
                 "SW_DIGEST" to manifest.digest, "SW_COMMIT" to manifest.commit,
                 "SW_SIZE" to manifest.size.toString(), "SW_PORT" to app.port.toString(),
                 "SW_SEQUENCE" to manifest.sequence.toString(),
+                "SW_BUNDLE" to (app.update.bundle ?: app.id),
+                "SW_BUILD" to (manifest.build ?: ""),
             ))
             if (rc != 0) throw IOException("${app.name} update failed ($rc); previous version preserved if switch failed")
-            last[app.id] = AppUpdatesCore.UpdateInfo(
+            last[app.id] = if (productionBuild != null && manifest.build != productionBuild)
+                AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED,
+                    manifest.commit.take(12), productionBuild.take(12), checkedAt = now)
+            else AppUpdatesCore.UpdateInfo(
                 AppUpdatesCore.STATUS_CURRENT, manifest.commit.take(12), manifest.commit.take(12), checkedAt = now)
             if (ownsJob) Jobs.finish(null)
             null
         } catch (e: Exception) {
-            val message = e.message ?: "${app.name} update failed"
+            val message = when {
+                e is EndpointFailure && e.status == 404 && e.endpoint == "channel" &&
+                    app.id == CapitalFlowUpdates.ID -> "capitalflow_channel_unavailable"
+                e is EndpointFailure && e.status == 404 && e.endpoint == "production" &&
+                    app.id == CapitalFlowUpdates.ID -> "capitalflow_production_unavailable"
+                else -> e.message ?: "${app.name} update failed"
+            }
             last[app.id] = AppUpdatesCore.UpdateInfo(
                 AppUpdatesCore.STATUS_ERROR, installed?.take(12), error = message, checkedAt = now)
             if (ownsJob) Jobs.finish(message)

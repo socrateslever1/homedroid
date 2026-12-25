@@ -3,6 +3,18 @@
 What changed in each ServerDroid release, newest first. Each release also has fuller notes in
 [`docs/releases`](docs/releases) and on the [releases page](https://github.com/socrateslever1/homedroid/releases).
 
+## 2.0.14 — Núcleo enxuto, módulos preservados e correções de acesso
+
+- **Assistente:** o resumo final confere o estado real do Tailscale (falta entrar na conta mostra o aviso e o botão do link); Continuar não sai da etapa Colocar online sem esperar o Tailscale responder; Pular virou "Pular configuração" com confirmação; "Fazer depois" saiu; Funnel (público) exige confirmação no assistente e em Configurações; aviso "Chave salva neste celular".
+- **Configurações:** Colocar online em primeiro lugar, ações em linha que quebra, segmento curto Desligado/Privado/Público com explicação abaixo, Publicar (Tonal) só habilita com o Tailscale conectado, "Configurar Tailscale" unificado no fluxo guiado, Túnel Cloudflare descrito como endereço público avançado.
+- **Loja:** cartão com uma frase e "Como configurar" no Gerenciar (sem crases), banner de operação mostra progresso e erro reais, categoria e textos em PT e EN, "Atualizado" como pílula; teste falha se um app do catálogo não tiver entrada.
+- **SimpleCapital em outro aparelho:** no modo privado (Só meus aparelhos), o SimpleCapital ganha endereço HTTPS próprio na tailnet (porta 10000, como o CapitalFlow na 8443), continuando só em loopback no celular — nada exposto na rede local nem na internet. Links "Abrir" do painel agora usam o protocolo certo por porta (HTTPS só nos endereços Serve; o resto HTTP no nome/IP).
+- **Painel web Colocar online:** não sobrescreve o nome escolhido no assistente, mostra o erro real com link do console DNS do Tailscale, não entra em loop ao criar o endereço e publicar antes de conectar avisa que fica pendente até o login, em vez de falhar em silêncio. Instalações do assistente mostram progresso/erro na tela principal.
+- **CapitalFlow no driver assinado comum:** o atualizador próprio foi aposentado; CapitalFlow e SimpleCapital usam o mesmo driver assinado, mantendo canal, domínio de assinatura, nome do pacote e conferência com a produção — sem downgrade e sem quebrar instalações existentes.
+- **Módulos opcionais preservados:** Dock, MacroPads, Desktop/webcam, repetidor Wi-Fi e Solver do Prowlarr viram módulos instaláveis (instalação nova começa enxuta; quem já usa mantém tudo; remover mantém os dados). **Nada foi removido em definitivo** — a decisão do que sai é do dono depois de analisar (ver `docs/MODULES.md`).
+- **Canal SimpleCapital mais seguro:** só publica commit com o workflow principal (`build-apk.yml`, lint/testes) verde, não qualquer workflow verde.
+- [Notas da versão](docs/releases/v2.0.14.md).
+
 ## 2.0.13 — Auditoria da loja: Immich e n8n corrigidos
 
 - **Auditoria das imagens OCI da loja** (25/12/2026): todos os pinos conferidos contra as versões estáveis atuais e os avisos de segurança dos projetos. Só o Immich estava defasado/vulnerável; Seerr já estava corrigido e o n8n já tinha subido no PR #17.

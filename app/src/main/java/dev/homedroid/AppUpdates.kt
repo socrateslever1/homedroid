@@ -24,7 +24,6 @@ object AppUpdates {
 
     fun statusFor(ctx: Context, apps: Apps, alpine: Alpine, app: AppDef): AppUpdatesCore.UpdateInfo? {
         if (!apps.isInstalled(app)) return null
-        if (app.id == CapitalFlowUpdates.ID) return CapitalFlowUpdates.status(alpine)
         if (app.update.kind == "signed") return SignedWebUpdates.status(alpine, app)
         val nowSec = System.currentTimeMillis() / 1000
         val spec = app.update

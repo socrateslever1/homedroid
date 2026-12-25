@@ -23,6 +23,13 @@ object OnlineSetupCore {
         ServeMode.FUNNEL -> "funnel"
     }
 
+    /** Switching to Funnel (public) from anything else needs an explicit, destructive-style confirmation. */
+    fun needsFunnelConfirm(chosen: ServeMode, stored: ServeMode): Boolean =
+        chosen == ServeMode.FUNNEL && stored != ServeMode.FUNNEL
+
+    /** tailscaled states that still wait for the user to sign in. */
+    fun needsLogin(state: String?): Boolean = state == "NeedsLogin" || state == "NeedsMachineAuth"
+
     /** Where the user is in the guided flow; the UI renders one card per step. */
     enum class Step { ENABLE, LOGIN, PUBLISH, READY }
 

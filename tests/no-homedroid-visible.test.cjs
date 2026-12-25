@@ -149,6 +149,8 @@ test('default Tailscale hostname is serverdroid, saved value is not migrated',()
  assert.match(config,/getString\("tailscale_hostname", null\) \?: "serverdroid"/);
  assert.doesNotMatch(config,/tailscale_hostname[^)]*homedroid/i);
  const dash=read('app/src/main/assets/dashboard.html');
- assert.match(dash,/hostname: 'serverdroid', serve: 'tailnet'/);
+ // The web guided flow must not overwrite the hostname chosen in onboarding.
+ assert.doesNotMatch(dash,/hostname: 'serverdroid'/);
+ assert.match(dash,/body: \{serve: 'tailnet'\}/);
  assert.doesNotMatch(dash,/http:\/\/homedroid[:<]/);
 });
