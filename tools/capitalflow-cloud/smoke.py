@@ -20,15 +20,15 @@ with tempfile.TemporaryDirectory() as tmp:
     (root/"run.json").write_text(json.dumps(app["run"]))
     # Exercise the independent updater with a distinct, valid package. Replace only transport;
     # the production script still verifies size, digest, Caddy config and the live HTTP response.
-    update = pathlib.Path("app/src/main/assets/capitalflow-update.sh").read_text()
+    update = pathlib.Path("app/src/main/assets/signed-web-update.sh").read_text()
     update_lines = update.splitlines()
-    download = [i for i,line in enumerate(update_lines) if line.startswith("curl --fail --silent --show-error --location")]
+    download = [i for i,line in enumerate(update_lines) if line.startswith("  code=$(curl --silent")]
     assert len(download) == 1
-    update_lines[download[0]] = 'cp /recipe/update.tar.gz "$archive"'
+    update_lines[download[0]] = '  cp /recipe/update.tar.gz "$archive"; code=200'
     update = "\n".join(update_lines)
     (root/"update.sh").write_text(update)
     (root/"rollback.sh").write_text(update.replace('cmp -s "$stage/served-version" "$stage/site/version.json"', 'false'))
-    version = json.dumps({"buildId":"test-distinct-build"}).encode()
+    version = json.dumps({"buildId":"aaaaaaaaaaaa-test-12345678"}).encode()
     with tarfile.open(archive, "r:gz") as src, tarfile.open(root/"update.tar.gz", "w:gz") as dst:
         for member in src:
             if member.name == "version.json":
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 dst.addfile(member, src.extractfile(member) if member.isfile() else None)
     with (root/"update.tar.gz").open("rb") as f:
         update_digest = hashlib.file_digest(f, "sha256").hexdigest()
-    (root/"update-env.json").write_text(json.dumps({"CF_DIGEST":update_digest, "CF_SIZE":str((root/"update.tar.gz").stat().st_size), "CF_COMMIT":"a"*40, "CF_BUILD":"aaaaaaaaaaaa-test-12345678"}))
+    (root/"update-env.json").write_text(json.dumps({"SW_ID":"capitalflow-cloud","SW_CHANNEL":"capitalflow-cloud-stable","SW_BUNDLE":"capitalflow","SW_DIGEST":update_digest, "SW_SIZE":str((root/"update.tar.gz").stat().st_size), "SW_COMMIT":"a"*40, "SW_BUILD":"aaaaaaaaaaaa-test-12345678","SW_PORT":"3005","SW_SEQUENCE":"12345"}))
     (root/"guest.py").write_text('''import json, os, pathlib, subprocess, time, urllib.request, urllib.error
 subprocess.run(["sh","-euc",pathlib.Path("/recipe/install.sh").read_text()],check=True)
 base=pathlib.Path("/opt/capitalflow-cloud")
@@ -75,16 +75,16 @@ try:
         assert e.code==404
     current=(base/"current").resolve()
     env={**os.environ,**json.loads(pathlib.Path("/recipe/update-env.json").read_text())}
-    corrupt={**env,"CF_DIGEST":"0"*64}
+    corrupt={**env,"SW_DIGEST":"0"*64}
     assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/update.sh").read_text()],env=corrupt).returncode != 0
     assert (base/"current").resolve()==current
     assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/rollback.sh").read_text()],env=env).returncode != 0
     assert (base/"current").resolve()==current
     subprocess.run(["sh","-euc",pathlib.Path("/recipe/update.sh").read_text()],env=env,check=True)
     assert (base/"current").resolve()!=current and current.is_dir()
-    assert (base/"current/production-build").read_text().strip()==env["CF_BUILD"]
+    assert (base/"current/production-build").read_text().strip()==env["SW_BUILD"]
     with urllib.request.urlopen("http://127.0.0.1:3005/version.json",timeout=3) as response:
-        assert json.load(response)["buildId"]=="test-distinct-build"
+        assert json.load(response)["buildId"]==env["SW_BUILD"]
     print("CapitalFlow Cloud: bootstrap, signed-channel package integrity, live update, rollback and HTTP checks passed")
 finally:
     proc.terminate()

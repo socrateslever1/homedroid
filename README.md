@@ -24,7 +24,7 @@ Transforme um celular Android antigo em um servidor doméstico, sem root e sem T
 
 ## Sobre esta edição
 
-**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.13) e a assinatura seguem contínuas.
+**Versão Heitor** é a edição atual do ServerDroid: agente local, instalação ARM64 do Hermes e correções de acesso privado do CapitalFlow. A edição se chama só Heitor, sem número; a numeração técnica (2.0.14) e a assinatura seguem contínuas.
 
 ServerDroid é um fork independente do projeto original, mantido em `socrateslever1/homedroid`, com foco na experiência em português do Brasil e distribuição própria.
 

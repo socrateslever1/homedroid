@@ -54,3 +54,12 @@ test('SimpleCapital first install is bound to the signed catalog like CapitalFlo
  // First install stamps the monotonic floor of the pinned commit.
  assert.match(app.install,/printf '%s\\n' '\d+' > "\$stage\/source-sequence"/);
 });
+
+test('SimpleCapital channel requires the main build-apk workflow, not any green workflow', () => {
+  // Until someone with `workflow` scope applies tools/ci/workflows-2.0.14.patch,
+  // the fix lives in that patch; assert against whichever form is present.
+  const wf = read('.github/workflows/simplecapital-stable.yml');
+  const patch = fs.existsSync('tools/ci/workflows-2.0.14.patch') ? read('tools/ci/workflows-2.0.14.patch') : '';
+  assert.match(wf + patch, /simplecapital\/actions\/workflows\/build-apk\.yml\/runs\?head_sha=/);
+  if (!patch) assert.doesNotMatch(wf, /simplecapital\/actions\/runs\?head_sha=/);
+});

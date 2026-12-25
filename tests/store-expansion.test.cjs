@@ -83,3 +83,19 @@ test('OCI pins stay at or above security-patched floors (audit 25/12/2026)', () 
   assert.match(seerr.images.server, /^ghcr\.io\/seerr-team\/seerr:v\d+\.\d+\.\d+$/);
   assert.ok(atLeast(ver(seerr.images.server), [3, 5, 2]), `seerr ${seerr.images.server} below patched 3.5.2`);
 });
+
+test('every catalogue app has a bilingual StoreCore.Entry without code backticks', () => {
+  // Parse each `"id" to Entry(` block: six string arguments (PT category/description/setup, EN category/description/setup).
+  const body = core.slice(core.indexOf('private val entries = mapOf('), core.indexOf('fun entry(id: String)'));
+  const blocks = [...body.matchAll(/"([a-z0-9-]+)" to Entry\(([\s\S]*?)\)(?:,\n|\n\s*\))/g)];
+  const byId = new Map(blocks.map(m => [m[1], [...m[2].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x => x[1])]));
+  for (const a of apps) {
+    const parts = byId.get(a.id);
+    assert.ok(parts, `apps.json id ${a.id} has no StoreCore.Entry`);
+    assert.equal(parts.length, 6, `${a.id} needs PT and EN category, description and setup`);
+    for (const t of parts) {
+      assert.ok(t.trim().length > 0, `${a.id} has blank copy`);
+      assert.ok(!t.includes('`'), `${a.id} copy has code backticks`);
+    }
+  }
+});

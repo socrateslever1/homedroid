@@ -50,17 +50,6 @@ class SettingsActivity : MobileActivity() {
         cfg = Config(this)
         val page = design.page(SettingsActivity::class.java, getString(R.string.nav_settings))
 
-        // Settings search: find any adjustment by name (PT-BR or EN, accents optional).
-        val searchResults = design.column()
-        val searchField = design.field(page, getString(R.string.settings_search), "",
-            hint = getString(R.string.settings_search_hint))
-        page.addView(searchResults)
-        searchField.edit.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { showSearchResults(searchResults, s?.toString().orEmpty()) }
-            override fun afterTextChanged(s: android.text.Editable?) {}
-        })
-
         // Guided online setup: the one place to connect and publish, as the
         // brand hero card at the top instead of one more identical list row.
         val online = design.column().apply {
@@ -82,6 +71,17 @@ class SettingsActivity : MobileActivity() {
         }.apply { paint(Brand.LIME, Brand.ON_LIME) }, design.lp(top = Space.MD))
         page.addView(online)
         searchTargets["online"] = online
+
+        // Settings search: find any adjustment by name (PT-BR or EN, accents optional).
+        val searchResults = design.column()
+        val searchField = design.field(page, getString(R.string.settings_search), "",
+            hint = getString(R.string.settings_search_hint))
+        page.addView(searchResults)
+        searchField.edit.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { showSearchResults(searchResults, s?.toString().orEmpty()) }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
 
         // Language (applies to the phone app only; the web dashboard and help pages stay English)
         val language = design.group(page)
@@ -149,7 +149,6 @@ class SettingsActivity : MobileActivity() {
         services.item(web.view)
         tailscale = design.switchRow(Icon.Nodes, getString(R.string.service_tailscale), getString(R.string.settings_tailscale_body), cfg.tailscaleEnabled) { cfg.tailscaleEnabled = it; applyServices() }
         services.item(tailscale.view)
-        services.item(design.listRow(Icon.Key, getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_setup_body)) { editTailscale() }.view)
         repeater = design.switchRow(Icon.Wifi, getString(R.string.settings_repeater), "", cfg.repeaterEnabled) { setRepeater(it) }
         services.item(repeater.view)
         repeaterInfo = design.listRow(Icon.Key, getString(R.string.settings_repeater_network), getString(R.string.settings_repeater_network_body)) { repeaterSheet() }
@@ -483,7 +482,7 @@ class SettingsActivity : MobileActivity() {
             "online" -> onlineSheet()
             "onboarding" -> startActivity(Intent(this, OnboardingActivity::class.java)
                 .putExtra(OnboardingActivity.EXTRA_REDO, true))
-            "tailscale" -> editTailscale()
+            "tailscale" -> onlineSheet()
             "tunnel" -> editTunnel()
             "dns" -> editDns()
             "ssh" -> editSshPort()
@@ -504,6 +503,12 @@ class SettingsActivity : MobileActivity() {
             .onFailure { design.snackbar(url) }
     }
 
+    /** Public (Funnel) exposure is explicit: a destructive-style confirmation before it is applied. */
+    private fun confirmFunnel(go: () -> Unit) {
+        design.confirm(getString(R.string.online_funnel_confirm_title), getString(R.string.online_funnel_confirm_body),
+            getString(R.string.online_funnel_confirm_action), destructive = true) { go() }
+    }
+
     /**
      * Guided online setup in one sheet: connect Tailscale, choose how the
      * dashboard is published (Tailnet only by default; Funnel is public), and
@@ -513,11 +518,13 @@ class SettingsActivity : MobileActivity() {
         val s = design.sheet(getString(R.string.online_title), getString(R.string.online_sheet_body))
         var mode = OnlineSetupCore.serveMode(cfg.tailscaleServe)
 
+        s.body.addView(design.text(getString(R.string.online_what_is), TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(top = Space.SM))
         s.body.addView(design.text(getString(R.string.online_step1), TypeStyle.TitleMedium), design.lp(top = Space.LG))
         s.body.addView(design.text(getString(R.string.online_step1_body), TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(top = Space.XS))
         val host = design.field(s.body, getString(R.string.settings_device_name), cfg.tailscaleHostname)
-        val key = design.field(s.body, getString(R.string.settings_auth_key), cfg.tailscaleAuthKey, secret = true)
-        val connectRow = design.row()
+        val key = design.field(s.body, getString(R.string.settings_auth_key), cfg.tailscaleAuthKey, secret = true,
+            supporting = OnlineUi.keySupport(design, cfg.tailscaleAuthKey))
+        val connectRow = FlowLayout(this, design.dp(Space.SM), design.dp(Space.SM))
         connectRow.addView(design.button(getString(R.string.online_connect), ButtonKind.Filled, Icon.Nodes) {
             host.error(null)
             val value = host.value.trim().lowercase()
@@ -528,7 +535,7 @@ class SettingsActivity : MobileActivity() {
             if (ServerService.active) ServerService.restart(this) else ServerService.start(this)
             bind()
             s.snackbar(getString(R.string.online_status_waiting))
-        }, design.lp(end = Space.SM))
+        })
         connectRow.addView(design.button(getString(R.string.online_get_key), ButtonKind.Outlined, Icon.Key) {
             openUrl(OnlineSetupCore.CONSOLE_KEYS)
         })
@@ -536,27 +543,25 @@ class SettingsActivity : MobileActivity() {
 
         s.body.addView(design.text(getString(R.string.online_step2), TypeStyle.TitleMedium), design.lp(top = Space.XL))
         s.body.addView(design.text(getString(R.string.online_step2_body), TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(top = Space.XS))
-        val funnelWarn = design.text(getString(R.string.online_funnel_warn), TypeStyle.BodyMedium, p.error)
-        val modes = listOf(OnlineSetupCore.ServeMode.OFF, OnlineSetupCore.ServeMode.TAILNET, OnlineSetupCore.ServeMode.FUNNEL)
-        val segmented = design.segmented(
-            listOf(getString(R.string.online_serve_off), getString(R.string.online_serve_tailnet), getString(R.string.online_serve_funnel)),
-            modes.indexOf(mode).coerceAtLeast(0)) { i ->
-            mode = modes[i]
-            funnelWarn.visibility = if (mode == OnlineSetupCore.ServeMode.FUNNEL) View.VISIBLE else View.GONE
+        OnlineUi.serveChooser(design, s.body, mode) { mode = it }
+        val publishButton = design.button(getString(R.string.online_publish), ButtonKind.Tonal, Icon.Globe) {
+            val stored = OnlineSetupCore.serveMode(cfg.tailscaleServe)
+            val publish: () -> Unit = {
+                cfg.tailscaleServe = OnlineSetupCore.serveValue(mode)
+                if (!cfg.tailscaleEnabled) cfg.tailscaleEnabled = true
+                if (ServerService.active) {
+                    // Apply to the running daemon; a restart also works but drops every service.
+                    Thread({ runCatching { Tailscale(Paths(applicationContext), cfg).apply() } }, "tailscale-online").start()
+                } else ServerService.start(this)
+                bind()
+                s.snackbar(getString(R.string.online_status_waiting))
+            }
+            if (OnlineSetupCore.needsFunnelConfirm(mode, stored)) confirmFunnel(publish) else publish()
         }
-        s.body.addView(segmented.view, design.lp(top = Space.MD))
-        funnelWarn.visibility = if (mode == OnlineSetupCore.ServeMode.FUNNEL) View.VISIBLE else View.GONE
-        s.body.addView(funnelWarn, design.lp(top = Space.SM))
-        s.body.addView(design.button(getString(R.string.online_apply), ButtonKind.Filled, Icon.Globe) {
-            cfg.tailscaleServe = OnlineSetupCore.serveValue(mode)
-            if (!cfg.tailscaleEnabled) cfg.tailscaleEnabled = true
-            if (ServerService.active) {
-                // Apply to the running daemon; a restart also works but drops every service.
-                Thread({ runCatching { Tailscale(Paths(applicationContext), cfg).apply() } }, "tailscale-online").start()
-            } else ServerService.start(this)
-            bind()
-            s.snackbar(getString(R.string.online_status_waiting))
-        }, design.lp(top = Space.MD))
+        publishButton.isEnabled = false
+        s.body.addView(publishButton, design.lp(top = Space.MD))
+        val publishHint = design.text(getString(R.string.online_publish_hint), TypeStyle.BodySmall, p.onSurfaceVariant)
+        s.body.addView(publishHint, design.lp(top = Space.XS))
 
         s.body.addView(design.text(getString(R.string.online_step3), TypeStyle.TitleMedium), design.lp(top = Space.XL))
         val statusText = design.text(getString(R.string.online_status_waiting), TypeStyle.BodyMedium, p.onSurfaceVariant)
@@ -568,7 +573,7 @@ class SettingsActivity : MobileActivity() {
         s.body.addView(problemText, design.lp(top = Space.SM))
         var readyAddress: String? = null
         var loginUrl: String? = null
-        val actionRow = design.row()
+        val actionRow = FlowLayout(this, design.dp(Space.SM), design.dp(Space.SM))
         val copyButton = design.button(getString(R.string.online_copy_address), ButtonKind.Tonal, Icon.Copy) {
             readyAddress?.let { design.copy(getString(R.string.online_title), it, host = s.frame) }
         }
@@ -578,8 +583,8 @@ class SettingsActivity : MobileActivity() {
         val consoleButton = design.button(getString(R.string.online_open_console), ButtonKind.Tonal, Icon.OpenExternal) {
             openUrl(OnlineSetupCore.CONSOLE_DNS)
         }
-        actionRow.addView(copyButton, design.lp(end = Space.SM))
-        actionRow.addView(loginButton, design.lp(end = Space.SM))
+        actionRow.addView(copyButton)
+        actionRow.addView(loginButton)
         actionRow.addView(consoleButton)
         s.body.addView(actionRow, design.lp(top = Space.MD))
         copyButton.visibility = View.GONE; loginButton.visibility = View.GONE; consoleButton.visibility = View.GONE
@@ -589,6 +594,7 @@ class SettingsActivity : MobileActivity() {
                 statusText.text = getString(R.string.online_status_off)
                 addressText.text = ""; problemText.visibility = View.GONE
                 copyButton.visibility = View.GONE; loginButton.visibility = View.GONE; consoleButton.visibility = View.GONE
+                publishButton.isEnabled = false; publishHint.visibility = View.VISIBLE
                 return
             }
             Thread({
@@ -602,9 +608,11 @@ class SettingsActivity : MobileActivity() {
                     val addresses = OnlineSetupCore.addresses(dns, ips, OnlineSetupCore.serveMode(cfg.tailscaleServe), running)
                     readyAddress = addresses.firstOrNull()
                     loginUrl = status.optString("authUrl").ifEmpty { null }
+                    publishButton.isEnabled = running
+                    publishHint.visibility = if (running) View.GONE else View.VISIBLE
                     statusText.text = when {
                         running -> getString(R.string.online_status_connected, dns.ifEmpty { cfg.tailscaleHostname }, status.optInt("peersOnline"))
-                        state == "NeedsLogin" || state == "NeedsMachineAuth" -> getString(R.string.online_status_login)
+                        OnlineSetupCore.needsLogin(state) -> getString(R.string.online_status_login)
                         else -> getString(R.string.online_status_waiting)
                     }
                     addressText.text = addresses.joinToString("\n")
@@ -633,18 +641,6 @@ class SettingsActivity : MobileActivity() {
         s.done()
         s.show()
         ui.post(poll)
-    }
-
-    private fun editTailscale() = editor(getString(R.string.settings_tailscale_setup), getString(R.string.settings_tailscale_sheet_body)) { s ->
-        val host = design.field(s.body, getString(R.string.settings_device_name), cfg.tailscaleHostname)
-        val key = design.field(s.body, getString(R.string.settings_auth_key), cfg.tailscaleAuthKey, secret = true)
-        val save: () -> Boolean = {
-            host.error(null)
-            val value = host.value.trim().lowercase()
-            if (!PhoneSettings.validHostname(value)) { host.error(getString(R.string.settings_hostname_error)); false }
-            else { cfg.tailscaleHostname = value; cfg.tailscaleAuthKey = key.value.trim(); applyServices(); saved(); true }
-        }
-        save
     }
 
     // --- MCP --------------------------------------------------------------------------------

@@ -7,11 +7,11 @@ const html = fs.readFileSync('app/src/main/assets/dashboard.html', 'utf8');
 const full = html.split('<script>')[1].split('</script>')[0];
 const script = full.slice(full.indexOf('const $ ='), full.indexOf('// ---- Dialogs'));
 
-function setup(hostname = 'phone.local') {
+function setup(hostname = 'phone.local', protocol = 'http:') {
   const requests = [];
   const context = vm.createContext({
     document: {querySelector: () => null, querySelectorAll: () => []},
-    location: {hostname, protocol: 'http:'},
+    location: {hostname, protocol},
     fetch: async (path, options) => { requests.push({path, options}); return {status: 200, ok: true, json: async () => ({})}; },
     showLogin() {},
   });
@@ -51,4 +51,10 @@ test('IPv6 addresses are bracketed in app links', () => {
   const t = setup();
   t.run("cluster = {members: [{id: 'n', address: 'fe80::1'}]}; node = 'n'");
   assert.equal(t.run("appUrl(8080)"), 'http://[fe80::1]:8080');
+});
+
+test('app links stay HTTP even when the dashboard came over Serve HTTPS', () => {
+  const t = setup('phone.tail1234.ts.net', 'https:');
+  assert.equal(t.run("appUrl(8096)"), 'http://phone.tail1234.ts.net:8096');
+  assert.equal(t.run("appUrl(5678)"), 'http://phone.tail1234.ts.net:5678');
 });

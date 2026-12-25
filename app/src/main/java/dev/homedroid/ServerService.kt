@@ -335,7 +335,7 @@ class ServerService : Service() {
                     if (!active || !apps.isInstalled(app) || Config(this).isDisabled(app.id)) return@execute
                     val auto = Config(this).capitalFlowAutoUpdate
                     if (!manual && !auto) return@execute
-                    val error = CapitalFlowUpdates.sync(this, Alpine(this, paths), auto)
+                    val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto)
                     if (error != null) Jobs.line("CapitalFlow update: " + error)
                 } finally { capitalFlowPending.set(false) }
             }
@@ -351,9 +351,11 @@ class ServerService : Service() {
                 try {
                     val paths = Paths(this)
                     val apps = Apps(this, paths)
-                    val auto = Config(this).signedWebAutoUpdate
-                    for (app in apps.installed().filter { it.update.kind == "signed" }) {
-                        if (!active || Config(this).isDisabled(app.id)) continue
+                    val cfg = Config(this)
+                    for (app in apps.installed().filter { it.update.kind == "signed" && it.id != CapitalFlowUpdates.ID }) {
+                        if (!active || cfg.isDisabled(app.id)) continue
+                        val auto = if (app.id == CapitalFlowUpdates.ID) cfg.capitalFlowAutoUpdate
+                            else cfg.signedWebAutoUpdate
                         val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto)
                         if (error != null) Jobs.line(app.name + " update: " + error)
                     }
@@ -368,13 +370,6 @@ class ServerService : Service() {
         val apps = Apps(this, paths)
         val app = apps.catalog.firstOrNull { it.id == id } ?: return
         val alpine = Alpine(this, paths)
-        if (action == ACTION_UPDATE && app.id == CapitalFlowUpdates.ID) {
-            if (!apps.isInstalled(app)) return
-            Jobs.begin("Atualizando CapitalFlow Cloud")
-            try { Jobs.finish(CapitalFlowUpdates.sync(this, alpine, true)) }
-            catch (e: Exception) { Jobs.finish(e.message ?: "CapitalFlow update failed") }
-            return
-        }
         if (action == ACTION_UPDATE && app.update.kind == "signed") {
             if (!apps.isInstalled(app)) return
             Jobs.begin("Atualizando " + app.name)
@@ -382,7 +377,6 @@ class ServerService : Service() {
             catch (e: Exception) { Jobs.finish(e.message ?: (app.name + " update failed")) }
             return
         }
-        if (app.id == CapitalFlowUpdates.ID) CapitalFlowUpdates.reset()
         if (app.update.kind == "signed") SignedWebUpdates.reset(app.id)
         val install = action == ACTION_INSTALL
         if (install && apps.isInstalled(app)) return // duplicate queued install is a no-op
@@ -477,26 +471,19 @@ class ServerService : Service() {
         val paths = Paths(this)
         val apps = Apps(this, paths)
         val requested = requestedIds.toSet()
-        val capitalFlow = apps.installed().firstOrNull { it.id == CapitalFlowUpdates.ID && it.id in requested }
         val signed = apps.installed().filter { it.update.kind == "signed" && it.id in requested }
         val targets = apps.installed().filter {
-            it.id in requested && it.id != CapitalFlowUpdates.ID && it.update.kind != "signed"
+            it.id in requested && it.update.kind != "signed"
         }
         if (targets.isEmpty()) {
-            if (capitalFlow != null) runJob(capitalFlow.id, ACTION_UPDATE, false, false)
             for (app in signed) runJob(app.id, ACTION_UPDATE, false, false)
             return
         }
         val alpine = Alpine(this, paths)
-        val total = targets.size + signed.size + if (capitalFlow != null) 1 else 0
+        val total = targets.size + signed.size
         Jobs.begin("Updating ${total} app${if (total == 1) "" else "s"}")
         val succeeded = mutableListOf<String>()
         val failed = mutableListOf<Pair<String, String>>()
-        if (capitalFlow != null) {
-            Jobs.step("Updating " + capitalFlow.name)
-            val err = CapitalFlowUpdates.sync(this, alpine, true)
-            if (err == null) succeeded += capitalFlow.name else failed += capitalFlow.name to err
-        }
         for (app in signed) {
             Jobs.step("Updating " + app.name)
             val err = SignedWebUpdates.sync(this, alpine, app, true)

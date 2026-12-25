@@ -158,15 +158,33 @@ object OnboardingCore {
         stored: OnlineSetupCore.ServeMode,
     ): Boolean = tailscaleEnabled && chosen != stored
 
+    /**
+     * Whether Continue may leave the online step. After a connect it waits for
+     * tailscaled to answer with something the user can act on, so the login
+     * link or the failure is seen before the step disappears.
+     */
+    fun onlineSettled(connecting: Boolean, state: String?): Boolean =
+        !connecting || state == "Running" || OnlineSetupCore.needsLogin(state)
+
     /** The tri-state OFF/TAILNET/FUNNEL choice shows on a redo, and whenever Funnel is in play. */
     fun showTriState(redo: Boolean, chosen: OnlineSetupCore.ServeMode): Boolean =
         redo || chosen == OnlineSetupCore.ServeMode.FUNNEL
 
     /** What the summary may claim about online access, from the real stored state. */
-    enum class OnlineSummary { OFF, UNPUBLISHED, TAILNET, FUNNEL }
+    enum class OnlineSummary { OFF, NEEDS_LOGIN, UNPUBLISHED, TAILNET, FUNNEL }
 
-    fun onlineSummary(tailscaleEnabled: Boolean, stored: OnlineSetupCore.ServeMode): OnlineSummary =
-        if (!tailscaleEnabled) OnlineSummary.OFF else when (stored) {
+    /**
+     * [liveState] is tailscaled's real BackendState when known (null while unknown):
+     * a stored "on" never claims success while the account still needs to sign in.
+     */
+    fun onlineSummary(
+        tailscaleEnabled: Boolean,
+        stored: OnlineSetupCore.ServeMode,
+        liveState: String? = null,
+    ): OnlineSummary =
+        if (!tailscaleEnabled) OnlineSummary.OFF
+        else if (OnlineSetupCore.needsLogin(liveState)) OnlineSummary.NEEDS_LOGIN
+        else when (stored) {
             OnlineSetupCore.ServeMode.OFF -> OnlineSummary.UNPUBLISHED
             OnlineSetupCore.ServeMode.TAILNET -> OnlineSummary.TAILNET
             OnlineSetupCore.ServeMode.FUNNEL -> OnlineSummary.FUNNEL

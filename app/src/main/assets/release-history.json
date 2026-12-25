@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.14",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Colocar online mais claro: o resumo confere o login real do Tailscale, Funnel (público) pede confirmação, nomes simples (Só meus aparelhos / Qualquer pessoa na internet) e um botão principal por etapa. Loja sem parede de texto, com progresso e erro reais e textos em PT e EN.",
+        "SimpleCapital abre de outro aparelho pelo endereço HTTPS privado da tailnet (porta 10000), como o CapitalFlow; links Abrir com protocolo certo por porta; painel web não sobrescreve o nome do assistente nem falha em silêncio ao publicar antes de conectar.",
+        "Módulos opcionais preservados e instaláveis: Dock, MacroPads, Desktop/webcam, repetidor Wi-Fi e Solver do Prowlarr. Nada removido em definitivo; quem já usa mantém tudo e remover mantém os dados."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Clearer Put it online: the summary checks the real Tailscale login, Funnel (public) asks for confirmation, plain names (Only my devices / Anyone on the internet) and one main button per step. Store without text walls, with real progress and errors and copy in PT and EN.",
+        "SimpleCapital opens from another device over its private tailnet HTTPS address (port 10000), like CapitalFlow; Open links use the right protocol per port; the web panel no longer overwrites the assistant's name or fails silently when publishing before connecting.",
+        "Optional modules preserved and installable: Dock, MacroPads, Desktop/webcam, Wi-Fi repeater and the Prowlarr solver. Nothing removed for good; existing users keep everything and removing keeps the data."
+      ]
+    }
+  },
+  {
     "version": "2.0.13",
     "pt": {
       "title": "ServerDroid — Heitor",

@@ -1735,7 +1735,10 @@ const sshPort = () => connectionSettings.sshPort || 8022;
 const apiBase = () => node ? `/api/nodes/${encodeURIComponent(node)}/` : '/api/';
 /** Where the managed phone's own apps are reached from this browser. */
 function hostFor() { return (node && cluster?.members.find(m => m.id === node)?.address) || location.hostname; }
-const appUrl = port => { const h = hostFor(); return `${location.protocol === 'https:' && !node ? 'https' : 'http'}://${h.includes(':') ? `[${h}]` : h}:${port}`; };
+// Apps listen in plain HTTP on their own port, even when this dashboard was opened over
+// Tailscale Serve HTTPS (443): https://<name>:<port> would not answer. The only HTTPS app
+// links are the verified private Serve origins (8443/10000) carried in remoteUrl.
+const appUrl = port => { const h = hostFor(); return `http://${h.includes(':') ? `[${h}]` : h}:${port}`; };
 function ago(sec) {
   if (sec < 3600) return Math.max(1, Math.floor(sec / 60)) + ' min';
   if (sec < 86400) return Math.floor(sec / 3600) + ' h ' + Math.floor(sec % 3600 / 60) + ' min';
@@ -2370,9 +2373,11 @@ function modCard(x) {
   if (x.size) chips.push(`<span class="chip">${icon('download')}${esc(x.size)}</span>`);
   if (x.storageLabel) chips.push(`<span class="chip" title="${esc(x.storageDir || 'Inside the app')}">${icon('disk')}<span class="ellipsis">${esc(x.storageLabel)}: ${esc(x.storageDir || 'inside the app')}</span></span>`);
   const openable = x.installed && x.enabled && x.state === 'running' && (!isApp || x.responding === true) && x.port && x.id !== 'ssh' && x.id !== 'ai' && x.openable !== false;
-  const capitalFlow = x.id === 'capitalflow-cloud';
-  const privateUrl = typeof x.remoteUrl === 'string' && /^https:\/\/[a-z0-9.-]+\.ts\.net:8443$/i.test(x.remoteUrl) ? x.remoteUrl : '';
-  const openUrl = !capitalFlow ? appUrl(x.port) : privateUrl || (typeof location !== 'undefined' && !node && ['127.0.0.1','localhost'].includes(location.hostname) ? 'http://127.0.0.1:3005' : '');
+  // CapitalFlow and SimpleCapital bind loopback only: from another device they open
+  // through their verified private Serve HTTPS origin, never plain LAN HTTP.
+  const privateApp = x.id === 'capitalflow-cloud' || x.id === 'simplecapital';
+  const privateUrl = typeof x.remoteUrl === 'string' && /^https:\/\/[a-z0-9.-]+\.ts\.net:(8443|10000)$/i.test(x.remoteUrl) ? x.remoteUrl : '';
+  const openUrl = !privateApp ? appUrl(x.port) : privateUrl || (typeof location !== 'undefined' && !node && ['127.0.0.1','localhost'].includes(location.hostname) ? `http://127.0.0.1:${x.port}` : '');
   return `<div class="card mod">
     <div class="mod-head">
       <div class="avatar" style="background:${COLORS[x.id] || '#64748b'}">${esc(x.name[0])}</div>
@@ -2396,7 +2401,7 @@ function modCard(x) {
       ${x.id === 'wol' && x.enabled ? `<a class="btn sm" href="#wol">${icon('power')}Open</a>` : ''}
       ${x.id === 'solver' && x.enabled ? `<button class="btn ghost sm" data-act="logs" data-svc="solver" data-name="${esc(x.name)}">${icon('logs')}Logs</button>` : ''}
       ${openable && openUrl ? `<a class="btn sm" href="${esc(openUrl)}" target="_blank" rel="noopener">${icon('external')}Abrir</a>` : ''}
-      ${openable && capitalFlow && !openUrl ? `<span class="hint">Configure private Tailscale HTTPS to open from another device.</span>` : ''}
+      ${openable && privateApp && !openUrl ? `<span class="hint">Configure private Tailscale HTTPS to open from another device.</span>` : ''}
       ${x.id === 'tailscale' && x.enabled ? `<button class="btn sm" data-act="tsSettings">${icon('settings')}Settings</button>` : ''}
       ${x.id === 'tailscale' && x.tailscale?.status?.state === 'Running' ? `<button class="btn ghost sm" data-act="tsLogout">Log out</button>` : ''}
       ${GUIDES[x.id] ? `<button class="btn ghost sm" data-act="guide" data-id="${esc(x.id)}">${icon('book')}Setup guide</button>` : ''}
@@ -3964,18 +3969,24 @@ const ACT = {
   updUpload: () => $('#apkPick').click(),
   tsSettings,
   async sessionEnable() {
+    if (sessionApplying) return; sessionApplying = true;
     try {
-      await api('modules/tailscale/enable', {method: 'POST', body: {hostname: 'serverdroid', serve: 'tailnet'}});
-      toast('Private access is starting');
+      // No hostname here: the name chosen in the app onboarding (or Settings)
+      // is kept; sending a default would silently overwrite it.
+      const r = await api('modules/tailscale/enable', {method: 'POST', body: {serve: 'tailnet'}});
+      toast(r?.pending ? 'Publication saved. It takes effect as soon as Tailscale connects.' : 'Private access is starting');
       modules = null; settingsLoaded = false; refresh();
     } catch (e) { toast(e.message, true); }
+    finally { sessionApplying = false; }
   },
   async sessionHttps() {
+    if (sessionApplying) return; sessionApplying = true;
     try {
-      await api('tailscale', {method: 'POST', body: {serve: 'tailnet'}});
-      toast('Private HTTPS is starting');
+      const r = await api('tailscale', {method: 'POST', body: {serve: 'tailnet'}});
+      toast(r?.pending ? 'Publication saved. It takes effect as soon as Tailscale connects.' : 'Private HTTPS is starting');
       modules = null; settingsLoaded = false; refresh();
     } catch (e) { toast(e.message, true); }
+    finally { sessionApplying = false; }
   },
   sessionRefresh() { modules = null; renderPersonalSession(); },
   sessionGuide() {
@@ -7538,6 +7549,7 @@ function syncCameraNavigation(settings) {
 }
 function cameraAction(path, opts, done) { return run(api(path, {method: 'POST', ...opts}), done); }
 let settingsLoaded = false;
+let sessionApplying = false;
 const settingsDirty = new Set();
 $('#settingsForm').oninput = e => { if (e.target.id) settingsDirty.add(e.target.id); };
 async function renderPersonalSession() {
@@ -7561,7 +7573,8 @@ async function renderPersonalSession() {
       return setHTML(box, shell('Connecting', `<div class="notice info"><span class="spinner"></span><span class="grow">Connecting your private session…</span><button class="btn sm" data-act="sessionRefresh">Refresh</button></div>`));
     }
     const url = t.status?.serveUrl;
-    return setHTML(box, shell(url ? 'Connected' : 'Ready for private HTTPS', `<div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="ipcam-title">${url ? 'Setup complete' : 'Step 3 of 3 — Create your private address'}</div><div class="hint">${url ? 'Your private session is ready. Keep Tailscale on in the device you use to connect.' : 'One tap creates the secure HTTPS address for your dashboard.'}</div>${url ? `<div class="once" style="margin-top:10px"><div class="hint">Private HTTPS address</div><div class="row" style="gap:8px;margin-top:4px"><span class="mono grow" style="overflow-wrap:anywhere">${esc(url)}</span><button class="btn ghost sm" data-act="copy" data-text="${esc(url)}" data-what="Address copied">Copy</button></div></div>` : ''}</div>${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open my session</a>` : `<button class="btn primary" data-act="sessionHttps">Create address</button>`}</div>`));
+    const serveError = !url && t.status?.error ? `<div class="notice" style="margin-top:10px">${icon('alert')}<span class="grow">${esc(t.status.error)}<br>Turn on <b>MagicDNS</b> and <b>HTTPS Certificates</b> in the Tailscale console, then try again.</span><a class="btn sm" href="https://login.tailscale.com/admin/dns" target="_blank" rel="noopener">Open DNS console</a></div>` : '';
+    return setHTML(box, shell(url ? 'Connected' : 'Ready for private HTTPS', `<div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="ipcam-title">${url ? 'Setup complete' : 'Step 3 of 3 — Create your private address'}</div><div class="hint">${url ? 'Your private session is ready. Keep Tailscale on in the device you use to connect.' : 'One tap creates the secure HTTPS address for your dashboard.'}</div>${url ? `<div class="once" style="margin-top:10px"><div class="hint">Private HTTPS address</div><div class="row" style="gap:8px;margin-top:4px"><span class="mono grow" style="overflow-wrap:anywhere">${esc(url)}</span><button class="btn ghost sm" data-act="copy" data-text="${esc(url)}" data-what="Address copied">Copy</button></div></div>` : serveError}</div>${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open my session</a>` : `<button class="btn primary" data-act="sessionHttps" ${sessionApplying ? 'disabled' : ''}>Create address</button>`}</div>`));
   } catch (e) { setHTML(box, `<div class="notice">${icon('alert')}<span class="grow">Could not load private access: ${esc(e.message)}</span><button class="btn sm" data-act="sessionRefresh">Retry</button></div>`); }
 }
 async function renderSettings() {

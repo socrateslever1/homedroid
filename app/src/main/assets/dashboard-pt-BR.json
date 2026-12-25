@@ -2514,6 +2514,14 @@
       ">Passo 2 de 3 — Entrar<"
     ],
     [
+      "'Publication saved. It takes effect as soon as Tailscale connects.'",
+      "'Publicação salva. Ela passa a valer assim que o Tailscale conectar.'"
+    ],
+    [
+      ">Open DNS console<",
+      ">Abrir console DNS<"
+    ],
+    [
       ">Create address<",
       ">Criar endereço<"
     ],
