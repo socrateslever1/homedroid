@@ -4,14 +4,16 @@
     "pt": {
       "title": "ServerDroid — Heitor",
       "notes": [
-        "n8n da loja atualizado para a 3.7.6, que corrige as falhas de segurança que o n8n avisou em 23/12/2026 (a 3.6.8 era afetada). Quem já tem o n8n instalado vê a atualização em Módulos, no painel web; os fluxos e a conta são preservados.",
+        "Loja auditada: Immich atualizado de 3.2.4 para 3.4.3 (corrige CVE crítica de execução de código via exiftool ao enviar arquivos) e n8n em 3.7.6, com as correções dos avisos de segurança de 23/12. Seerr conferido já na versão corrigida (3.5.2).",
+        "Immich 4.x fica para depois: é mudança grande com migração do banco Postgres, que precisa de caminho testado para não arriscar as fotos de quem já usa.",
         "README e registro da versão publicada atualizados para a 2.0.12."
       ]
     },
     "en": {
       "title": "ServerDroid — Heitor",
       "notes": [
-        "The store's n8n moves to 3.7.6, which fixes the security issues n8n announced on 23 December 2026 (3.6.8 was affected). If n8n is already installed, the update shows in Modules on the web dashboard; workflows and the account are kept.",
+        "Store audit: Immich updated from 3.2.4 to 3.4.3 (fixes a critical exiftool remote-code-execution CVE when uploading files) and n8n on 3.7.6, with the fixes for the 23 Dec security advisories. Seerr verified already on the patched release (3.5.2).",
+        "Immich 4.x comes later: it is a major change with a Postgres database migration that needs a tested path so existing photo libraries are not put at risk.",
         "README and the published-release record updated to 2.0.12."
       ]
     }
