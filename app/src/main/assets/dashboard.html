@@ -1156,36 +1156,11 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       </div></div>
       <div class="ng" data-group="apps"><div class="nav-group" id="ng-apps">Apps &amp; Services</div><div class="ng-items" role="group" aria-labelledby="ng-apps">
         <a title="Modules" href="#modules" data-tab="modules"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Modules</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
-        <a title="Deployments" href="#deploys" data-tab="deploys"><svg class="i"><use href="#i-deploy"/></svg><span class="nav-label">Deployments</span></a>
-        <a title="Mail" href="#mail" data-tab="mail"><svg class="i"><use href="#i-mail"/></svg><span class="nav-label">Mail</span></a>
-        <!-- Pipelines live inside each deployment (Deployments, Pipelines tab); a top-level slot stays free: href="#pipelines" data-tab="pipelines" -->
       </div></div>
       <div class="ng" data-group="data"><div class="nav-group" id="ng-data">Files &amp; Data</div><div class="ng-items" role="group" aria-labelledby="ng-data">
         <a title="Files" href="#files" data-tab="files"><svg class="i"><use href="#i-folder"/></svg><span class="nav-label">Files</span></a>
-        <a title="Databases" href="#databases" data-tab="databases"><svg class="i"><use href="#i-db"/></svg><span class="nav-label">Databases</span></a>
-        <a title="Documents" href="#documents" data-tab="documents"><svg class="i"><use href="#i-docs"/></svg><span class="nav-label">Documents</span></a>
-      </div></div>
-      <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
-        <a title="Network" href="#network" data-tab="network" data-network-nav class="hidden"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Network</span></a>
-        <a title="Wake on LAN" href="#wol" data-tab="wol" data-wol-nav class="hidden"><svg class="i"><use href="#i-power"/></svg><span class="nav-label">Wake on LAN</span></a>
-        <a title="Domains" href="#domains" data-tab="domains"><svg class="i"><use href="#i-globe"/></svg><span class="nav-label">Domains</span></a>
-        <a title="Request logs" href="#request-logs" data-tab="request-logs"><svg class="i"><use href="#i-logs"/></svg><span class="nav-label">Request logs</span></a>
-        <a title="Dynamic DNS" href="#ddns" data-tab="ddns"><svg class="i"><use href="#i-cloud"/></svg><span class="nav-label">Dynamic DNS</span></a>
-        <a title="Firewall" href="#firewall" data-tab="firewall"><svg class="i"><use href="#i-shield"/></svg><span class="nav-label">Firewall</span></a>
-        <a title="Wi-Fi repeater" href="#repeater" data-tab="repeater"><svg class="i"><use href="#i-wifi"/></svg><span class="nav-label">Wi-Fi repeater</span></a>
-      </div></div>
-      <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
-        <a title="IPCam" href="#camera" data-tab="camera" data-camera-nav class="hidden"><svg class="i"><use href="#i-camera"/></svg><span class="nav-label">IPCam</span></a>
-        <a title="All cameras" href="#cameras" data-tab="cameras" data-wall-nav class="hidden"><svg class="i"><use href="#i-eye"/></svg><span class="nav-label">All cameras</span></a>
-        <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
-        <a title="Desktop & MacroPads" href="#desktop" data-tab="desktop"><svg class="i"><use href="#i-desktop"/></svg><span class="nav-label">Desktop &amp; MacroPads</span></a>
-      </div></div>
-      <div class="ng" data-group="intelligence"><div class="nav-group" id="ng-intelligence">Intelligence</div><div class="ng-items" role="group" aria-labelledby="ng-intelligence">
-        <a title="AI" href="#ai" data-tab="ai"><svg class="i"><use href="#i-sparkle"/></svg><span class="nav-label">AI</span></a>
-        <a title="MCP" href="#mcp" data-tab="mcp"><svg class="i"><use href="#i-plug"/></svg><span class="nav-label">MCP</span></a>
       </div></div>
       <div class="ng" data-group="system"><div class="nav-group" id="ng-system">System</div><div class="ng-items" role="group" aria-labelledby="ng-system">
-        <a title="Terminal &amp; SSH" href="#ssh" data-tab="ssh"><svg class="i"><use href="#i-terminal"/></svg><span class="nav-label">Terminal &amp; SSH</span></a>
         <a title="Settings" href="#settings" data-tab="settings"><svg class="i"><use href="#i-settings"/></svg><span class="nav-label">Settings</span></a>
       </div></div>
     </nav>
@@ -1378,6 +1353,11 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
       <div id="jobBox"></div>
       <h2 style="margin-top:0">Built-in</h2>
       <div class="grid" id="modCore"></div>
+      <div class="section-head">
+        <h2>Optional modules</h2>
+      </div>
+      <p class="hint">Everything beyond the lean core (server, store, online) lives here. Install only what you use; removing a module keeps its data.</p>
+      <div class="grid" id="modOptional"></div>
       <div class="section-head">
         <h2>ServerDroid Store</h2>
         <div class="acts" id="modAppsActs"></div>
@@ -2213,6 +2193,7 @@ function route() {
   if (tab === 'camera' && t !== 'camera') { stopListening(); closeLive(); }
   if (tab === 'cameras' && t !== 'cameras') stopWall();
   tab = t in POLL ? t : 'overview';
+  if (MODULE_TABS[tab] && modules?.optional && !moduleInstalled(MODULE_TABS[tab])) tab = 'modules';
   if (tab === 'settings') { settingsLoaded = false; settingsDirty.clear(); $('#settingsMessage').textContent = ''; }
   $$('[data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.nav a[aria-current="page"]')?.scrollIntoView({block: 'nearest'});
@@ -2237,6 +2218,11 @@ async function refresh() {
       const settings = await api('settings');
       if (my !== seq || !authed) return;
       if (!syncCameraNavigation(settings)) return;
+      if (MODULE_TABS[tab]) {
+        if (!modules?.optional) modules = await api('modules');
+        if (my !== seq || !authed) return;
+        if (!moduleInstalled(MODULE_TABS[tab])) { location.hash = '#modules'; return; }
+      }
       if (pageLoaders[tab]) await pageLoaders[tab]();
       else if (tab === 'camera') await renderCamera();
       else if (tab === 'wol') await renderWol();
@@ -2325,6 +2311,13 @@ const COLORS = {ai: '#9333ea', camera: '#0f766e', ssh: '#475569', web: '#0f766e'
 const VIDEO_GUIDES = {tailscale: 'remote-access', tunnel: 'remote-access', adguard: 'adguard', mail: 'mail', stalwart: 'mail', prowlarr: 'media-automation', radarr: 'media-automation', sonarr: 'media-automation', seerr: 'media-automation', ai: 'ai', repeater: 'wifi-repeater', mcp: 'mcp', desktop: 'desktop'};
 const videoGuideLink = id => VIDEO_GUIDES[id] ? `<a class="btn ghost sm" href="https://homedroid.seltiv.com/guides/${VIDEO_GUIDES[id]}/" target="_blank" rel="noopener">Video guide</a>` : '';
 let modules = null, modCheckedNode = Symbol();
+const modName = x => x.kind === 'optional' && (document.documentElement.lang || '').toLowerCase().startsWith('pt') && x.namePtBr ? x.namePtBr : x.name;
+// Dashboard view -> optional module that must be installed to open it.
+const MODULE_TABS = {ai: 'ai', cluster: 'cluster', ddns: 'ddns', domains: 'domains', 'request-logs': 'domains',
+  deploys: 'deploys', documents: 'documents', databases: 'databases', firewall: 'firewall', ssh: 'terminal',
+  wol: 'wol', network: 'network', mcp: 'mcp', mail: 'mail', camera: 'camera', cameras: 'camera',
+  desktop: ['desktop', 'macropads'], repeater: 'repeater'};
+const moduleInstalled = id => [].concat(id).some(m => (modules?.optional || []).find(x => x.id === m)?.installed);
 function modUpdateTip(u) {
   if (!u) return '';
   if (u.status === 'outdated') {
@@ -2364,10 +2357,13 @@ function renderModAppsActsMarkup(m) {
 }
 function modCard(x) {
   const busy = modules.job.running;
+  const pt = typeof document !== 'undefined' && (document.documentElement.lang || '').toLowerCase().startsWith('pt');
+  const displayName = x.kind === 'optional' && pt && x.namePtBr ? x.namePtBr : x.name;
   const isApp = x.kind === 'app';
   const blocked = isApp && !x.installed && x.installAllowed === false;
   const checking = isApp && x.installed && x.enabled && x.state === 'running' && x.responding !== true;
-  const state = x.needsSetup && x.enabled ? '<span class="badge plain">Configuração pessoal</span>' : blocked ? '<span class="badge plain">Indisponível</span>' : checking ? `<span class="badge plain">${x.responding === false ? 'Sem resposta' : 'Verificando serviço'}</span>` : !x.installed ? '<span class="badge plain">Not installed</span>' : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts);
+  const optState = x.kind === 'optional' ? `<span class="badge ${x.state === 'running' ? 'running' : 'plain'}">${x.state === 'running' ? 'Running' : x.state === 'installed' ? 'Installed' : 'Not installed'}</span>` : '';
+  const state = optState || (x.needsSetup && x.enabled ? '<span class="badge plain">Configuração pessoal</span>' : blocked ? '<span class="badge plain">Indisponível</span>' : checking ? `<span class="badge plain">${x.responding === false ? 'Sem resposta' : 'Verificando serviço'}</span>` : !x.installed ? '<span class="badge plain">Not installed</span>' : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts));
   const chips = [];
   if (x.port) chips.push(`<span class="chip">${icon('port')}Port ${x.port}</span>`);
   if (x.size) chips.push(`<span class="chip">${icon('download')}${esc(x.size)}</span>`);
@@ -2381,10 +2377,10 @@ function modCard(x) {
   return `<div class="card mod">
     <div class="mod-head">
       <div class="avatar" style="background:${COLORS[x.id] || '#64748b'}">${esc(x.name[0])}</div>
-      <div class="grow"><div class="title ellipsis">${esc(x.name)}</div>${state}</div>
-      ${x.installed ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"></button>` : ''}
+      <div class="grow"><div class="title ellipsis">${esc(displayName)}</div>${state}</div>
+      ${x.installed && (x.kind !== 'optional' || ['ai','camera','wol','solver','repeater','mcp','terminal','domains','network'].includes(x.id)) ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"></button>` : ''}
     </div>
-    <div class="desc">${esc(x.descriptionPtBr || x.description)}</div>
+    <div class="desc">${esc(x.kind === 'optional' ? (pt ? x.descriptionPtBr : x.description) : (x.descriptionPtBr || x.description))}</div>
     ${blocked ? `<div class="notice">${icon('alert')}<span>${esc(x.installBlock || "Serviço incompatível")}</span></div>` : ''}
     ${isApp && x.installed && x.setupPtBr ? `<div class="desc">${esc(x.setupPtBr)}</div>` : ''}
     ${isApp && x.freeSoftware ? `<div class="chips"><span class="chip">Gratuito · código aberto</span>${x.categoryPtBr ? `<span class="chip">${esc(x.categoryPtBr)}</span>` : ''}</div>` : ''}
@@ -2394,11 +2390,10 @@ function modCard(x) {
     ${x.kind === 'app' && x.installed && x.update?.status === 'error' ? `<div class="notice">${icon('alert')}<span>Couldn't check for updates: ${esc(x.update.error || 'check failed')}</span></div>` : ''}
     ${x.id === 'tailscale' && x.enabled ? tailscaleInfo(x.tailscale) : ''}
     <div class="mod-foot">
-      ${!x.installed ? `<button class="btn primary sm" data-act="install" data-id="${esc(x.id)}" ${busy || blocked ? 'disabled' : ''}>${icon('download')}Instalar</button>` : ''}
-      ${x.needsSetup && x.enabled && x.id === 'stalwart' ? `<a class="btn sm" href="#mail">${icon('settings')}Configurar e-mail</a>` : ''}
-      ${x.id === 'camera' && x.enabled ? `<a class="btn sm" href="#camera">${icon('camera')}Open IPCam</a>` : ''}
-      ${x.id === 'ai' && x.enabled ? `<a class="btn sm" href="#ai">${icon('sparkle')}Open AI</a>` : ''}
-      ${x.id === 'wol' && x.enabled ? `<a class="btn sm" href="#wol">${icon('power')}Open</a>` : ''}
+      ${!x.installed ? `<button class="btn primary sm" data-act="${x.kind === 'optional' ? 'installOpt' : 'install'}" data-id="${esc(x.id)}" ${busy || blocked ? 'disabled' : ''}>${icon('download')}Instalar</button>` : ''}
+      ${x.kind === 'optional' && x.installed && x.tab ? `<a class="btn sm" href="#${esc(x.tab)}">${icon('external')}Open</a>` : ''}
+      ${x.kind === 'optional' && x.installed ? `<button class="btn ghost sm danger" style="margin-left:auto" data-act="removeOpt" data-id="${esc(x.id)}">${icon('trash')}Remove</button>` : ''}
+      ${x.needsSetup && x.enabled && x.id === 'stalwart' ? `<a class="btn sm" href="${moduleInstalled('mail') ? '#mail' : '#modules'}">${icon('settings')}Configurar e-mail</a>` : ''}
       ${x.id === 'solver' && x.enabled ? `<button class="btn ghost sm" data-act="logs" data-svc="solver" data-name="${esc(x.name)}">${icon('logs')}Logs</button>` : ''}
       ${openable && openUrl ? `<a class="btn sm" href="${esc(openUrl)}" target="_blank" rel="noopener">${icon('external')}Abrir</a>` : ''}
       ${openable && privateApp && !openUrl ? `<span class="hint">Configure private Tailscale HTTPS to open from another device.</span>` : ''}
@@ -2427,6 +2422,7 @@ async function renderModules() {
   renderJob(modules.job, $('#jobBox'));
   setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
   setHTML($('#modCore'), modules.core.map(modCard).join(''));
+  setHTML($('#modOptional'), (modules.optional || []).map(modCard).join(''));
   renderStoreCards();
 }
 function renderStoreCards() {
@@ -2434,7 +2430,7 @@ function renderStoreCards() {
   const list = modules.apps.filter(x => words.every(w => [x.name,x.description,x.descriptionPtBr,x.categoryPtBr].filter(Boolean).join(' ').toLowerCase().includes(w)));
   setHTML($('#modApps'), list.map(modCard).join(''));
 }
-const findMod = id => [...modules.core, ...modules.apps].find(x => x.id === id);
+const findMod = id => [...modules.core, ...(modules.optional || []), ...modules.apps].find(x => x.id === id);
 function libraryCheck(x) {
   if (!x.storageLabel) return [];
   const shared = x.sharedWith?.length ? ` ${x.sharedWith.join(', ')} uses it too.` : '';
@@ -2488,7 +2484,7 @@ async function toggleMod(b) {
     body = await tailscaleDialog(true);
     if (!body) return;
   }
-  if (on && x.id === 'tunnel') {
+  if (on && x.id === 'domains') {
     const r = await ask({
       title: 'Turn on Cloudflare Tunnel', confirm: 'Turn on',
       html: `<div class="hint">In the Cloudflare dashboard, open <b>Zero Trust → Networks → Tunnels</b>, create a <b>Cloudflared</b> tunnel and copy its token (the long string after <span class="mono">--token</span> in the install command). Then add public hostnames pointing to <span class="mono">http://localhost:&lt;port&gt;</span>.</div>
@@ -3413,7 +3409,6 @@ function drawNodes() {
     sel.value = node || '';
   });
   $$('[data-pairdot]').forEach(d => d.classList.toggle('hidden', !cluster?.pending.length));
-  $$('[data-wall-nav]').forEach(a => a.classList.toggle('hidden', !ms.length));
   noteNodeError(nodeError);
 }
 let nodeError = null;
@@ -4014,6 +4009,7 @@ const ACT = {
       modules = await api('modules/check-updates', {method: 'POST'});
       setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
       setHTML($('#modCore'), modules.core.map(modCard).join(''));
+      setHTML($('#modOptional'), (modules.optional || []).map(modCard).join(''));
       renderStoreCards();
       if (!modules.updateChecking) toast('Checked for updates');
     } catch (e) { toast(e.message, true); }
@@ -4036,6 +4032,13 @@ const ACT = {
   toggleMod,
   clearMod: b => clearMod(findMod(b.dataset.id)),
   removeMod: b => removeMod(findMod(b.dataset.id)),
+  installOpt(b) { const x = findMod(b.dataset.id); run(api(`modules/${x.id}/install`, {method: 'POST'}), `Installing ${modName(x)}`); },
+  async removeOpt(b) {
+    const x = findMod(b.dataset.id);
+    const r = await ask({title: `Remove ${modName(x)}?`, confirm: 'Remove', danger: true,
+      text: 'It stops running and leaves the app and panel. Its data and settings are kept, so reinstalling picks up where you left off.'});
+    if (r) run(api(`modules/${x.id}/remove`, {method: 'POST'}), `Removing ${modName(x)}`);
+  },
   newDeploy: () => newDeploy(),
   redeploy: b => run(api(`deploys/${b.dataset.id}/redeploy`, {method: 'POST'}), 'Redeploying ' + b.dataset.name),
   wolEdit: b => wolForm(wolDevices.find(d => d.id === b.dataset.id)),
@@ -4896,7 +4899,6 @@ let networkServer = false, networkNode = null;
 async function renderNetwork() {
   const target = node, d = await api('network');
   if (target !== node || tab !== 'network') return;
-  $('[data-network-nav]').classList.toggle('hidden', !d.enabled);
   if (!d.enabled) { networkServer = false; location.hash = '#modules'; return; }
   if (networkNode !== node) {
     networkServer = false; networkNode = node;
@@ -4967,7 +4969,6 @@ refresh = async function() {
   if (tab !== 'network') {
     networkServer = false;
     const target = node;
-    api('network/enabled').then(d => { if (target === node) $('[data-network-nav]').classList.toggle('hidden', !d.enabled); }).catch(() => {});
     return refreshBeforeNetwork();
   }
   clearTimeout(pollTimer);
@@ -7541,10 +7542,7 @@ registerPage('repeater', renderRepeater, 3000);
 function syncCameraNavigation(settings) {
   connectionSettings = settings;
   const enabled = !!settings.cameraEnabled;
-  $$('[data-camera-nav]').forEach(a => a.classList.toggle('hidden', !enabled));
-  $$('[data-wol-nav]').forEach(a => a.classList.toggle('hidden', !settings.wolEnabled));
-  if (!settings.wolEnabled && tab === 'wol') { location.hash = '#modules'; return false; }
-  if (!enabled && tab === 'camera') { stopListening(); location.hash = '#overview'; return false; }
+  if (!enabled && tab === 'camera') { stopListening(); location.hash = '#modules'; return false; }
   return true;
 }
 function cameraAction(path, opts, done) { return run(api(path, {method: 'POST', ...opts}), done); }

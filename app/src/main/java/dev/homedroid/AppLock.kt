@@ -136,7 +136,7 @@ object AppLock {
     fun requireUnlock(activity: Activity): Boolean {
         if (activity is LockActivity) return true
         watch(activity.application)
-        if (!enabled(activity)) return true
+        if (!Config(activity).moduleInstalled("applock") || !enabled(activity)) return true
         val away = backgroundSince
         if (unlocked && away > 0 && System.currentTimeMillis() - away >= timeoutSeconds(activity) * 1000L) unlocked = false
         backgroundSince = 0

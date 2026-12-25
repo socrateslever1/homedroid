@@ -570,10 +570,6 @@
       "aria-label=\"Selecionar celular\""
     ],
     [
-      "title=\"A phone asks to join\"",
-      "title=\"Solicitação de pareamento\""
-    ],
-    [
       "aria-label=\"Open navigation\"",
       "aria-label=\"Abrir navegação\""
     ],
@@ -584,10 +580,6 @@
     [
       ">Use the phone as a webcam<",
       ">Usar celular como webcam<"
-    ],
-    [
-      "title=\"Desktop & MacroPads\"",
-      "title=\"Desktop e MacroPads\""
     ],
     [
       "aria-label=\"Live inspector\"",
@@ -612,10 +604,6 @@
     [
       ">No other phone available<",
       ">Nenhum outro celular disponível<"
-    ],
-    [
-      "title=\"Terminal &amp; SSH\"",
-      "title=\"Terminal e SSH\""
     ],
     [
       "title: `Remove ${x.name}?`",
@@ -726,10 +714,6 @@
       ">). Conecte-se com <"
     ],
     [
-      ">Network &amp; Access<",
-      ">Rede e acesso<"
-    ],
-    [
       ">This phone's network<",
       ">Rede deste celular<"
     ],
@@ -756,10 +740,6 @@
     [
       ">Overview arrangement<",
       ">Organização da visão geral<"
-    ],
-    [
-      "title=\"Wi-Fi repeater\"",
-      "title=\"Repetidor Wi-Fi\""
     ],
     [
       "aria-label=\"Font size\"",
@@ -846,10 +826,6 @@
       ">Endereço de broadcast <"
     ],
     [
-      "title=\"Request logs\"",
-      "title=\"Registros de acesso\""
-    ],
-    [
       "aria-label=\"Message\"",
       "aria-label=\"Mensagem\""
     ],
@@ -900,18 +876,6 @@
     [
       ">Upload an archive<",
       ">Enviar arquivo compactado<"
-    ],
-    [
-      "title=\"Deployments\"",
-      "title=\"Publicações\""
-    ],
-    [
-      "title=\"Dynamic DNS\"",
-      "title=\"DNS dinâmico\""
-    ],
-    [
-      "title=\"All cameras\"",
-      "title=\"Todas as câmeras\""
     ],
     [
       "placeholder=\"My PC\"",
@@ -1068,14 +1032,6 @@
     [
       "}Pair a computer<",
       "}Parear computador<"
-    ],
-    [
-      "title=\"Databases\"",
-      "title=\"Bancos de dados\""
-    ],
-    [
-      "title=\"Documents\"",
-      "title=\"Documentos\""
     ],
     [
       "aria-label=\"Edit\"",
@@ -1310,14 +1266,6 @@
       "title=\"Módulos\""
     ],
     [
-      "title=\"Network\"",
-      "title=\"Rede\""
-    ],
-    [
-      "title=\"Domains\"",
-      "title=\"Domínios\""
-    ],
-    [
       "title=\"Restart\"",
       "title=\"Reiniciar\""
     ],
@@ -1344,10 +1292,6 @@
     [
       ">Request logs<",
       ">Registros de acesso<"
-    ],
-    [
-      ">Intelligence<",
-      ">Inteligência<"
     ],
     [
       ">Add a device<",
@@ -1598,10 +1542,6 @@
       "}Atualizado<"
     ],
     [
-      "}Open IPCam<",
-      "}Abrir IPCam<"
-    ],
-    [
       ">Clear data<",
       ">Limpar dados<"
     ],
@@ -1640,10 +1580,6 @@
     [
       "}Take photo<",
       "}Tirar foto<"
-    ],
-    [
-      "title=\"Mail\"",
-      "title=\"E-mail\""
     ],
     [
       "title=\"Edit\"",
@@ -1858,10 +1794,6 @@
       ">Desativado<"
     ],
     [
-      "title=\"AI\"",
-      "title=\"IA\""
-    ],
-    [
       ">Advanced<",
       ">Avançado<"
     ],
@@ -1876,10 +1808,6 @@
     [
       ">Domains<",
       ">Domínios<"
-    ],
-    [
-      ">Devices<",
-      ">Dispositivos<"
     ],
     [
       ">Log out<",
@@ -1920,10 +1848,6 @@
     [
       ">Refresh<",
       ">Atualizar<"
-    ],
-    [
-      "}Open AI<",
-      "}Abrir IA<"
     ],
     [
       "}Memory <",
@@ -2580,6 +2504,34 @@
     [
       "<option value=\"\">No models yet</option>",
       "<option value=\"\">Nenhum modelo ainda</option>"
+    ],
+    [
+      ">Optional modules<",
+      ">Módulos opcionais<"
+    ],
+    [
+      ">Everything beyond the lean core (server, store, online) lives here. Install only what you use; removing a module keeps its data.<",
+      ">Tudo além do núcleo enxuto (servidor, loja, online) fica aqui. Instale só o que usar; remover um módulo mantém os dados.<"
+    ],
+    [
+      "'Running' : x.state === 'installed' ? 'Installed' : 'Not installed'",
+      "'Rodando' : x.state === 'installed' ? 'Instalado' : 'Não instalado'"
+    ],
+    [
+      "text: 'It stops running and leaves the app and panel. Its data and settings are kept, so reinstalling picks up where you left off.'",
+      "text: 'Ele para de rodar e sai do app e do painel. Os dados e ajustes ficam guardados; ao reinstalar, continua de onde parou.'"
+    ],
+    [
+      "`Installing ${modName(x)}`",
+      "`Instalando ${modName(x)}`"
+    ],
+    [
+      "title: `Remove ${modName(x)}?`",
+      "title: `Remover ${modName(x)}?`"
+    ],
+    [
+      "`Removing ${modName(x)}`",
+      "`Removendo ${modName(x)}`"
     ]
   ]
 }

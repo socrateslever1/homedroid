@@ -19,6 +19,7 @@ class DiagnosticsActivity : MobileActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Config(this).moduleInstalled("diagnostics")) { finish(); return }
         val page = design.page(title = getString(R.string.health_title), subtitle = getString(R.string.health_subtitle), back = true)
         val card = design.card()
         status = design.text("", TypeStyle.TitleLarge)

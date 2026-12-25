@@ -83,6 +83,8 @@
         <service android:name=".DesktopWebcamService" android:exported="false"
             android:foregroundServiceType="camera" />
 
+        <activity android:name=".ModulesActivity" android:exported="false"
+            android:label="@string/label_modules" android:parentActivityName=".MainActivity" />
         <activity android:name=".SettingsActivity" android:exported="false"
             android:label="@string/label_settings" android:parentActivityName=".MainActivity" />
         <activity android:name=".DiagnosticsActivity" android:exported="false"

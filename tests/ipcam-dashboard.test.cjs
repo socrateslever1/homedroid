@@ -42,11 +42,11 @@ function setup(extra = {}) {
   vm.runInContext(script, context);
   return {element, requests, run: s => vm.runInContext(s, context), state: x => state = {...state, ...x}, enabled: x => enabled = x, fail: x => failure = x};
 }
-test('IPCam navigation follows module enablement', async () => {
-  const t = setup(); t.enabled(false); await t.run("api('settings').then(syncCameraNavigation)");
-  assert.equal(t.element('#cameraNav').classList.contains('hidden'), true);
-  t.enabled(true); await t.run("api('settings').then(syncCameraNavigation)");
-  assert.equal(t.element('#cameraNav').classList.contains('hidden'), false);
+test('IPCam lives in the Modules section, not in separate navigation', async () => {
+  const t = setup(); t.enabled(true);
+  assert.equal(await t.run("api('settings').then(syncCameraNavigation)"), true);
+  t.enabled(false);
+  assert.equal(await t.run("api('settings').then(syncCameraNavigation)"), true, 'off the camera tab nothing bounces');
 });
 test('unarmed IPCam explains phone setup and disables capture, microphone and announce', async () => {
   const t = setup(); t.state({armed: false}); await t.run('renderCamera()');

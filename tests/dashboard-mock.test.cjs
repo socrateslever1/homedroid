@@ -47,7 +47,7 @@ test('mock validates and persists SSH/DNS settings, including server errors and 
   assert.equal((await f.request('settings', 'POST', {appsDns: 'not-an-ip'})).status, 400);
   assert.equal((await f.request('settings', 'POST', {sshPort: 2222, appsDns: '1.1.1.1, 9.9.9.9'})).status, 200);
   const settings = (await f.request('settings')).data; assert.equal(settings.sshPort, 2222); assert.equal(settings.appsDns, '1.1.1.1, 9.9.9.9');
-  assert.equal((await f.request('modules')).data.core.find(x => x.id === 'ssh').port, 2222);
+  assert.equal((await f.request('modules')).data.optional.find(x => x.id === 'terminal').port, 2222);
   await f.request('settings', 'POST', {appsDns: ''}); assert.equal((await f.request('settings')).data.appsDns, '');
   assert.equal((await f.request('settings', 'POST', {password: 'new-demo-password', currentPassword: 'wrong'})).status, 403);
   const changed = await f.request('settings', 'POST', {password: 'new-demo-password', currentPassword: 'demo'}); assert.equal(changed.status, 200); assert.ok(changed.headers.get('set-cookie'));
@@ -173,20 +173,23 @@ test('mock includes Vaultwarden and supports installing, running, notice and log
 
 test('the Cloudflare solver module can be turned on and off like the other built-in modules', async t => {
   const f = await fixture(t);
-  const find = async () => (await f.request('modules')).data.core.find(m => m.id === 'solver');
+  const find = async () => (await f.request('modules')).data.optional.find(m => m.id === 'solver');
   const before = await find();
   assert.ok(before, 'the module is listed');
-  assert.equal(before.kind, 'core');
+  assert.equal(before.kind, 'optional');
+  assert.equal(before.installed, true);
   assert.equal(before.port, 0, 'nothing to open: it only listens on the phone');
   assert.equal(before.enabled, false);
-  assert.equal(before.state, 'stopped');
+  assert.equal(before.state, 'installed');
   assert.equal((await f.request('modules/solver/enable', 'POST', {})).status, 200);
   const on = await find();
   assert.equal(on.enabled, true);
   assert.equal(on.state, 'running');
   assert.equal((await f.request('modules/solver/disable', 'POST', {})).status, 200);
-  assert.equal((await find()).state, 'stopped');
-  assert.equal((await f.request('modules/solver/install', 'POST', {})).status, 400, 'a built-in module can only be turned on or off');
+  assert.equal((await find()).state, 'installed');
+  assert.equal((await f.request('modules/solver/remove', 'POST', {})).status, 200, 'optional modules can be removed');
+  assert.equal((await find()).state, 'not-installed');
+  assert.equal((await f.request('modules/solver/install', 'POST', {})).status, 200, 'and installed again from the Modules section');
 });
 
 test('the Cloudflare solver has its own log for the Logs button', async t => {

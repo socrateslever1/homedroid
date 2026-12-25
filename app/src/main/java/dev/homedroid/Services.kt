@@ -55,7 +55,7 @@ object Services {
             Spec(
                 "sshd", listOf(
                     p.exe("sshd"),
-                    "-listen", if (c.sshEnabled) ":${c.sshPort}" else "127.0.0.1:0",
+                    "-listen", if (c.sshEnabled && c.moduleInstalled("terminal")) ":${c.sshPort}" else "127.0.0.1:0",
                     "-hostkey", p.hostKey.path,
                     "-authorized-keys", p.authorizedKeys.path,
                     "-home", p.home.path,
@@ -72,7 +72,7 @@ object Services {
                 CaddyConfigCore.ENV,
             )
         )
-        if (c.tunnelToken.isNotEmpty() && !c.isDisabled("tunnel")) add(
+        if (c.moduleInstalled("domains") && c.tunnelToken.isNotEmpty() && !c.isDisabled("tunnel")) add(
             // Token goes through the environment so it doesn't show up in `ps`.
             Spec(
                 "cloudflared",
@@ -82,11 +82,11 @@ object Services {
         )
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec())
         // llama.cpp is built for Android itself (LlamaRuntime), so it needs no Alpine.
-        Ai.spec(ctx)?.let(::add)
+        if (c.moduleInstalled("ai")) Ai.spec(ctx)?.let(::add)
         val alpine = Alpine(ctx, p)
         if (alpine.installed) {
             val deploys = Deploys(ctx, p)
-            for (d in deploys.all()) deploys.spec(d, alpine)?.let(::add)
+            if (c.moduleInstalled("deploys")) for (d in deploys.all()) deploys.spec(d, alpine)?.let(::add)
             val procEnv = alpine.processEnv()
             val apps = Apps(ctx, p)
             for (app in apps.installed().filterNot { c.isDisabled(it.id) }) {

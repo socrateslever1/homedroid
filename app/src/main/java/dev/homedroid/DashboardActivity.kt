@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
 /** Uses the existing local dashboard and its expiring HttpOnly session, without a JS bridge. */
 class DashboardActivity : MobileActivity() {
     companion object {
-        private val pages = setOf("overview", "modules", "files", "ai", "deploys", "cluster", "camera", "ssh", "settings", "mail")
+        private val pages = setOf("overview", "modules", "files", "settings", "ai", "deploys", "cluster", "camera", "cameras", "ssh", "mail", "desktop", "repeater", "ddns", "domains", "request-logs", "documents", "databases", "firewall", "wol", "network", "mcp")
         fun open(activity: Activity, page: String) {
             activity.startActivity(Intent(activity, DashboardActivity::class.java).putExtra("page", page))
         }

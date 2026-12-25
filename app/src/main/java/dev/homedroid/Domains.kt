@@ -298,6 +298,7 @@ class Domains(
     private val apps: Apps,
     private val firewall: () -> List<FirewallCore.Rule>,
 ) {
+    private val cfg = Config(ctx)
     private val file = File(paths.root, "domains.json")
     private val managed = File(paths.etc, "Caddyfile.d/homedroid-domains.caddy")
     val accessLog = File(paths.logs, "caddy-access.log")
@@ -418,7 +419,7 @@ class Domains(
      * changed, so it is cheap to call at startup. Called by [Firewall] for web rules too.
      */
     @Synchronized fun apply(): String? {
-        val sites = load().map { d ->
+        val sites = (if (cfg.moduleInstalled("domains")) load() else emptyList()).map { d ->
             val h = d.optJSONObject("headers") ?: JSONObject()
             val rs = d.optJSONArray("routes") ?: JSONArray()
             Site(
@@ -428,7 +429,7 @@ class Domains(
                 resolve(d.getJSONObject("target")),
             )
         }
-        val config = DomainsCore.caddyConfig(sites, FirewallCore.caddyRules(firewall()), accessLog.path)
+        val config = DomainsCore.caddyConfig(sites, if (cfg.moduleInstalled("firewall")) FirewallCore.caddyRules(firewall()) else emptyList(), accessLog.path)
         val oldConfig = managed.takeIf { it.exists() }?.readText()
         val oldCaddyfile = paths.caddyfile.takeIf { it.exists() }?.readText() ?: return "There's no Caddyfile yet"
         val caddyfile = DomainsCore.ensureCaddyfile(oldCaddyfile)

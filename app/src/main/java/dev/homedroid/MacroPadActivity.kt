@@ -60,6 +60,7 @@ class MacroPadActivity : MobileActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Config(this).moduleInstalled("macropads")) { finish(); return }
         pads = MacroPads.get(this); desktop = DesktopLink.get(this); model = pads.read(); looks = MacroLook(this, pads.assets)
         profileId = savedInstanceState?.getString("profile").orEmpty(); pageId = savedInstanceState?.getString("page").orEmpty()
         editing = savedInstanceState?.getBoolean("editing") ?: false

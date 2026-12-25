@@ -45,7 +45,7 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
         persist = { s -> writeDurably(stateFile, s.toByteArray()) },
     )
     private val http = Http(ClusterState.PORT, ClusterTls.server(identity), 24, handler = ::handle)
-    private val pool = Executors.newFixedThreadPool(8) { r -> Thread(r, "cluster").apply { isDaemon = true } }
+    private var pool = Executors.newFixedThreadPool(8) { r -> Thread(r, "cluster").apply { isDaemon = true } }
     val discovery = Discovery(ctx, this)
 
     /** Pairing this phone started with another one, shown in the dashboard until dismissed. */
@@ -54,6 +54,7 @@ class Cluster(context: Context, private val route: (Request, Peer) -> Response) 
     val name: String get() = state.name.ifEmpty { Build.MODEL }
 
     fun start() {
+        if (pool.isShutdown) pool = Executors.newFixedThreadPool(8) { r -> Thread(r, "cluster").apply { isDaemon = true } }
         http.start()
         instance = this
         discovery.advertise()

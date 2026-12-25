@@ -35,6 +35,22 @@ const CORE = [
   {id: 'tailscale', name: 'Tailscale', description: 'Private access from your own devices, anywhere. No VPN slot or root needed.', port: 0, service: 'tailscaled'},
 ];
 
+// Optional modules (ModulesCore.OPTIONAL): id, tab, names/descriptions EN+PT-BR.
+const OPTIONAL = [
+  ['dock', null, 'Dock', 'Dock'], ['macropads', 'desktop', 'MacroPads', 'MacroPads'],
+  ['desktop', 'desktop', 'Desktop & webcam', 'Desktop e webcam'], ['repeater', 'repeater', 'Wi-Fi repeater', 'Repetidor Wi-Fi'],
+  ['solver', null, 'Cloudflare solver', 'Solver Prowlarr'], ['ai', 'ai', 'AI, Hermes & routines', 'IA, Hermes e rotinas'],
+  ['cluster', 'cluster', 'Cluster', 'Cluster'], ['ddns', 'ddns', 'Dynamic DNS', 'DNS dinâmico'],
+  ['domains', 'domains', 'Domains & tunnel', 'Domínios e túnel'], ['deploys', 'deploys', 'Deployments', 'Deploys'],
+  ['documents', 'documents', 'Documents', 'Documentos'], ['databases', 'databases', 'Databases', 'Bancos de dados'],
+  ['firewall', 'firewall', 'Firewall', 'Firewall'], ['diagnostics', null, 'Diagnostics', 'Diagnósticos'],
+  ['backup', 'modules', 'Backup & move', 'Backup e mover'], ['terminal', 'ssh', 'Terminal & SSH', 'Terminal e SSH'],
+  ['wol', 'wol', 'Wake on LAN', 'Wake on LAN'], ['network', 'network', 'Network tools', 'Ferramentas de rede'],
+  ['mcp', 'mcp', 'MCP server', 'Servidor MCP'], ['mail', 'mail', 'Mail setup', 'Configurar e-mail'],
+  ['camera', 'camera', 'IPCam', 'IPCam'], ['applock', null, 'App lock', 'Bloqueio do app'],
+].map(([id, tab, name, namePtBr]) => ({id, tab, name, namePtBr,
+  description: name + ' (optional module).', descriptionPtBr: namePtBr + ' (módulo opcional).'}));
+
 // AiCore.CATALOG
 const AI_CATALOG = [
   ['qwen2.5-0.5b', 'Qwen2.5 0.5B Instruct', 'qwen2.5-0.5b-instruct-q4_k_m.gguf', 491400032, 'Fastest; fine for short summaries'],
@@ -117,6 +133,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     autostart: true, sshPort: 8022, appsDns: '',
     cameraEnabled: true, wolEnabled: self, solverEnabled: false,
     core: {ssh: true, web: true, tunnel: false, tailscale: self},
+    optionalInstalled: new Set(OPTIONAL.map(m => m.id)),
     tunnelToken: '',
     tailscale: {hostname: id === 'self' ? 'serverdroid' : name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), hasAuthKey: false, exitNode: false,
       routes: '', tags: '', serve: 'tailnet', proxy: false},
@@ -308,22 +325,20 @@ function tailscaleJson(p) {
 }
 
 function modules(p) {
-  const core = CORE.map(c => {
+  const core = CORE.filter(c => ['web', 'tailscale'].includes(c.id)).map(c => {
     const d = daemon(p, c.service);
     const o = {id: c.id, name: c.name, description: c.description, port: c.id === 'ssh' ? p.sshPort : c.port, kind: 'core', installed: true, enabled: p.core[c.id]};
     if (c.id === 'tailscale') o.tailscale = tailscaleJson(p);
     return d ? {...o, state: d.state, restarts: d.restarts} : {...o, state: 'stopped'};
   });
-  core.push({id: 'camera', name: 'IPCam', description: 'Remote photos, video, flash, microphone and speaker announcements. Enable access in the phone app.',
-    port: 0, kind: 'core', installed: true, enabled: p.cameraEnabled, state: p.cameraEnabled ? 'ready' : 'needs phone setup'});
-  core.push({id: 'ai', name: 'AI', description: 'Chat and an OpenAI-compatible API for your other apps, with models on this phone or cloud services you connect.',
-    port: 8090, kind: 'core', installed: true, enabled: p.ai.enabled, state: p.ai.enabled ? 'running' : 'stopped'});
-  core.push({id: 'wol', name: 'Wake on LAN', description: 'Wake computers at home from anywhere: the phone sends the magic packet on your network.',
-    port: 0, kind: 'core', installed: true, enabled: p.wolEnabled, state: p.wolEnabled ? 'ready' : 'stopped'});
-  core.push({id: 'solver', name: 'Cloudflare solver', description: "Passes Cloudflare's browser checks for Prowlarr with this phone's own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.",
-    port: 0, kind: 'core', installed: true, enabled: p.solverEnabled, state: p.solverEnabled ? 'running' : 'stopped'});
-  core.push({id: 'network', name: 'Network tools', description: 'Phone network, device discovery, DNS, TCP scans and speed tests.',
-    port: 0, kind: 'core', installed: true, enabled: p.network.enabled, state: p.network.installing ? 'installing' : p.network.enabled ? 'ready' : 'stopped'});
+  const optional = OPTIONAL.map(m => {
+    const installed = p.optionalInstalled.has(m.id);
+    const enabled = {ai: p.ai.enabled, camera: p.cameraEnabled, wol: p.wolEnabled, solver: p.solverEnabled,
+      network: p.network.enabled, terminal: p.core.ssh, domains: p.core.tunnel}[m.id] ?? installed;
+    const running = installed && ((m.id === 'ai' && p.ai.enabled) || (m.id === 'solver' && p.solverEnabled) || (m.id === 'camera' && p.cameraEnabled));
+    return {...m, port: m.id === 'ai' ? 8090 : m.id === 'terminal' ? p.sshPort : 0, kind: 'optional', optional: true,
+      installed, enabled, state: !installed ? 'not-installed' : running ? 'running' : 'installed'};
+  });
   const apps = p.apps.map(a => {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
@@ -349,8 +364,8 @@ function modules(p) {
   });
   // Typical memory and CPU use, as Dashboard.kt adds it from assets/resources.json.
   const res = JSON.parse(fs.readFileSync(path.join(ASSETS, 'resources.json'), 'utf8'));
-  for (const m of [...core, ...apps]) if (res[m.id]) m.resources = res[m.id];
-  return {core, apps, job: job(p), updateChecking: !!p.updateChecking};
+  for (const m of [...core, ...optional, ...apps]) if (res[m.id]) m.resources = res[m.id];
+  return {core, optional, apps, job: job(p), updateChecking: !!p.updateChecking};
 }
 const job = p => ({title: p.job.title, running: p.job.running, error: p.job.error, log: p.job.log.slice(-200)});
 
@@ -562,7 +577,7 @@ function macroLooks() {
 
 module.exports = {
   MACRO_ASSET_IDS, macroAssets, macroLooks,
-  ASSETS, VERSION, CORE, AI_CATALOG, now, rand, pick, hex, clamp,
+  ASSETS, VERSION, CORE, OPTIONAL, AI_CATALOG, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, bump, walk, treeSize,
   status, services, serviceList, daemon, modules, job, deploys, deployJson, settings, logs, tailscaleJson,
   aiJson, aiModels, aiAlias, routinesJson, nextRun, wolJson, networkJson, cameraJson, cameraState, updateJson,

@@ -12,6 +12,7 @@ class DockDream : DreamService(), DockScreen.Host {
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        if (!Config(this).moduleInstalled("dock")) { finish(); return }
         isInteractive = false
         isFullscreen = true
         isScreenBright = true

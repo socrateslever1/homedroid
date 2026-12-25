@@ -108,7 +108,7 @@ class Ddns(ctx: Context) {
     // Held across the network calls of a tick; the entries' own lock (this) is not, or the
     // dashboard's DDNS page would hang for as long as the address lookups time out.
     private val tickLock = Any()
-    private val timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ddns").apply { isDaemon = true } }
+    private var timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ddns").apply { isDaemon = true } }
 
     @Synchronized private fun load(): MutableList<JSONObject> = try {
         JSONObject(file.readText()).getJSONArray("entries").let { a -> (0 until a.length()).map { a.getJSONObject(it) }.toMutableList() }
@@ -117,7 +117,10 @@ class Ddns(ctx: Context) {
     @Synchronized private fun save(list: List<JSONObject>) =
         writeDurably(file, JSONObject().put("entries", JSONArray(list)).toString(2).toByteArray())
 
-    fun start() { timer.scheduleWithFixedDelay({ runCatching { tick(false) } }, 30, 300, TimeUnit.SECONDS) }
+    fun start() {
+        if (timer.isShutdown) timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ddns").apply { isDaemon = true } }
+        timer.scheduleWithFixedDelay({ runCatching { tick(false) } }, 30, 300, TimeUnit.SECONDS)
+    }
 
     fun stop() { timer.shutdownNow() }
 

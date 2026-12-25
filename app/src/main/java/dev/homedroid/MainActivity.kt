@@ -59,7 +59,6 @@ class MainActivity : MobileActivity() {
     private lateinit var services: MobileUi.GroupLayout
     private lateinit var servicesEmpty: View
     private val serviceRows = linkedMapOf<String, Pair<MobileUi.ListRow, MobileUi.Pill>>()
-    private lateinit var camera: MobileUi.SwitchRow
 
     // Burn-in protection: a dim, drifting standby view after a while without a touch.
     private var lastTouch = SystemClock.elapsedRealtime()
@@ -134,25 +133,11 @@ class MainActivity : MobileActivity() {
         logs.item(design.listRow(Icon.Logs, getString(R.string.home_service_logs), getString(R.string.home_service_logs_body)) { showLogs() }.view)
         (logs.layoutParams as LinearLayout.LayoutParams).topMargin = design.dp(Space.SM)
 
-        page.addView(design.button(getString(R.string.health_title), ButtonKind.Tonal, Icon.Shield) { startActivity(Intent(this, DiagnosticsActivity::class.java)) }, design.lp(top = Space.SM))
         page.addView(design.header(getString(R.string.home_quick_actions)))
         design.grid(page, listOf(
             design.actionTile(Icon.Tune, getString(R.string.home_control_panel), getString(R.string.home_control_panel_body)) { DashboardActivity.open(this, "overview") },
             design.actionTile(Icon.Folder, getString(R.string.home_files), getString(R.string.home_files_body), tone = Tone.Primary) { DashboardActivity.open(this, "files") },
-            design.actionTile(Icon.Sparkle, getString(R.string.home_ai), getString(R.string.home_ai_body)) { DashboardActivity.open(this, "ai") },
-            design.actionTile(Icon.Layers, getString(R.string.home_deploys), getString(R.string.home_deploys_body)) { DashboardActivity.open(this, "deploys") },
-            design.actionTile(Icon.Nodes, getString(R.string.home_phones), getString(R.string.home_phones_body)) { DashboardActivity.open(this, "cluster") },
-            design.actionTile(Icon.Camera, getString(R.string.home_camera), getString(R.string.home_camera_body)) { DashboardActivity.open(this, "camera") },
-        ))
-        val cameraGroup = design.group(page)
-        camera = design.switchRow(Icon.Camera, getString(R.string.home_camera_toggle), getString(R.string.home_camera_toggle_body),
-            CameraService.instance != null) { toggleCamera() }
-        cameraGroup.item(camera.view)
-
-        page.addView(design.header(getString(R.string.home_tools), getString(R.string.home_tools_body)))
-        design.grid(page, listOf(
-            design.actionTile(Icon.Dock, getString(R.string.home_dock), getString(R.string.home_dock_body), tone = Tone.Primary, action = { openModule("dock", getString(R.string.home_dock)) { DockActivity.open(this) } }),
-            design.actionTile(Icon.Keypad, getString(R.string.home_macropads), getString(R.string.home_macropads_body), tone = Tone.Primary, action = { openModule("macropads", getString(R.string.home_macropads)) { MacroPadActivity.open(this) } }),
+            design.actionTile(Icon.Layers, getString(R.string.home_modules), getString(R.string.home_modules_body), tone = Tone.Primary) { startActivity(Intent(this, ModulesActivity::class.java)) },
         ))
 
         if (savedInstanceState == null) design.enter(page)
@@ -170,14 +155,6 @@ class MainActivity : MobileActivity() {
         refresh()
     }
 
-    /** Optional modules install on first use; existing installs already have them. */
-    private fun openModule(id: String, name: String, open: () -> Unit) {
-        if (cfg.moduleInstalled(id)) return open()
-        design.confirm(getString(R.string.module_install_title, name),
-            getString(R.string.module_install_body), getString(R.string.module_install_action)) {
-            cfg.setModuleInstalled(id, true); open()
-        }
-    }
 
     private fun buildHero(): LinearLayout {
         heroBg = design.shape(p.surfaceHigh, Shape.LG)
@@ -330,31 +307,10 @@ class MainActivity : MobileActivity() {
         s.show()
     }
 
-    private fun toggleCamera() {
-        if (CameraService.instance != null) CameraService.stop(this)
-        else {
-            val permissions = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
-            if (permissions.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) armCamera()
-            else requestPermissions(permissions, 2)
-        }
-        ui.postDelayed(::refresh, 400)
-    }
-
-    private fun armCamera() {
-        cfg.cameraEnabled = true
-        try { CameraService.arm(this) } catch (e: Exception) { design.snackbar(getString(R.string.home_camera_error, e.message.orEmpty()), long = true) }
-    }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) Updater.checkAvailabilityAsync(this)
-        if (requestCode == 2) {
-            if (grantResults.size == 2 && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) armCamera()
-            else design.snackbar(getString(R.string.home_camera_permission), getString(R.string.common_settings), long = true) {
-                startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$packageName")))
-            }
-            refresh()
-        }
     }
 
     override fun onResumeUnlocked() {
@@ -500,7 +456,6 @@ class MainActivity : MobileActivity() {
         connect.setVisibleIfChanged(address != null)
         noAddress.setVisibleIfChanged(address == null)
         if (address != null) url.setTextIfChanged(address)
-        if (camera.checked != (CameraService.instance != null)) camera.set(CameraService.instance != null)
         val jobError = Jobs.error
         jobBanner.view.setVisibleIfChanged(Jobs.running || jobError != null)
         if (Jobs.running) {

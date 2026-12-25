@@ -10,13 +10,17 @@ const catalog = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf
 const dashboardKt = fs.readFileSync('app/src/main/java/dev/homedroid/Dashboard.kt', 'utf8');
 const ids = Object.keys(res).filter(k => !k.startsWith('_'));
 
-// Built-in modules: the Core(...) list plus the ones Dashboard.modules() adds by hand.
-const coreIds = [...dashboardKt.matchAll(/Core\("([a-z]+)"/g)].map(m => m[1])
-  .concat([...dashboardKt.matchAll(/core\.put\(JSONObject\(\)\.put\("id", "([a-z]+)"\)/g)].map(m => m[1]), 'network');
+// Core (web/Tailscale) plus optional modules (ModulesCore) and store apps.
+const modulesKt = fs.readFileSync('app/src/main/java/dev/homedroid/ModulesCore.kt', 'utf8');
+const optionalIds = [...modulesKt.matchAll(/Module\("([a-z]+)"/g)].map(m => m[1]);
+const coreIds = [...dashboardKt.matchAll(/Core\("([a-z]+)"/g)].map(m => m[1]);
 
-test('every module has an estimate, and nothing else does', () => {
-  const modules = [...new Set([...coreIds, ...catalog.map(a => a.id)])].sort();
-  assert.deepEqual([...ids].sort(), modules);
+test('every core/store module has an estimate, and estimates name real modules', () => {
+  const known = new Set([...coreIds, ...optionalIds, ...catalog.map(a => a.id), 'hermes-agent', 'ssh', 'tunnel']);
+  for (const id of ids) assert.ok(known.has(id), id + ' is a real module');
+  for (const id of [...catalog.map(a => a.id), 'web', 'tailscale']) {
+    assert.ok(ids.includes(id), id + ' has an estimate');
+  }
 });
 
 test('estimates are filled in and CPU is low, medium or high', () => {

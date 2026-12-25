@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.15",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Uma única seção Módulos no app e no painel: núcleo mínimo (servidor, Loja, online) e todo o resto instalável num lugar só, com instalar/remover, estado e explicação. Nada removido em definitivo; quem já usa mantém tudo e remover mantém os dados.",
+        "Mais recursos viraram módulos: IA/Hermes/rotinas, cluster, DNS dinâmico, domínios e túnel, deploys, documentos, bancos de dados, firewall, diagnósticos, backup, terminal e SSH, Wake on LAN, ferramentas de rede, MCP, e-mail, IPCam e bloqueio do app. Sem instalar, o serviço não roda."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "One Modules section in the app and dashboard: a minimal core (server, store, online) and everything else installable in one place, with install/remove, state and a short explanation. Nothing is deleted for good; existing users keep everything and removing keeps the data.",
+        "More features became modules: AI/Hermes/routines, cluster, dynamic DNS, domains and tunnel, deployments, documents, databases, firewall, diagnostics, backup, terminal and SSH, Wake on LAN, network tools, MCP, mail, IPCam and app lock. Not installed means not running."
+      ]
+    }
+  },
+  {
     "version": "2.0.14",
     "pt": {
       "title": "ServerDroid — Heitor",

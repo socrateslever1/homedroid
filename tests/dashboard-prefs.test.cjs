@@ -200,10 +200,11 @@ test('font choices, layouts and appearance attributes all have CSS behind them',
   assert.match(html, /--fs: var\(--fscale\)/);
   assert.doesNotMatch(html.split('</style>')[0], /url\(['"]?(?:https?:|data:|\/\/)/); // no external or data: assets: the CSP forbids them
 });
-test('navigation groups and reserved slots are in place for new pages', () => {
+test('navigation groups hold only the lean core; modules live in the Modules section', () => {
   const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual([...nav.matchAll(/class="ng(?: solo)?" data-group="(\w+)"/g)].map(m => m[1]), ['overview', 'apps', 'data', 'network', 'devices', 'intelligence', 'system']);
-  for (const slot of ['pipelines', 'Databases', 'Documents', 'Domains', 'Request logs', 'Dynamic DNS', 'Firewall', 'Desktop', 'MCP']) assert.ok(nav.includes(slot), 'slot ' + slot);
+  assert.deepEqual([...nav.matchAll(/class="ng(?: solo)?" data-group="(\w+)"/g)].map(m => m[1]), ['overview', 'apps', 'data', 'system']);
+  for (const slot of ['Modules', 'Files', 'Settings']) assert.ok(nav.includes(slot), 'slot ' + slot);
+  assert.ok(html.includes('id="modOptional"'), 'optional modules in the single Modules section');
   assert.match(script, /How to add a page/); assert.match(html, /id="ovGrid"/);
   for (const id of ['ovHealth', 'ovStats', 'ovReach', 'ovSvcHead', 'ovServices', 'ovSub']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /id="customize"/); assert.match(html, /id="saver"/); assert.match(html, /id="inspector"/);
