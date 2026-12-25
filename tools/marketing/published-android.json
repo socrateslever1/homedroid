@@ -2,36 +2,36 @@
  {
   "assets": [
    {
-    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-arm64-v8a.apk",
-    "digest": "sha256:2952cf4be29200480c3650a07784ba5887349e7df27ae31e270911e734244eaa",
-    "name": "serverdroid-2.0.11-arm64-v8a.apk",
-    "size": 50334483,
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-arm64-v8a.apk",
+    "digest": "sha256:a6cd6eaa17c92a26254a9d09bd851fec928f4e054ab54a552e8ba05526b5e958",
+    "name": "serverdroid-2.0.12-arm64-v8a.apk",
+    "size": 50367211,
     "state": "uploaded"
    },
    {
-    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-armeabi-v7a.apk",
-    "digest": "sha256:87c3caff91e062ab02501f6006f27664cb91ec1e02278fea69bed25dd8901be2",
-    "name": "serverdroid-2.0.11-armeabi-v7a.apk",
-    "size": 53346221,
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-armeabi-v7a.apk",
+    "digest": "sha256:af9a5b5df567f55582b2ffbb071937361186efbb411e544e5270f0d27d9b0c06",
+    "name": "serverdroid-2.0.12-armeabi-v7a.apk",
+    "size": 53378941,
     "state": "uploaded"
    },
    {
-    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-universal.apk",
-    "digest": "sha256:b364983a67be31ab3abce9bd321b57e83caaa53904213888e67aa7a2c47d0161",
-    "name": "serverdroid-2.0.11-universal.apk",
-    "size": 154671519,
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-universal.apk",
+    "digest": "sha256:b7671c39a76b68b044322eea5fd7abfd135d767f382130a8f41d9b420fd5458a",
+    "name": "serverdroid-2.0.12-universal.apk",
+    "size": 154704243,
     "state": "uploaded"
    },
    {
-    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/serverdroid-2.0.11-x86_64.apk",
-    "digest": "sha256:881e0c9f874d51e524f1bf18edcc18f8232a69d1708bf177a7eaab2cb2aced77",
-    "name": "serverdroid-2.0.11-x86_64.apk",
-    "size": 54847475,
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/serverdroid-2.0.12-x86_64.apk",
+    "digest": "sha256:edf7d67a90fc3a8aa62118360a390c4e45eeecdeb4086c26239391d267cd05b2",
+    "name": "serverdroid-2.0.12-x86_64.apk",
+    "size": 54880195,
     "state": "uploaded"
    },
    {
-    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.11/SHA256SUMS",
-    "digest": "sha256:850262f97b87165a6cfeb69bfbf3b7cc27bfaa0b0c21a605b2cc685522d64f75",
+    "browser_download_url": "https://github.com/socrateslever1/homedroid/releases/download/v2.0.12/SHA256SUMS",
+    "digest": "sha256:b7aadc9d72449987cd6ce3a6b29a3b7876a308c76b975f4447f161b5600e5905",
     "name": "SHA256SUMS",
     "size": 846,
     "state": "uploaded"
@@ -39,6 +39,6 @@
   ],
   "draft": false,
   "prerelease": false,
-  "tag_name": "v2.0.11"
+  "tag_name": "v2.0.12"
  }
 ]

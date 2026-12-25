@@ -1,5 +1,22 @@
 [
   {
+    "version": "2.0.13",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "n8n da loja atualizado para a 3.7.6, que corrige as falhas de segurança que o n8n avisou em 23/12/2026 (a 3.6.8 era afetada). Quem já tem o n8n instalado vê a atualização em Módulos, no painel web; os fluxos e a conta são preservados.",
+        "README e registro da versão publicada atualizados para a 2.0.12."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "The store's n8n moves to 3.7.6, which fixes the security issues n8n announced on 23 December 2026 (3.6.8 was affected). If n8n is already installed, the update shows in Modules on the web dashboard; workflows and the account are kept.",
+        "README and the published-release record updated to 2.0.12."
+      ]
+    }
+  },
+  {
     "version": "2.0.12",
     "pt": {
       "title": "ServerDroid — Heitor",
