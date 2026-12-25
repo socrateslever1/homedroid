@@ -127,7 +127,7 @@
     <string name="module_desktop">Desktop &amp; webcam</string>
     <string name="module_desktop_body">Pair the PC companion and use this phone as a webcam.</string>
     <string name="module_repeater">Wi-Fi repeater</string>
-    <string name="module_repeater_body">Share this phone's internet over its own Wi-Fi network.</string>
+    <string name="module_repeater_body">Share this phone\'s internet over its own Wi-Fi network.</string>
     <string name="module_solver">Cloudflare solver</string>
     <string name="module_solver_body">Passes Cloudflare checks for Prowlarr on this phone.</string>
     <string name="module_ai">AI, Hermes &amp; routines</string>

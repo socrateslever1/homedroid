@@ -429,7 +429,7 @@ class Domains(
                 resolve(d.getJSONObject("target")),
             )
         }
-        val config = DomainsCore.caddyConfig(sites, if (cfg.moduleInstalled("firewall")) FirewallCore.caddyRules(firewall()) else emptyList(), accessLog.path)
+        val config = DomainsCore.caddyConfig(sites, if (cfg.moduleInstalled("firewall")) FirewallCore.caddyRules(firewall()) else null, accessLog.path)
         val oldConfig = managed.takeIf { it.exists() }?.readText()
         val oldCaddyfile = paths.caddyfile.takeIf { it.exists() }?.readText() ?: return "There's no Caddyfile yet"
         val caddyfile = DomainsCore.ensureCaddyfile(oldCaddyfile)

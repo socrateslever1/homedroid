@@ -14,7 +14,11 @@ import java.util.Locale
 
 /** Phone settings, grouped by topic; edits happen in bottom sheets and apply when saved. */
 class SettingsActivity : MobileActivity() {
-    companion object { const val EXTRA_FOCUS = "focus" }
+    companion object {
+        const val EXTRA_FOCUS = "focus"
+        private const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
+        private const val REQUEST_REPEATER = 77
+    }
     private lateinit var cfg: Config
     private val p get() = design.p
     private val ui = Handler(Looper.getMainLooper())
@@ -764,11 +768,6 @@ class SettingsActivity : MobileActivity() {
             true
         }
         save
-    }
-
-    private companion object {
-        const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
-        const val REQUEST_REPEATER = 77
     }
 
     override fun onDestroy() { ui.removeCallbacksAndMessages(null); super.onDestroy() }
