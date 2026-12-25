@@ -34,6 +34,11 @@ test('n8n is a pinned, preconfigured OCI app with assisted setup copy', () => {
   assert.deepEqual(a.arches, ['arm64','amd64']);
   assert.equal(a.update.kind, 'oci');
   assert.match(a.images.server, /^docker\.n8n\.io\/n8nio\/n8n:\d+\.\d+\.\d+$/);
+  // Avisos do n8n de 23/12/2026 (GHSA-35pc-7m6h-6c56 e mais seis): a linha 3.x só está
+  // corrigida a partir de 3.7.5 (estável) ou 3.8.1 (beta). Não voltar para uma imagem afetada.
+  const [maj, min, pat] = a.images.server.split(':').pop().split('.').map(Number);
+  const patched = maj > 3 || (maj === 3 && (min > 8 || (min === 8 && pat >= 1) || (min === 7 && pat >= 5)));
+  assert.ok(patched, `n8n ${a.images.server} is below the patched 3.7.5 / 3.8.1`);
   assert.equal(a.services.length, 1);
   const svc = a.services[0];
   assert.equal(svc.image, 'server');

@@ -740,7 +740,7 @@
       "amd64"
     ],
     "images": {
-      "server": "docker.n8n.io/n8nio/n8n:3.6.8"
+      "server": "docker.n8n.io/n8nio/n8n:3.7.6"
     },
     "install": "true",
     "uninstall": "true",
