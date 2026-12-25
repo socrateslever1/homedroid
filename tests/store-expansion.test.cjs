@@ -71,6 +71,10 @@ test('OCI pins stay at or above security-patched floors (audit 25/12/2026)', () 
   assert.equal(immich.update.kind, 'oci');
   assert.match(immich.images.server, /^ghcr\.io\/immich-app\/immich-server:v\d+\.\d+\.\d+$/);
   assert.ok(atLeast(ver(immich.images.server), [3, 4, 3]), `immich ${immich.images.server} below patched 3.4.3`);
+  // Teto: a 4.x exige migração do Postgres (imagem 19-vectorchord...-upgrade + /cache).
+  // Bump só de tag para 4.x sem caminho de migração testado deve falhar aqui; remover
+  // este teto junto com a migração.
+  assert.ok(ver(immich.images.server)[0] < 4, `immich ${immich.images.server}: 4.x requires the tested Postgres migration first`);
   // Seerr 3.5.2 corrige os avisos de 16/11/2026 (ex.: GHSA-849x-56wc-5rrv, alto,
   // image-proxy sem autenticação); afetadas eram <= 3.5.1.
   const seerr = apps.find(a => a.id === 'seerr');

@@ -6,7 +6,7 @@ What changed in each ServerDroid release, newest first. Each release also has fu
 ## 2.0.13 — Auditoria da loja: Immich e n8n corrigidos
 
 - **Auditoria das imagens OCI da loja** (25/12/2026): todos os pinos conferidos contra as versões estáveis atuais e os avisos de segurança dos projetos. Só o Immich estava defasado/vulnerável; Seerr já estava corrigido e o n8n já tinha subido no PR #17.
-- **Immich 3.2.4 → 3.4.3:** a 3.4.3 corrige CVE crítica de execução remota de código via exiftool ao enviar arquivos. Atualização pelo caminho normal da loja, dados preservados. **Immich 4.x registrado como pendente:** mudança grande com migração do Postgres, que precisa de caminho testado antes de trocar o pino.
+- **Immich 3.2.4 → 3.4.3:** a 3.4.3 corrige CVE crítica de execução remota de código via exiftool ao enviar arquivos. Atualização pelo caminho normal da loja, dados preservados (migração de schema na primeira subida, sem volta: backup antes de aplicar). **Immich 4.x registrado como pendente:** mudança grande com migração do Postgres, que precisa de caminho testado antes de trocar o pino.
 - **Seerr conferido em 3.5.2** (corrige os avisos de 16/11/2026; estável mais recente), sem troca.
 - **n8n 3.7.6 publicado nesta versão** (PR #17): fora das versões afetadas pelos sete avisos de 23/12/2026.
 - Testes anti-regressão de piso de segurança para Immich (≥ 3.4.3), Seerr (≥ 3.5.2) e n8n (linha corrigida).
