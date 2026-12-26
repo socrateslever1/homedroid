@@ -118,7 +118,11 @@ object PublishCore {
             // The quick address already fronts this exact target through the
             // Caddy listener, so no port or folder path is appended.
             Reach.QUICK -> quickUrl?.takeIf { parseQuickUrl(it) == it }
-            Reach.DOMAIN -> DomainsCore.host(domainHost.orEmpty())?.let { "https://$it$suffix" }
+            // A named domain serves the folder itself as its document root
+            // (Domains.resolve), so the address is the domain root, like QUICK.
+            Reach.DOMAIN -> DomainsCore.host(domainHost.orEmpty())?.let {
+                "https://$it" + if (suffix.isEmpty()) "" else "/"
+            }
         }
     }
 

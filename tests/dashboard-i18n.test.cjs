@@ -57,3 +57,9 @@ test('language microcopy is concise and uses the actual default',()=>{
   assert.match(dashboard,/LocaleCore\.effective\(cfg\.language/);
   assert.match(dashboard,/lastUpdateTime\}-\$language/);
 });
+test('home server toggle is Portuguese in both states',()=>{
+  const pt=render();
+  const fn=pt.slice(pt.indexOf('function renderHomeServer'),pt.indexOf('async function renderSettings'));
+  assert.match(fn,/h\.mode \? 'Desligar' : 'Ligar servidor em casa'/);
+  assert.doesNotMatch(fn,/'Turn off'|'Turn on home server'/);
+});

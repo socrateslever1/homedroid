@@ -203,7 +203,10 @@ object SignedWebUpdates {
         require(SignedWebUpdateCore.validChannel(channel) && SignedWebUpdateCore.validDomain(domain)) {
             "Signed update spec is incomplete"
         }
-        val pt = ctx.resources.configuration.locales[0].language == "pt"
+        // The service context carries the phone's locale, not the language
+        // chosen in the app, and these messages are shown in the app.
+        val pt = LocaleCore.effective(Config(ctx).language, ctx.resources.configuration.locales[0]) ==
+            LocaleCore.PORTUGUESE_BRAZIL
         val installed = readStamp(alpine, app)
         val now = System.currentTimeMillis() / 1000
         last[app.id] = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CHECKING, installed?.take(12), checkedAt = now)
@@ -327,22 +330,43 @@ object SignedWebUpdates {
             Jobs.phase(StoreUpdateCore.Phase.VERIFY_LIVE)
             val stageDir = File(base(alpine, app), stage)
             var serves = false
+            // The server stopping (installer.shutdownNow) interrupts the wait.
+            // The new package was never verified, so it is rolled back like a
+            // failed check instead of staying installed as if it were current.
+            var interrupted = false
             if (wasRunning) {
                 val deadline = System.nanoTime() + StoreUpdateCore.LIVE_VERIFY_DEADLINE_MS * 1_000_000
-                while (System.nanoTime() < deadline) {
-                    if (servesStaged(app, stageDir)) { serves = true; break }
-                    Thread.sleep(1_000)
+                try {
+                    while (System.nanoTime() < deadline) {
+                        if (servesStaged(app, stageDir)) { serves = true; break }
+                        Thread.sleep(1_000)
+                    }
+                } catch (_: InterruptedException) {
+                    interrupted = true
+                    // Clear the flag so the rollback script can still run.
+                    Thread.interrupted()
                 }
             }
             when (StoreUpdateCore.liveDecision(wasRunning, serves)) {
                 StoreUpdateCore.LiveDecision.ROLLBACK -> {
                     Jobs.phase(StoreUpdateCore.Phase.ROLLBACK)
                     var rollbackRc = -1
-                    hooks.pause()
+                    // While the server is stopping its daemons are going down
+                    // anyway: switch back without pausing or resuming them.
+                    if (!interrupted) hooks.pause()
                     try {
                         rollbackRc = runScript(ctx, alpine, app, manifest, "rollback",
                             mapOf("SW_TARGET" to old!!), StoreUpdateCore.SWITCH_DEADLINE_MS, pt).first
-                    } finally { hooks.resume() }
+                    } finally {
+                        if (!interrupted) hooks.resume()
+                    }
+                    if (interrupted) {
+                        Thread.currentThread().interrupt()
+                        throw UpdateFailure(StoreUpdateCore.Failure.LIVE,
+                            if (rollbackRc == 0) StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.LIVE, app.name, pt)
+                            else if (pt) "O servidor parou durante a atualização de ${app.name} e não foi possível voltar para a versão anterior. Toque em Atualizar para tentar de novo."
+                            else "The server stopped during the ${app.name} update and returning to the previous version failed. Tap Update to try again.")
+                    }
                     // Drop the bad stage so a retry downloads afresh instead
                     // of reusing the package that just failed live.
                     runCatching {

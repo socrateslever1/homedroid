@@ -180,13 +180,24 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         return p.exitValue()
     }
 
+    /**
+     * SIGTERM to the whole group, a grace period, then SIGKILL to whatever of
+     * the group is still alive — even when the direct process (the setsid
+     * wrapper) already exited, because the traced guest script can outlive it
+     * and keep writing install files after the queue moves on.
+     */
     private fun killGroup(pgid: Int, p: Process) {
-        fun signal(sig: Int) {
-            if (pgid > 0) runCatching { android.system.Os.kill(-pgid, sig) }
-        }
+        fun signal(sig: Int): Boolean =
+            pgid > 0 && runCatching { android.system.Os.kill(-pgid, sig) }.isSuccess
+        val graceEnds = System.nanoTime() + GROUP_GRACE_MS * 1_000_000
         signal(android.system.OsConstants.SIGTERM)
-        if (!runCatching { p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) }.getOrDefault(false)) {
-            signal(android.system.OsConstants.SIGKILL)
+        runCatching { p.waitFor(GROUP_GRACE_MS, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        // Signal 0 only checks that some member of the group still exists.
+        while (System.nanoTime() < graceEnds && signal(0)) {
+            if (runCatching { Thread.sleep(100) }.isFailure) break
+        }
+        signal(android.system.OsConstants.SIGKILL)
+        if (p.isAlive) {
             runCatching { p.destroyForcibly() }
             runCatching { p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) }
         }
@@ -385,6 +396,8 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
     companion object {
         private const val BRANCH = "3.24"
         private const val VERSION = "3.24.2"
+        /** How long a timed-out script group gets after SIGTERM before SIGKILL. */
+        private const val GROUP_GRACE_MS = 5_000L
 
         @Volatile
         private var cachedSeccomp: Boolean? = null

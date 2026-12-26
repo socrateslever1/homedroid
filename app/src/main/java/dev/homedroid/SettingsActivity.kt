@@ -478,6 +478,9 @@ class SettingsActivity : MobileActivity() {
         val actions = FlowLayout(this, design.dp(Space.SM), design.dp(Space.SM))
         if (!cfg.homeServerMode) {
             actions.addView(design.button(getString(R.string.home_enable), ButtonKind.Filled, Icon.Home) {
+                // The sheet stays open after the first tap: a second tap must
+                // not overwrite the switches saved from before the mode.
+                if (cfg.homeServerMode) return@button
                 cfg.homeServerPrior = cfg.homeSwitches
                 cfg.homeSwitches = HomeServerCore.enable(cfg.homeSwitches)
                 cfg.homeServerMode = true
@@ -490,6 +493,7 @@ class SettingsActivity : MobileActivity() {
             })
         } else {
             actions.addView(design.button(getString(R.string.home_disable), ButtonKind.Outlined, Icon.Power) {
+                if (!cfg.homeServerMode) return@button
                 cfg.homeSwitches = HomeServerCore.disable(cfg.homeSwitches, cfg.homeServerPrior)
                 cfg.homeServerPrior = null
                 cfg.homeServerMode = false

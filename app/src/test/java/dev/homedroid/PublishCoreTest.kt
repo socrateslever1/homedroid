@@ -70,7 +70,7 @@ class PublishCoreTest {
             PublishCore.address(PublishCore.Reach.QUICK, folder, 8080, null, null, null,
                 "https://calm-river-42.trycloudflare.com", null))
         assertNull(PublishCore.address(PublishCore.Reach.QUICK, app, 5678, null, null, null, null, null))
-        assertEquals("https://blog.example.com/blog/",
+        assertEquals("https://blog.example.com/",
             PublishCore.address(PublishCore.Reach.DOMAIN, folder, 8080, null, null, null, null, "Blog.Example.com"))
         assertNull(PublishCore.address(PublishCore.Reach.DOMAIN, app, 5678, null, null, null, null, "not a host"))
     }

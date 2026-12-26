@@ -876,9 +876,18 @@ class Dashboard(private val ctx: Context) {
             PublishCore.Reach.DOMAIN -> {
                 val host = DomainsCore.host(body.optString("host"))
                     ?: return Response.error(400, "Enter a domain name like blog.example.com")
+                val webWasOn = cfg.webEnabled
                 cfg.webEnabled = true
                 val saved = domains.publishDomain(host, target)
-                if (saved.status !in 200..299) return saved
+                if (saved.status !in 200..299) {
+                    cfg.webEnabled = webWasOn
+                    return saved
+                }
+                // Web hosting serves the domain: when this publish turned it
+                // on, start Caddy now instead of waiting for a later restart.
+                if (!webWasOn) {
+                    if (ServerService.running) ServerService.restart(ctx) else ServerService.start(ctx)
+                }
                 result(PublishCore.address(reach, target, port, null, null, null, null, host),
                     if (cfg.tunnelToken.isEmpty()) "named-tunnel" else null)
             }

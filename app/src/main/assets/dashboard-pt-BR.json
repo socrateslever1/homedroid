@@ -2722,6 +2722,10 @@
       "Um toque liga reiniciar ao ligar, alertas de saúde e recuperação, e mantém o celular acordado no carregador. Nada fica público. A bateria sem restrição é permitida no próprio celular (Configurações → Servidor em casa)."
     ],
     [
+      "h.mode ? 'Turn off' :",
+      "h.mode ? 'Desligar' :"
+    ],
+    [
       "'Turn on home server'",
       "'Ligar servidor em casa'"
     ],
