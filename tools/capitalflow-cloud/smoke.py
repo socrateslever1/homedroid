@@ -27,7 +27,6 @@ with tempfile.TemporaryDirectory() as tmp:
     update_lines[download[0]] = '  cp /recipe/update.tar.gz "$archive"; code=200'
     update = "\n".join(update_lines)
     (root/"update.sh").write_text(update)
-    (root/"rollback.sh").write_text(update.replace('cmp -s "$stage/served-version" "$stage/site/version.json"', 'false'))
     version = json.dumps({"buildId":"aaaaaaaaaaaa-test-12345678"}).encode()
     with tarfile.open(archive, "r:gz") as src, tarfile.open(root/"update.tar.gz", "w:gz") as dst:
         for member in src:
@@ -75,13 +74,26 @@ try:
         assert e.code==404
     current=(base/"current").resolve()
     env={**os.environ,**json.loads(pathlib.Path("/recipe/update-env.json").read_text())}
-    corrupt={**env,"SW_DIGEST":"0"*64}
-    assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/update.sh").read_text()],env=corrupt).returncode != 0
+    script=pathlib.Path("/recipe/update.sh").read_text()
+    def run_mode(mode,extra=None):
+        return subprocess.run(["sh","-euc",script],env={**env,"SW_MODE":mode,**(extra or {})},
+                              capture_output=True,text=True)
+    corrupt={**env,"SW_DIGEST":"0"*64,"SW_MODE":"prepare"}
+    assert subprocess.run(["sh","-euc",script],env=corrupt).returncode != 0
     assert (base/"current").resolve()==current
-    assert subprocess.run(["sh","-euc",pathlib.Path("/recipe/rollback.sh").read_text()],env=env).returncode != 0
+    # Prepare beside the running version; current must not move yet.
+    prep=run_mode("prepare"); assert prep.returncode==0, prep.stderr
+    stage=[l.split("=",1)[1] for l in prep.stdout.splitlines() if l.startswith("SD_STAGE=")][0]
     assert (base/"current").resolve()==current
-    subprocess.run(["sh","-euc",pathlib.Path("/recipe/update.sh").read_text()],env=env,check=True)
+    # Retry reuses the prepared package (retomada).
+    again=run_mode("prepare"); assert "SD_REUSED=1" in again.stdout
+    # Switch atomically, then roll back and switch again.
+    sw=run_mode("switch",{"SW_STAGE":stage}); assert sw.returncode==0, sw.stderr
+    old=[l.split("=",1)[1] for l in sw.stdout.splitlines() if l.startswith("SD_OLD=")][0]
     assert (base/"current").resolve()!=current and current.is_dir()
+    rb=run_mode("rollback",{"SW_TARGET":old}); assert rb.returncode==0, rb.stderr
+    assert (base/"current").resolve()==current
+    sw=run_mode("switch",{"SW_STAGE":stage}); assert sw.returncode==0, sw.stderr
     assert (base/"current/production-build").read_text().strip()==env["SW_BUILD"]
     with urllib.request.urlopen("http://127.0.0.1:3005/version.json",timeout=3) as response:
         assert json.load(response)["buildId"]==env["SW_BUILD"]

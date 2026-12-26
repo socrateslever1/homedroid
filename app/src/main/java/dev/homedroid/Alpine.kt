@@ -117,10 +117,13 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
      * If an apk script fails with a TLS trust error (#28), the rootfs trust is repaired
      * ([repairTrust]) and the script runs once more.
      */
-    fun run(script: String, log: (String) -> Unit, env: Map<String, String> = emptyMap()): Int {
+    fun run(
+        script: String, log: (String) -> Unit, env: Map<String, String> = emptyMap(),
+        timeoutMs: Long = 0,
+    ): Int {
         val seen = StringBuilder()
         val tee: (String) -> Unit = { line -> if (seen.length < 64 * 1024) seen.append(line).append('\n'); log(line) }
-        var rc = runOnce(script, tee, env)
+        var rc = runOnce(script, tee, env, timeoutMs)
         var stage = 0
         while (rc != 0 && stage < 2 && AlpineTrustCore.runsApk(script) &&
             AlpineTrustCore.isTlsTrustError(seen.toString())
@@ -128,21 +131,69 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
             stage++
             if (!repairTrust(stage, log)) continue
             seen.setLength(0)
-            rc = runOnce(script, tee, env)
+            rc = runOnce(script, tee, env, timeoutMs)
         }
         return rc
     }
 
-    private fun runOnce(script: String, log: (String) -> Unit, env: Map<String, String>): Int {
-        val pb = ProcessBuilder(command(listOf("/bin/sh", "-euc", script), env))
+    /**
+     * Runs one guest script. With [timeoutMs] > 0 the script runs in its own
+     * session and the whole process group is terminated (SIGTERM, grace,
+     * SIGKILL) when the deadline passes, returning 124 — a hung download or
+     * extractor can no longer pin the installer queue (and every store
+     * button) forever. Interruption (service stopping) also kills the group.
+     */
+    private fun runOnce(
+        script: String, log: (String) -> Unit, env: Map<String, String>, timeoutMs: Long = 0,
+    ): Int {
+        val argv = command(listOf("/bin/sh", "-euc", script), env)
+        val pb = ProcessBuilder(if (timeoutMs > 0) Setsid.prefix + argv else argv)
             .directory(paths.home)
             .redirectErrorStream(true)
         pb.environment().putAll(processEnv())
         val p = pb.start()
         p.outputStream.close()
-        p.inputStream.bufferedReader().forEachLine(log)
-        return p.waitFor()
+        if (timeoutMs <= 0) {
+            p.inputStream.bufferedReader().forEachLine(log)
+            return p.waitFor()
+        }
+        val pgid = Setsid.groupOf(pidOf(p))
+        val reader = Thread {
+            runCatching { p.inputStream.bufferedReader().forEachLine(log) }
+        }.apply { isDaemon = true; name = "alpine-run-reader"; start() }
+        val finished = try {
+            p.waitFor(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        } catch (e: InterruptedException) {
+            killGroup(pgid, p)
+            reader.join(2_000)
+            Thread.currentThread().interrupt()
+            log("interrompido: processo encerrado")
+            return 130
+        }
+        if (!finished) {
+            log("tempo limite de ${timeoutMs / 1000}s atingido; encerrando o processo")
+            killGroup(pgid, p)
+            reader.join(2_000)
+            return 124
+        }
+        reader.join(5_000)
+        return p.exitValue()
     }
+
+    private fun killGroup(pgid: Int, p: Process) {
+        fun signal(sig: Int) {
+            if (pgid > 0) runCatching { android.system.Os.kill(-pgid, sig) }
+        }
+        signal(android.system.OsConstants.SIGTERM)
+        if (!runCatching { p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) }.getOrDefault(false)) {
+            signal(android.system.OsConstants.SIGKILL)
+            runCatching { p.destroyForcibly() }
+            runCatching { p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) }
+        }
+    }
+
+    private fun pidOf(p: Process): Int =
+        Regex("""pid=(\d+)""").find(p.toString())?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
     /**
      * Recovery after apk could not verify the mirror's certificate. Stage 1 adds Android's own

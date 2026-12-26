@@ -7,10 +7,10 @@ test('CapitalFlow update script is valid shell and fails closed before switching
   const script = read('app/src/main/assets/signed-web-update.sh'); // common signed driver
   assert.equal(spawnSync('sh',['-n'],{input:script}).status,0);
   assert.ok(script.indexOf('sha256sum -c -') < script.indexOf('tar -xzf'));
-  assert.ok(script.indexOf('caddy validate') < script.indexOf('switched=1'));
+  assert.ok(script.indexOf('caddy validate') < script.lastIndexOf('SD_STAGE='));
   assert.match(script,/trap cleanup EXIT/);
-  assert.match(script,/cmp -s "\$stage\/served-version"/);
-  assert.match(script,/ln -s "\$old" "\$next" && mv -Tf/);
+  assert.match(script,/SW_MODE/); assert.match(script,/SD_STAGE=/); assert.match(script,/atomic_switch/);
+  assert.match(script,/mv -Tf "\$next" "\$base\/current"/);
 });
 test('stable publishing verifies production and CI before the isolated signing job', () => {
   const wf = read('.github/workflows/capitalflow-stable.yml');

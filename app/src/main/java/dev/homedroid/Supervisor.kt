@@ -37,14 +37,57 @@ class Supervisor(private val paths: Paths, specs: List<Spec>) {
         @Volatile private var pgid = 0
         @Volatile private var stopping = false
         @Volatile private var restartRequested = false
+        @Volatile private var paused = false
+        private val pauseLock = Object()
         private var thread: Thread? = null
 
         fun start() {
+            if (thread?.isAlive == true) return
             thread = Thread(::loop, "sv-${spec.name}").apply { isDaemon = true; start() }
+        }
+
+        val isPaused get() = paused
+
+        /**
+         * Gracefully stops this daemon only (SIGTERM to its group) and holds
+         * it down until [resume] — used while a store update swaps its files,
+         * so nothing is replaced under a running process and other apps keep
+         * serving. [awaitPaused] bounds the wait; the group is SIGKILLed if
+         * the grace period passes, exactly like a full supervisor stop.
+         */
+        fun pause() {
+            paused = true
+            log.add("! pause requested (update)")
+            if (!killGroup(SIGTERM)) process?.destroy()
+            thread?.interrupt()
+        }
+
+        fun awaitPaused(ms: Long): Boolean {
+            val deadline = SystemClock.elapsedRealtime() + ms
+            while (SystemClock.elapsedRealtime() < deadline) {
+                if (process == null && state == State.STOPPED) return true
+                try { Thread.sleep(50) } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt(); return false
+                }
+            }
+            killGroup(SIGKILL)
+            process?.takeIf { it.isAlive }?.destroyForcibly()
+            return process == null
+        }
+
+        fun resume() {
+            val was = paused
+            paused = false
+            synchronized(pauseLock) { pauseLock.notifyAll() }
+            if (was) log.add("! resume requested (update)")
+            thread?.interrupt()
+            if (!stopping) start()
         }
 
         fun signalStop() {
             stopping = true
+            paused = false
+            synchronized(pauseLock) { pauseLock.notifyAll() }
             if (!killGroup(SIGTERM)) process?.destroy()
             thread?.interrupt()
         }
@@ -76,6 +119,16 @@ class Supervisor(private val paths: Paths, specs: List<Spec>) {
         private fun loop() {
             var backoff = MIN_BACKOFF_MS
             while (!stopping) {
+                if (paused) {
+                    state = State.STOPPED
+                    synchronized(pauseLock) {
+                        while (paused && !stopping) {
+                            try { pauseLock.wait(1_000) } catch (_: InterruptedException) { }
+                        }
+                    }
+                    if (stopping) break
+                    backoff = MIN_BACKOFF_MS
+                }
                 val t0 = SystemClock.elapsedRealtime()
                 val rc = try {
                     runOnce()
@@ -84,6 +137,17 @@ class Supervisor(private val paths: Paths, specs: List<Spec>) {
                     -1
                 }
                 if (stopping) break
+                if (paused) {
+                    state = State.STOPPED
+                    synchronized(pauseLock) {
+                        while (paused && !stopping) {
+                            try { pauseLock.wait(1_000) } catch (_: InterruptedException) { }
+                        }
+                    }
+                    if (stopping) break
+                    backoff = MIN_BACKOFF_MS
+                    continue
+                }
                 if (restartRequested) {
                     restartRequested = false
                     backoff = MIN_BACKOFF_MS
@@ -96,7 +160,8 @@ class Supervisor(private val paths: Paths, specs: List<Spec>) {
                 try {
                     Thread.sleep(backoff)
                 } catch (_: InterruptedException) {
-                    break
+                    if (stopping) break
+                    if (paused || restartRequested) continue
                 }
                 backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF_MS)
             }
@@ -111,7 +176,7 @@ class Supervisor(private val paths: Paths, specs: List<Spec>) {
             process = p
             // setsid either execs in place or (Android 11/12 toybox) forks; see Setsid.
             pgid = Setsid.groupOf(pidOf(p))
-            if (stopping) signalStop()
+            if (stopping) signalStop() else if (paused) { if (!killGroup(SIGTERM)) p.destroy() }
             state = State.RUNNING
             p.outputStream.close()
 
@@ -139,6 +204,7 @@ class Supervisor(private val paths: Paths, specs: List<Spec>) {
             // Don't leave anything the daemon spawned running into the next attempt.
             killGroup(SIGKILL)
             pgid = 0
+            process = null
             return rc
         }
     }

@@ -2276,13 +2276,16 @@ function noteJob(job) {
 function renderJob(job, el) {
   noteJob(job);
   if (!job?.title) return setHTML(el, '');
+  const phases = {check: 'Checking the signed version', download: 'Downloading the signed package', verify: 'Verifying signature and integrity', prepare: 'Preparing the new version beside the current one', stop: 'Stopping the service safely', switch: 'Switching to the new version', restart: 'Restarting the service', verify_live: 'Confirming the new version responds', rollback: 'Returning to the previous version', done: 'Update complete'};
+  const phase = job.running && phases[job.phase] ? phases[job.phase] : '';
+  const pct = job.running && typeof job.fraction === 'number' ? Math.round(job.fraction * 100) : null;
   const title = job.running ? job.title + '…' : job.error ? `${job.title}: failed` : `${job.title}: done`;
   const pre = el.querySelector('pre'), atEnd = !pre || pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 24;
   const open = el._open ?? job.running;
   setHTML(el, `<div class="card job">
     <div class="job-head">
       ${job.running ? '<span class="spinner"></span>' : `<span style="color:var(--${job.error ? 'bad' : 'ok'})">${icon(job.error ? 'alert' : 'check')}</span>`}
-      <div class="grow"><div style="font-weight:600">${esc(title)}</div>${job.error ? `<div class="hint" style="color:var(--bad)">${esc(job.error)}</div>` : ''}</div>
+      <div class="grow"><div style="font-weight:600">${esc(title)}</div>${phase ? `<div class="hint">${esc(phase)}${pct !== null ? ` · ${pct}%` : ''}</div>` : ''}${pct !== null ? `<div class="meter"><i style="width:${pct}%"></i></div>` : ''}${job.error ? `<div class="hint" style="color:var(--bad)">${esc(job.error)} Update to try again; the installed version was kept.</div>` : ''}</div>
       <button class="btn ghost sm" data-act="toggleJob">${open ? 'Hide log' : 'Show log'}</button>
     </div>
     ${open ? `<pre>${esc(job.log.join('\n'))}</pre>` : ''}</div>`);

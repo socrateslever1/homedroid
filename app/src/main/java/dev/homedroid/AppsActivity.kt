@@ -74,7 +74,18 @@ class AppsActivity : MobileActivity() {
         design.topAction(Icon.Refresh, tr("Verificar atualizações", "Check for updates")) { checkUpdates() }
         design.topAction(Icon.Logs, tr("Histórico de operações", "Installation activity")) { activitySheet() }
 
-        job = design.banner(Tone.Primary, Icon.Download, "", "", tr("Ver atividade", "View activity")) { errorSeen = Jobs.error; activitySheet() }
+        job = design.banner(Tone.Primary, Icon.Download, "", "", tr("Ver atividade", "View activity")) {
+            val failedApp = if (!Jobs.running && Jobs.error != null)
+                apps.catalog.firstOrNull { Jobs.title?.endsWith(it.name) == true && apps.isInstalled(it) } else null
+            if (failedApp != null) {
+                // Visible retry: a failed update is one tap from trying again,
+                // never a reason to uninstall.
+                errorSeen = Jobs.error
+                ServerService.update(this, failedApp)
+                design.snackbar(tr("Atualizando ${failedApp.name}…", "Updating ${failedApp.name}…"))
+                refresh()
+            } else { errorSeen = Jobs.error; activitySheet() }
+        }
         jobProgress = LinearProgress(this, p.alpha(p.onPrimaryContainer, 0.2f), p.onPrimaryContainer)
         job.view.addView(jobProgress, 1, design.lp(top = Space.MD, bottom = Space.XS))
         job.view.visibility = View.GONE
@@ -239,9 +250,11 @@ class AppsActivity : MobileActivity() {
                 else -> c.pill.set(tr("Requer atenção", "Needs attention"), Tone.Error)
             }
             c.progress.setVisibleIfChanged(mine)
+            if (mine) c.progress.fraction = Jobs.fraction
             // A crash loop is useless without its reason; some apps print something worth showing (a first password).
             val problem = if (installed && !off && d?.state == Supervisor.State.BACKOFF) lastError(d) else ""
-            val updateWarn = if (installed && upd?.status == AppUpdatesCore.STATUS_ERROR) {
+            val updateWarn = if (installed && upd?.error != null &&
+                upd.status != AppUpdatesCore.STATUS_CURRENT) {
                 updateWarning(app, upd.error)
             } else ""
             val note = if (installed && d != null) notice(app, d) else ""
@@ -302,12 +315,20 @@ class AppsActivity : MobileActivity() {
         val last = Jobs.log.tail(1).firstOrNull()?.takeUnless { it.startsWith("──") }
         when {
             busy && title != null -> {
-                job.set(Tone.Primary, Icon.Download, tr("Operação em andamento", "$title…"), last ?: tr("Iniciando…", "Starting…"))
+                val phaseLabel = Jobs.phase?.let { StoreUpdateCore.label(it, pt) }
+                val elapsed = StoreUpdateCore.elapsed(Jobs.startedAtMs, System.currentTimeMillis())
+                val detail = listOfNotNull(phaseLabel, last?.takeUnless { it == phaseLabel })
+                    .joinToString(" · ").ifEmpty { tr("Iniciando…", "Starting…") }
+                job.set(Tone.Primary, Icon.Download,
+                    tr("Operação em andamento · $elapsed", "$title… · $elapsed"), detail)
+                job.setActionLabel(tr("Ver atividade", "View activity"))
+                jobProgress.fraction = Jobs.fraction
                 jobProgress.setVisibleIfChanged(true)
                 job.view.setVisibleIfChanged(true)
             }
             !busy && error != null && error != errorSeen && title != null -> {
                 job.set(Tone.Error, Icon.Alert, tr("Falha na operação", "$title didn't finish"), error)
+                job.setActionLabel(tr("Tentar de novo", "Try again"))
                 jobProgress.setVisibleIfChanged(false)
                 job.view.setVisibleIfChanged(true)
             }
@@ -327,7 +348,10 @@ class AppsActivity : MobileActivity() {
             tr("Canal de atualização indisponível. A versão instalada foi mantida.", "Update channel unavailable. Installed version kept.")
         app.id == CapitalFlowUpdates.ID && error == "capitalflow_production_unavailable" ->
             tr("Não foi possível consultar a versão oficial.", "Could not check the official version.")
-        else -> tr("Não foi possível verificar atualizações.", "Could not check for updates.")
+        !error.isNullOrBlank() && error.contains("tentar de novo", ignoreCase = true) -> error
+        !error.isNullOrBlank() && error.contains("try again", ignoreCase = true) -> error
+        else -> tr("Não foi possível verificar atualizações. Toque em Atualizar para tentar de novo.",
+            "Could not check for updates. Tap Update to try again.")
     }
 
     private fun applyUpdateButton(c: Card, app: AppDef, upd: AppUpdatesCore.UpdateInfo?, busy: Boolean) {
@@ -351,7 +375,7 @@ class AppsActivity : MobileActivity() {
                     c.update.paint(ButtonKind.Outlined)
                 }
                 AppUpdatesCore.STATUS_ERROR -> {
-                    c.update.setTextIfChanged(if (app.id == CapitalFlowUpdates.ID) tr("Verificar", "Check") else tr("Atualizar", "Update"))
+                    c.update.setTextIfChanged(tr("Tentar de novo", "Try again"))
                     c.update.icon = Icon.Warning
                     c.update.paint(p.warningContainer, p.onWarningContainer)
                 }
@@ -404,13 +428,26 @@ class AppsActivity : MobileActivity() {
     }
 
     private fun confirmUpdate(app: AppDef) {
-        if (app.id == CapitalFlowUpdates.ID && SignedWebUpdates.status(alpine, app).status != AppUpdatesCore.STATUS_OUTDATED) {
-            val started = ServerService.checkCapitalFlow()
-            design.snackbar(if (started) tr("Verificando atualizações…", "Checking for updates…") else tr("Inicie o servidor para verificar.", "Start the server to check."))
-            refresh()
-            return
+        if (app.update.kind == "signed") {
+            val info = SignedWebUpdates.status(alpine, app)
+            val nowSec = System.currentTimeMillis() / 1000
+            if (!StoreUpdateCore.canAttemptUpdate(info.status, info.checkedAt, nowSec)) {
+                // Verified current, or a fresh check is genuinely running.
+                val started = if (app.id == CapitalFlowUpdates.ID) ServerService.checkCapitalFlow()
+                    else ServerService.checkSignedWeb()
+                design.snackbar(when {
+                    info.status == AppUpdatesCore.STATUS_CHECKING ->
+                        tr("Verificação em andamento…", "Check already running…")
+                    started -> tr("Verificando atualizações…", "Checking for updates…")
+                    else -> tr("Inicie o servidor para verificar.", "Start the server to check.")
+                })
+                refresh()
+                return
+            }
+            // Outdated, error, unknown or stale-checking: attempt the update
+            // itself (it re-checks the signed channel first). No verify loop.
         }
-        val message = if (app.id == CapitalFlowUpdates.ID) tr("Baixa a versão estável assinada. Os dados são mantidos; recarregue abas abertas depois da atualização.", "Downloads the signed stable version. Data is kept; reload open tabs after updating.") else tr("Instala a nova versão e preserva os dados.", "Installs the newest version and keeps your data.")
+        val message = if (app.update.kind == "signed") tr("Baixa e confere a versão assinada ao lado da atual, para o serviço por instantes, troca e religa. Se algo falhar, volta para a versão anterior. Os dados são mantidos; não precisa desinstalar.", "Downloads and verifies the signed version beside the current one, pauses the service briefly, switches and restarts it. If anything fails it returns to the previous version. Data is kept; no uninstall needed.") else tr("Instala a nova versão e preserva os dados.", "Installs the newest version and keeps your data.")
         design.confirm(tr("Atualizar ${app.name}?", "Update ${app.name}?"), message,
             tr("Atualizar", "Update")) {
             ServerService.update(this, app)
