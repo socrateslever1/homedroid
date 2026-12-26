@@ -7,8 +7,10 @@ class StoreUpdateCoreTest {
     private val manifest = SignedWebUpdateCore.Manifest("a".repeat(40), "b".repeat(64), 1024, 2000)
 
     @Test fun phasesAreOrderedWithPtBrLabels() {
-        val fractions = StoreUpdateCore.Phase.entries.map { it.fraction }
-        assertEquals(fractions.sorted(), fractions)
+        // Main path is monotonic; ROLLBACK is a side path back from VERIFY_LIVE.
+        val main = StoreUpdateCore.Phase.entries.filter { it != StoreUpdateCore.Phase.ROLLBACK }
+            .map { it.fraction }
+        assertEquals(main.sorted(), main)
         assertEquals("Baixando o pacote assinado", StoreUpdateCore.label(StoreUpdateCore.Phase.DOWNLOAD, true))
         assertEquals(StoreUpdateCore.Phase.SWITCH, StoreUpdateCore.phaseOfMarker("SD_PHASE=switch"))
         assertNull(StoreUpdateCore.phaseOfMarker("downloading..."))
@@ -18,7 +20,8 @@ class StoreUpdateCoreTest {
     @Test fun deadlinesAreBounded() {
         assertEquals(180_000L, StoreUpdateCore.prepareDeadlineMs(1))
         assertTrue(StoreUpdateCore.prepareDeadlineMs(50L * 1024 * 1024) in 180_001L..900_000L)
-        assertEquals(900_000L, StoreUpdateCore.prepareDeadlineMs(150L * 1024 * 1024))
+        assertEquals(620_000L, StoreUpdateCore.prepareDeadlineMs(150L * 1024 * 1024))
+        assertEquals(900_000L, StoreUpdateCore.prepareDeadlineMs(1024L * 1024 * 1024))
     }
 
     @Test fun staleCheckingAndErrorStatesRetryTheUpdate() {
