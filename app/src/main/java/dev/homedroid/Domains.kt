@@ -140,7 +140,10 @@ object DomainsCore {
      * HTTP since TLS ends at the tunnel or Tailscale. Everything sits in a `route` so it runs
      * in the order written: verification first, then the firewall, headers, longest path first.
      */
-    fun caddyConfig(sites: List<Site>, firewall: String?, logFile: String, port: Int = 8080): String = buildString {
+    fun caddyConfig(
+        sites: List<Site>, firewall: String?, logFile: String, port: Int = 8080,
+        publish: Upstream? = null, publishStatic: Boolean = false,
+    ): String = buildString {
         append("# Managed by ServerDroid; changes here are overwritten. Edit domains in the dashboard.\n\n")
         append("(homedroid-log) {\n\tlog {\n\t\toutput file ").append(quote(logFile)).append(" {\n")
         append("\t\t\troll_size 5MiB\n\t\t\troll_keep 3\n\t\t}\n\t\tformat json\n\t}\n}\n\n")
@@ -172,6 +175,23 @@ object DomainsCore {
             }
             append("\t\thandle {\n")
             upstream(s.target, "\t\t\t")
+            append("\t\t}\n\t}\n}\n")
+        }
+        if (publish != null) {
+            // Quick-tunnel front door: bind loopback only, so only
+            // cloudflared on this phone can reach it (a LAN device cannot),
+            // while any Host matches because cloudflared forwards the public
+            // trycloudflare.com name. Public visitors still pass the web
+            // firewall and land in the access log like a named domain.
+            append("\nhttp://:").append(PublishCore.QUICK_LISTENER_PORT)
+                .append(" {\n\tbind 127.0.0.1\n\timport homedroid-log\n\troute {\n")
+            if (firewall != null) append("\t\timport homedroid-firewall\n")
+            if (publishStatic) {
+                // A published folder must not hand out dotfiles (.env, .git…).
+                append("\t\t@dot path /.* */.*\n\t\thandle @dot {\n\t\t\trespond \"Not found\" 404\n\t\t}\n")
+            }
+            append("\t\thandle {\n")
+            upstream(publish, "\t\t\t")
             append("\t\t}\n\t}\n}\n")
         }
     }
@@ -292,7 +312,7 @@ object DomainsCore {
  * written to Caddyfile.d/homedroid-domains.caddy, which the user's Caddyfile imports.
  */
 class Domains(
-    ctx: Context,
+    private val ctx: Context,
     private val paths: Paths,
     private val deploys: Deploys,
     private val apps: Apps,
@@ -346,6 +366,27 @@ class Domains(
             return Response.error(409, "Caddy rejected the config: $error")
         }
         Response.json(d)
+    }
+
+    /** Domain hosts for the guided publish flow, without tokens. */
+    fun hosts(): JSONArray = JSONArray(load().map { d ->
+        JSONObject().put("host", d.optString("host")).put("verified", d.optBoolean("verified"))
+            .put("target", d.optJSONObject("target") ?: JSONObject.NULL)
+    })
+
+    /**
+     * Guided publish with a domain: create the domain, or point an existing
+     * one at a new target keeping its routes, headers and verification.
+     */
+    fun publishDomain(host: String, target: JSONObject): Response {
+        val old = load().firstOrNull { it.optString("host") == host }
+        val body = JSONObject().put("host", host).put("target", target)
+        if (old != null) {
+            body.put("id", old.optString("id"))
+                .put("headers", old.optJSONObject("headers") ?: JSONObject())
+                .put("routes", old.optJSONArray("routes") ?: JSONArray())
+        }
+        return upsert(body)
     }
 
     private fun delete(id: String): Response = synchronized(this) {
@@ -429,7 +470,14 @@ class Domains(
                 resolve(d.getJSONObject("target")),
             )
         }
-        val config = DomainsCore.caddyConfig(sites, if (cfg.moduleInstalled("firewall")) FirewallCore.caddyRules(firewall()) else null, accessLog.path)
+        val quick = Publish.contextTarget(ctx, paths)
+        val config = DomainsCore.caddyConfig(
+            sites,
+            if (cfg.moduleInstalled("firewall")) FirewallCore.caddyRules(firewall()) else null,
+            accessLog.path,
+            publish = quick?.let { Publish.upstream(it, paths, apps, deploys) },
+            publishStatic = quick?.optString("type") == "static",
+        )
         val oldConfig = managed.takeIf { it.exists() }?.readText()
         val oldCaddyfile = paths.caddyfile.takeIf { it.exists() }?.readText() ?: return "There's no Caddyfile yet"
         val caddyfile = DomainsCore.ensureCaddyfile(oldCaddyfile)
@@ -479,7 +527,7 @@ class Domains(
 
     /** Refreshes the managed config in the background, if the feature has been used. */
     fun start() {
-        if (!managed.exists() && !file.exists()) return
+        if (!managed.exists() && !file.exists() && !QuickTunnel.enabled) return
         Thread({ runCatching { apply() } }, "domains-apply").apply { isDaemon = true; start() }
     }
 

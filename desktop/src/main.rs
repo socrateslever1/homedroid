@@ -3,6 +3,7 @@ mod app;
 mod camera;
 mod config;
 mod controls;
+mod hosting;
 mod http;
 mod platform;
 mod ui;
@@ -20,6 +21,9 @@ Usage:
   homedroid-desktop status                  Show pairing, connection and camera statistics
   homedroid-desktop unpair                  Forget the pairing on this computer
   homedroid-desktop install-camera          Windows 11: register the virtual camera (administrator, once)
+  homedroid-desktop host check              Check Docker (and WSL2 on Windows) for hosting services here
+  homedroid-desktop host plan <apps.json> [--apps id,id] [--out dir]
+                                            Generate a Docker Compose plan from the phone store catalog
   homedroid-desktop --help
 
 Webcam options:
@@ -244,6 +248,7 @@ fn run() -> io::Result<()> {
                 Err(usage("install-camera is for Windows 11 only"))
             }
         }
+        "host" => hosting::run(&args[1..]),
         "ui" | "run" | "webcam" => serve(command, &args),
         _ if command.starts_with('-') => serve("ui", &{
             let mut v = vec!["ui".to_string()];

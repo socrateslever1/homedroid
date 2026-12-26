@@ -102,6 +102,36 @@ class Config(ctx: Context) {
         get() = prefs.getBoolean("health_recovery", false)
         set(v) = prefs.edit().putBoolean("health_recovery", v).apply()
 
+    /** One-tap "home server" mode (see HomeServerCore); never enables public exposure. */
+    var homeServerMode: Boolean
+        get() = prefs.getBoolean("home_server_mode", false)
+        set(v) = prefs.edit().putBoolean("home_server_mode", v).apply()
+
+    /** Switch values from before home-server mode, so disabling restores only its changes. */
+    var homeServerPrior: HomeServerCore.Switches?
+        get() = prefs.getString("home_server_prior", null)?.split(',')?.takeIf { it.size == 3 }
+            ?.let { HomeServerCore.Switches(it[0] == "1", it[1] == "1", it[2] == "1") }
+        set(v) = prefs.edit().apply {
+            if (v == null) remove("home_server_prior")
+            else putString("home_server_prior",
+                listOf(v.autostart, v.healthAlerts, v.healthRecovery).joinToString(",") { if (it) "1" else "0" })
+        }.apply()
+
+    /** The home-server switches as one value (autostart, alerts, recovery). */
+    var homeSwitches: HomeServerCore.Switches
+        get() = HomeServerCore.Switches(autostart, healthAlerts, healthRecovery)
+        set(v) { autostart = v.autostart; healthAlerts = v.healthAlerts; healthRecovery = v.healthRecovery }
+
+    /**
+     * Last quick-tunnel target (JSON, same shape as a domain target), kept
+     * only to prefill the guided flow. Whether the tunnel is ON is never
+     * persisted: a reboot or app restart must not republish a site with a
+     * new public address nobody has seen (see QuickTunnel).
+     */
+    var quickTunnelTarget: String
+        get() = prefs.getString("quick_tunnel_target", "").orEmpty()
+        set(v) = prefs.edit().putString("quick_tunnel_target", v).apply()
+
     /** Optional module installed state (see ModulesCore/docs/MODULES.md). */
     fun moduleInstalled(id: String): Boolean =
         ModulesCore.installed(id,

@@ -218,6 +218,7 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "mcp" -> mcp.api(r, seg.drop(1), peer != null)
             seg.firstOrNull() == "network" -> network.handle(r, seg.drop(1))
             seg.firstOrNull() == "ddns" -> ddns.handle(r, seg.drop(1))
+            seg == listOf("domains", "publish") -> publishRoute(r)
             seg.firstOrNull() == "domains" -> domains.handle(r, seg.drop(1))
             seg.firstOrNull() == "firewall" -> firewall.handle(r, seg.drop(1))
             seg.firstOrNull() == "ui" && seg.getOrNull(1) == "prefs" -> uiPrefs.handle(r, seg.drop(2))
@@ -435,7 +436,7 @@ class Dashboard(private val ctx: Context) {
             "repeater" -> cfg.repeaterEnabled
             "mcp" -> cfg.mcpEnabled
             "terminal" -> cfg.sshEnabled
-            "domains" -> cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel")
+            "domains" -> (cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel")) || QuickTunnel.enabled
             "network" -> network.module().optBoolean("enabled")
             "applock" -> AppLock.enabled(ctx)
             else -> installed
@@ -446,7 +447,7 @@ class Dashboard(private val ctx: Context) {
             "solver" -> solver.running
             "repeater" -> repeater.json().optString("state") == "running"
             "terminal" -> cfg.sshEnabled && daemon("sshd") != null
-            "domains" -> daemon("cloudflared") != null
+            "domains" -> daemon("cloudflared") != null || daemon(PublishCore.QUICK_SERVICE) != null
             "deploys" -> deploys.all().any { daemon(Deploys.serviceName(it.id)) != null }
             else -> false
         }
@@ -473,8 +474,11 @@ class Dashboard(private val ctx: Context) {
             "cluster" -> if (installed) runCatching { cluster.start() } else cluster.stop()
             "camera" -> if (!installed) CameraService.stop(ctx)
             "desktop" -> if (!installed) DesktopLink.closeIfInitialized()
-            "domains", "firewall" -> Thread({ runCatching { domains.apply() } }, "domains-apply")
-                .apply { isDaemon = true; start() }
+            "domains", "firewall" -> {
+                if (id == "domains" && !installed) QuickTunnel.disable()
+                Thread({ runCatching { domains.apply() } }, "domains-apply")
+                    .apply { isDaemon = true; start() }
+            }
         }
         // Daemon-backed modules (AI model, deploys, SSH listen, tunnel) follow the supervisor.
         if (id in setOf("ai", "deploys", "terminal", "domains") && ServerService.running) {
@@ -497,7 +501,7 @@ class Dashboard(private val ctx: Context) {
     // --- actions ------------------------------------------------------------------------
 
     private fun restart(name: String): Response {
-        moduleGate(when (name) { "sshd" -> "terminal"; "cloudflared" -> "domains"; else -> null })?.let { return it }
+        moduleGate(when (name) { "sshd" -> "terminal"; "cloudflared", PublishCore.QUICK_SERVICE -> "domains"; else -> null })?.let { return it }
         val d = daemon(name) ?: return Response.error(404, "$name is not running")
         d.restart()
         return Response.ok()
@@ -759,9 +763,143 @@ class Dashboard(private val ctx: Context) {
         return null
     }
 
+    // --- guided publish + quick tunnel ------------------------------------------------------
+    // One place to publish a folder, a store service, a deployment or a port:
+    // at home, to the user's Tailscale devices, at a temporary public
+    // trycloudflare.com address (no account or token; it changes on every
+    // restart and never republishes itself after a reboot), or at a domain.
+
+    private fun publishJson(): JSONObject {
+        val daemon = daemon(PublishCore.QUICK_SERVICE)
+        val running = daemon?.state == Supervisor.State.RUNNING
+        val url = if (running) PublishCore.latestQuickUrl(daemon.log.tail(200)) else null
+        val ts = if (cfg.tailscaleEnabled) tailscale.status() else JSONObject().put("state", "Stopped")
+        val folders = mutableListOf("")
+        paths.www.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") }
+            ?.map { it.name }?.sorted()?.let { folders += it }
+        return JSONObject()
+            .put("quick", JSONObject()
+                .put("enabled", QuickTunnel.enabled)
+                .put("state", when {
+                    !QuickTunnel.enabled -> "off"
+                    daemon == null -> "starting"
+                    else -> daemon.state.name.lowercase()
+                })
+                .put("url", url ?: JSONObject.NULL)
+                .put("target", QuickTunnel.target ?: JSONObject.NULL)
+                .put("remembered", Publish.remembered(cfg) ?: JSONObject.NULL))
+            .put("lanIp", Device.localIps().firstOrNull() ?: JSONObject.NULL)
+            .put("tailscale", JSONObject()
+                .put("enabled", cfg.tailscaleEnabled)
+                .put("state", ts.optString("state"))
+                .put("dnsName", ts.optString("dnsName"))
+                .put("ips", ts.optJSONArray("ips") ?: org.json.JSONArray()))
+            .put("apps", jsonArray(apps.installed().map { a ->
+                JSONObject().put("id", a.id).put("name", a.name).put("port", a.port)
+                    .put("enabled", !cfg.isDisabled(a.id))
+            }))
+            .put("deploys", jsonArray(deploys.all().map { d ->
+                JSONObject().put("id", d.id).put("name", d.name).put("port", d.port)
+            }))
+            .put("folders", jsonArray(folders))
+            .put("domains", domains.hosts())
+            .put("namedTunnel", cfg.tunnelToken.isNotEmpty() && !cfg.isDisabled("tunnel"))
+    }
+
+    @Synchronized
+    private fun publishRoute(r: Request): Response {
+        if (r.method == "GET") return Response.json(publishJson())
+        if (r.method != "POST") return Response.error(404, "No such publish endpoint")
+        val body = r.json()
+        if (body.optString("action") == "quick-off") {
+            QuickTunnel.disable()
+            Thread({ runCatching { domains.apply() } }, "domains-apply").apply { isDaemon = true; start() }
+            if (ServerService.running) ServerService.restart(ctx)
+            return Response.json(publishJson().put("reach", "quick").put("address", JSONObject.NULL))
+        }
+        val reach = PublishCore.reach(body.optString("reach"))
+            ?: return Response.error(400, "Choose who can reach it: home, tailscale, quick or domain")
+        val target = PublishCore.target(body.optJSONObject("target"), Publish.reserved(cfg))
+            .getOrElse { return Response.error(400, it.message ?: "Choose what to publish") }
+        // The target must exist now, so the address handed out actually answers.
+        when (target.optString("type")) {
+            "app" -> {
+                val app = apps.catalog.firstOrNull { it.id == target.optString("id") }
+                    ?: return Response.error(400, "Unknown app")
+                if (!apps.isInstalled(app)) return Response.error(409, "${app.name} is not installed yet")
+                if (cfg.isDisabled(app.id)) return Response.error(409, "${app.name} is turned off; turn it on in Modules first")
+            }
+            "deploy" -> if (deploys.get(target.optString("id")) == null)
+                return Response.error(409, "That deployment no longer exists")
+            "static" -> {
+                val dir = java.io.File(paths.www, target.optString("path"))
+                val root = paths.www.canonicalFile
+                if (dir.canonicalFile.path != root.path && !dir.canonicalFile.path.startsWith(root.path + java.io.File.separator) || !dir.isDirectory)
+                    return Response.error(409, "That folder is not in ~/www yet")
+            }
+        }
+        val port = PublishCore.resolvePort(target, Publish.appPorts(apps), Publish.deployPorts(deploys), cfg.webPort)
+            ?: return Response.error(409, "That target has no local port")
+        val ts = if (cfg.tailscaleEnabled) tailscale.status() else JSONObject()
+        val tsRunning = ts.optString("state") == "Running"
+        fun result(address: String?, needs: String? = null) = Response.json(publishJson()
+            .put("reach", PublishCore.reachValue(reach))
+            .put("address", address ?: JSONObject.NULL)
+            .put("needs", needs ?: JSONObject.NULL))
+        return when (reach) {
+            PublishCore.Reach.HOME -> result(PublishCore.address(reach, target, port,
+                Device.localIps().firstOrNull(), null, null, null, null),
+                if (Device.localIps().isEmpty()) "wifi" else null)
+            PublishCore.Reach.TAILSCALE -> result(
+                if (tsRunning) PublishCore.address(reach, target, port, null,
+                    ts.optString("dnsName"), ts.optJSONArray("ips")?.optString(0), null, null) else null,
+                if (tsRunning) null else "tailscale")
+            PublishCore.Reach.QUICK -> {
+                // Public and unauthenticated by design; the UI confirms first.
+                // Web hosting fronts it, so turn it on as part of the one tap.
+                val previous = QuickTunnel.target
+                QuickTunnel.enable(target)
+                cfg.quickTunnelTarget = target.toString()
+                cfg.webEnabled = true
+                val error = domains.apply()
+                if (error != null) {
+                    if (previous == null) QuickTunnel.disable() else QuickTunnel.enable(previous)
+                    domains.apply()
+                    return Response.error(409, "Caddy rejected the publish config: $error")
+                }
+                if (ServerService.running) ServerService.restart(ctx) else ServerService.start(ctx)
+                result(null, "starting")
+            }
+            PublishCore.Reach.DOMAIN -> {
+                val host = DomainsCore.host(body.optString("host"))
+                    ?: return Response.error(400, "Enter a domain name like blog.example.com")
+                cfg.webEnabled = true
+                val saved = domains.publishDomain(host, target)
+                if (saved.status !in 200..299) return saved
+                result(PublishCore.address(reach, target, port, null, null, null, null, host),
+                    if (cfg.tunnelToken.isEmpty()) "named-tunnel" else null)
+            }
+        }
+    }
+
+    /** Home-server mode state for Settings (phone app mirrors this). */
+    private fun homeServerJson(): JSONObject {
+        val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+        val battery = pm.isIgnoringBatteryOptimizations(ctx.packageName)
+        val switches = cfg.homeSwitches
+        return JSONObject()
+            .put("mode", cfg.homeServerMode)
+            .put("batteryUnrestricted", battery)
+            .put("autostart", switches.autostart)
+            .put("healthAlerts", switches.healthAlerts)
+            .put("healthRecovery", switches.healthRecovery)
+            .put("ready", HomeServerCore.ready(cfg.homeServerMode, battery, switches))
+            .put("charging", Device(ctx).charging)
+    }
+
     private fun settings() = JSONObject().put("autostart", cfg.autostart).put("cameraEnabled", cfg.cameraEnabled).put("wolEnabled", cfg.wolEnabled)
         .put("dashboardPort", cfg.dashboardPort).put("sshPort", cfg.sshPort).put("webPort", cfg.webPort)
-        .put("appsDns", cfg.appsDns)
+        .put("appsDns", cfg.appsDns).put("homeServer", homeServerJson())
 
     private fun saveSettings(r: Request): Response = synchronized(auth) {
         val body = r.json()
@@ -775,6 +913,19 @@ class Dashboard(private val ctx: Context) {
         }
         if (body.has("autostart") && body.opt("autostart") !is Boolean) return Response.error(400, "Invalid startup preference")
         if (body.has("autostart")) cfg.autostart = body.getBoolean("autostart")
+        if (body.has("homeServer")) {
+            if (body.opt("homeServer") !is Boolean) return Response.error(400, "Invalid home server preference")
+            val on = body.getBoolean("homeServer")
+            if (on && !cfg.homeServerMode) {
+                cfg.homeServerPrior = cfg.homeSwitches
+                cfg.homeSwitches = HomeServerCore.enable(cfg.homeSwitches)
+                cfg.homeServerMode = true
+            } else if (!on && cfg.homeServerMode) {
+                cfg.homeSwitches = HomeServerCore.disable(cfg.homeSwitches, cfg.homeServerPrior)
+                cfg.homeServerPrior = null
+                cfg.homeServerMode = false
+            }
+        }
         if (body.has("appsDns")) {
             val dns = DnsConfig.parseCustom(body.optString("appsDns"))
                 ?: return Response.error(400, "Enter up to three IP addresses, like 1.1.1.1, 9.9.9.9")
@@ -949,7 +1100,7 @@ class Dashboard(private val ctx: Context) {
             "ai" to listOf("AI, Hermes & routines", "IA, Hermes e rotinas", "Local models, chat, the Hermes agent and scheduled routines.", "Modelos locais, chat, agente Hermes e rotinas agendadas."),
             "cluster" to listOf("Cluster", "Cluster", "Pair several phones and manage them as one server.", "Pareie vários celulares e gerencie como um servidor só."),
             "ddns" to listOf("Dynamic DNS", "DNS dinâmico", "Keep a hostname pointing at this phone when the IP changes.", "Mantenha um nome apontando para o celular quando o IP mudar."),
-            "domains" to listOf("Domains & tunnel", "Domínios e túnel", "Custom domains, Cloudflare Tunnel and request logs.", "Domínios próprios, túnel Cloudflare e registros de acesso."),
+            "domains" to listOf("Domains & tunnel", "Domínios e túnel", "Publish a site, custom domains, Cloudflare Tunnel (named or temporary) and request logs.", "Publicar um site, domínios próprios, túnel Cloudflare (nomeado ou temporário) e registros de acesso."),
             "deploys" to listOf("Deployments", "Deploys", "Host your projects from Git or an uploaded archive.", "Hospede seus projetos do Git ou de um arquivo enviado."),
             "documents" to listOf("Documents", "Documentos", "A built-in JSON document store for scripts and apps.", "Banco de documentos JSON embutido para scripts e apps."),
             "databases" to listOf("Databases", "Bancos de dados", "Browse SQLite databases and run SQL queries.", "Explore bancos SQLite e rode consultas SQL."),

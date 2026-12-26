@@ -80,6 +80,21 @@ object Services {
                 mapOf("TUNNEL_TOKEN" to c.tunnelToken),
             )
         )
+        if (c.moduleInstalled("domains") && QuickTunnel.enabled) add(
+            // Quick Tunnel: no account or token, a temporary trycloudflare.com
+            // address for the Caddy loopback listener (PublishCore). An empty
+            // HOME keeps a stray ~/.cloudflared/config.yml from turning this
+            // into a named tunnel, and TUNNEL_TOKEN is cleared for the same
+            // reason. On/off lives only in memory (see QuickTunnel).
+            Spec(
+                PublishCore.QUICK_SERVICE,
+                PublishCore.quickCommand(p.exe("cloudflared")),
+                mapOf(
+                    "TUNNEL_TOKEN" to "",
+                    "HOME" to File(p.root, "quick-tunnel-home").apply { mkdirs() }.path,
+                ),
+            )
+        )
         if (c.tailscaleEnabled) add(Tailscale(p, c).spec())
         // llama.cpp is built for Android itself (LlamaRuntime), so it needs no Alpine.
         if (c.moduleInstalled("ai")) Ai.spec(ctx)?.let(::add)

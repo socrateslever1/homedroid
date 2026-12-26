@@ -117,7 +117,7 @@ object WidgetModel {
     /** The Dock clock widget: a one-line strip below 180×110 dp, the stacked clock above. */
     fun clockFull(widthDp: Int, heightDp: Int): Boolean = widthDp >= 180 && heightDp >= 110
 
-    private val CORE = mapOf("sshd" to "SSH & SFTP", "caddy" to "Web hosting", "cloudflared" to "Cloudflare Tunnel",
+    private val CORE = mapOf("sshd" to "SSH & SFTP", "caddy" to "Web hosting", "cloudflared" to "Cloudflare Tunnel", "cloudflared-quick" to "Temporary public address",
         "tailscaled" to "Tailscale", Ai.SERVICE to "AI model")
 }
 

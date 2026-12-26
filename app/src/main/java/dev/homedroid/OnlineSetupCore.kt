@@ -97,6 +97,8 @@ object OnlineSetupCore {
         Entry("onboarding", "configuração inicial assistente refazer setup onboarding primeira vez nome do servidor permissões"),
         Entry("tailscale", "tailscale vpn chave auth key nome dispositivo hostname rede privada"),
         Entry("tunnel", "cloudflare tunnel túnel domínio público token"),
+        Entry("publish", "publicar site publish endereço temporário trycloudflare quick tunnel pasta www serviço público casa tailscale domínio"),
+        Entry("home", "servidor em casa home server bateria sem restrição acordado carregador reiniciar ligar boot alerta caiu"),
         Entry("dns", "dns servidores resolver"),
         Entry("ssh", "ssh porta terminal acesso"),
         Entry("ssh_keys", "ssh chaves autorizadas authorized keys"),

@@ -47,7 +47,7 @@ reinstalar depois.
 | IA, Hermes e rotinas (`ai`) | Modelos locais, chat/API, agente Hermes e rotinas agendadas |
 | Cluster (`cluster`) | Vários celulares pareados como um servidor só |
 | DNS dinâmico (`ddns`) | Mantém um nome apontando para o celular |
-| Domínios e túnel (`domains`) | Domínios próprios, túnel Cloudflare e registros de acesso |
+| Domínios e túnel (`domains`) | Publicar um site (casa, Tailscale, público temporário trycloudflare.com sem conta/token, ou domínio próprio), túnel Cloudflare nomeado e registros de acesso |
 | Deploys (`deploys`) | Hospedar projetos do Git/arquivo + hooks de CI |
 | Documentos (`documents`) | Banco de documentos JSON embutido |
 | Bancos de dados (`databases`) | Explorador SQLite + console SQL |

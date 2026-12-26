@@ -18,6 +18,8 @@ class ServerDiagnostics(private val ctx: Context) {
     private var warnings = emptySet<DeviceWarnings.Kind>()
     private var candidate = emptySet<DeviceWarnings.Kind>()
     private var samples = 0
+    private var lastDownAt: Long? = null
+    private var lastDownSet = emptySet<String>()
 
     fun recover(supervisor: Supervisor?, installed: List<AppDef>, enqueue: (Supervisor, String) -> Unit) {
         val now = SystemClock.elapsedRealtime()
@@ -30,6 +32,38 @@ class ServerDiagnostics(private val ctx: Context) {
             val enabled = cfg.healthRecovery && !cfg.isDisabled(app.id) && app.services.isEmpty() && daemon?.state == Supervisor.State.RUNNING
             if (policy.observe(app.id, now, now - since, StoreHealth.ready(supervisor, app), enabled)) enqueue(supervisor, app.id)
         }
+        notifyDown(supervisor, installed, cfg, now)
+    }
+
+    /**
+     * Home-server mode: one notification when enabled services stop
+     * responding, debounced by [HomeServerCore.shouldAlertDown] so a restart
+     * loop cannot spam. Recovery is silent; the supervisor keeps retrying.
+     */
+    @Synchronized
+    private fun notifyDown(supervisor: Supervisor, installed: List<AppDef>, cfg: Config, now: Long) {
+        if (!cfg.homeServerMode || !cfg.healthAlerts) return
+        val down = installed
+            .filter { !cfg.isDisabled(it.id) && it.openable && StoreHealth.ready(supervisor, it) == false }
+            .map { it.name }.toSet()
+        val memory = HomeServerCore.downMemory(down, lastDownAt, lastDownSet)
+        lastDownAt = memory.first; lastDownSet = memory.second
+        if (!HomeServerCore.shouldAlertDown(down, now - since, now, lastDownAt, lastDownSet)) return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (!nm.areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val local = AppLocale.wrap(ctx, cfg.language)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, local.getString(R.string.health_alert_channel), NotificationManager.IMPORTANCE_DEFAULT))
+        if (nm.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return
+        val body = local.getString(R.string.home_down_body, down.sorted().joinToString(", "))
+        val tap = PendingIntent.getActivity(ctx, DOWN_ID, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        try {
+            nm.notify(DOWN_ID, Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(local.getString(R.string.home_down_title)).setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(tap)
+                .setOnlyAlertOnce(true).setAutoCancel(true).build())
+            lastDownAt = now; lastDownSet = down
+        } catch (_: SecurityException) { }
     }
 
     @Synchronized fun checkDevice() {
@@ -59,6 +93,7 @@ class ServerDiagnostics(private val ctx: Context) {
     companion object {
         private const val CHANNEL = "server_health"
         private const val ID = 903
+        private const val DOWN_ID = 904
         fun label(kind: DeviceWarnings.Kind): Int = when (kind) {
             DeviceWarnings.Kind.HEAT -> R.string.health_heat
             DeviceWarnings.Kind.BATTERY -> R.string.health_battery

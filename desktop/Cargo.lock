@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "homedroid-desktop"
-version = "2.0.14"
+version = "2.0.16"
 dependencies = [
  "libc",
  "serde",
