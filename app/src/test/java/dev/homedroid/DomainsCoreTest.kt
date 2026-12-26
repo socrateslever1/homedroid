@@ -196,4 +196,20 @@ class DomainsCoreTest {
         assertEquals(listOf(3000L), DomainsCore.filterLogs(lines, "a.com", "5", 100).map { it.getLong("time") })
         assertEquals(listOf(5000L, 2000L), DomainsCore.filterLogs(lines, "", "404", 100).map { it.getLong("time") })
     }
+
+    @Test fun publishFrontDoorIsLoopbackOnlyAndFiltersDotfiles() {
+        val c = DomainsCore.caddyConfig(emptyList(), "\trespond @x 403\n", "/l",
+            publish = Upstream.Static("/data/www/blog"), publishStatic = true)
+        assertTrue(c, c.contains("http://:" + PublishCore.QUICK_LISTENER_PORT + " {"))
+        assertTrue(c, c.contains("\tbind 127.0.0.1\n"))
+        assertFalse(c, c.contains("http://127.0.0.1:"))
+        assertTrue(c, c.contains("@dot path /.* */.*"))
+        assertTrue(c.indexOf("import homedroid-firewall") < c.indexOf("@dot"))
+        val proxy = DomainsCore.caddyConfig(emptyList(), null, "/l",
+            publish = Upstream.Proxy(5678), publishStatic = false)
+        assertFalse(proxy, proxy.contains("@dot"))
+        assertTrue(proxy, proxy.contains("reverse_proxy 127.0.0.1:5678"))
+        val none = DomainsCore.caddyConfig(emptyList(), null, "/l")
+        assertFalse(none, none.contains(PublishCore.QUICK_LISTENER_PORT.toString()))
+    }
 }

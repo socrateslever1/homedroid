@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.16",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Publicar um site num lugar só (módulo Domínios e túnel): escolha pasta ~/www, serviço da Loja, deploy ou porta e quem acessa — só casa, só meus aparelhos (Tailscale), público temporário ou público com seu domínio. Endereço pronto para copiar.",
+        "Endereço público temporário trycloudflare.com sem conta nem token: um toque cria, muda ao reiniciar e nunca religa sozinho depois de reiniciar o aparelho.",
+        "Modo Servidor em casa em Configurações: um toque liga reiniciar ao ligar, alertas de saúde (inclusive serviço que cai) e recuperação, com bateria sem restrição guiada no celular. Desligar restaura como estava."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Publish a site in one place (Domains and tunnel module): pick a ~/www folder, a store service, a deployment or a port and who can reach it — home only, my devices only (Tailscale), temporary public, or public with your domain. Address ready to copy.",
+        "Temporary public trycloudflare.com address with no account or token: one tap creates it, it changes on restart and never turns itself back on after a reboot.",
+        "Home server mode in Settings: one tap turns on restart on boot, health alerts (including a service that falls) and recovery, with guided unrestricted battery on the phone. Turning it off restores how things were."
+      ]
+    }
+  },
+  {
     "version": "2.0.15",
     "pt": {
       "title": "ServerDroid — Heitor",

@@ -130,7 +130,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
     battery: self ? 82 : 64, charging: self,
     storageTotalMb: 228_000, storageFreeMb: self ? 93_760 : 140_200,
     metrics: {cpu: 6, cpuTemp: 41, batteryTemp: 33.5, rx: 42_000, tx: 9_000, cores: 8},
-    autostart: true, sshPort: 8022, appsDns: '',
+    autostart: true, sshPort: 8022, appsDns: '', homeServer: {mode: false, prior: null, batteryUnrestricted: false, healthAlerts: false, healthRecovery: false},
     cameraEnabled: true, wolEnabled: self, solverEnabled: false,
     core: {ssh: true, web: true, tunnel: false, tailscale: self},
     optionalInstalled: new Set(OPTIONAL.map(m => m.id)),
@@ -381,7 +381,11 @@ function deployJson(p, x, withState = true) {
 }
 const deploys = p => p.deploys.map(x => deployJson(p, x));
 
-const settings = p => ({autostart: p.autostart, cameraEnabled: p.cameraEnabled, wolEnabled: p.wolEnabled, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080});
+const settings = p => ({autostart: p.autostart, cameraEnabled: p.cameraEnabled, wolEnabled: p.wolEnabled, dashboardPort: 8800, sshPort: p.sshPort, appsDns: p.appsDns, webPort: 8080,
+  homeServer: {mode: p.homeServer.mode, batteryUnrestricted: p.homeServer.batteryUnrestricted, autostart: p.autostart,
+    healthAlerts: p.homeServer.healthAlerts, healthRecovery: p.homeServer.healthRecovery,
+    ready: p.homeServer.mode && p.homeServer.batteryUnrestricted && p.autostart && p.homeServer.healthAlerts && p.homeServer.healthRecovery,
+    charging: p.charging}});
 
 const LOG_LINES = {
   sshd: () => pick(['Accepted publickey for u0_a312 from 192.168.1.23', 'session opened', 'sftp subsystem started', 'Connection closed by 192.168.1.23']),

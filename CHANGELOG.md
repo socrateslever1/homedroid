@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.16 — Avançado sem root, configuração simplificada
+
+- **Publicar um site (módulo Domínios e túnel):** fluxo guiado num lugar só — escolher pasta `~/www`, serviço da Loja, deploy ou porta local e o alcance (só casa, só meus aparelhos pelo Tailscale, público temporário ou público com domínio), com endereço pronto para copiar e avisos claros antes de publicar. Atalho em Configurações do celular e cartão no painel web.
+- **Endereço público temporário (Cloudflare Quick Tunnel):** um toque gera um endereço `trycloudflare.com` sem conta nem token, reaproveitando o `cloudflared` já embarcado. O aviso é explícito: qualquer pessoa com o endereço abre, ele **muda ao reiniciar** e **nunca religa sozinho** depois de reiniciar o aparelho ou parar o servidor. O túnel aponta para um listener loopback do Caddy, então firewall web e registro de acesso valem igual ao domínio nomeado; portas do próprio ServerDroid são recusadas e pastas publicadas não entregam dotfiles (`.env`, `.git`).
+- **Modo Servidor em casa:** um toque em Configurações (celular e painel) liga reiniciar serviços ao ligar o aparelho, alertas de saúde — inclusive um alerta quando um serviço ligado cai — e recuperação, mantendo o celular acordado no carregador enquanto o servidor roda. Bateria sem restrição é guiada com o estado real e o diálogo do Android. Desligar restaura exatamente os interruptores de antes; nada fica público.
+- **Desktop hospedando (base mínima):** `homedroid-desktop host check` confere Docker/Compose (e WSL2 no Windows) sem instalar nada; `host plan <apps.json>` gera `docker-compose.yml` + guia a partir do catálogo da Loja para os serviços que já são imagem OCI (Seerr, Immich, n8n), portas só em `127.0.0.1`, segredos como variável de `.env`, e lista o que ficou de fora e por quê (apps Alpine/proot e sidecars). Não é a loja inteira no PC ainda — ver `docs/desktop-hospedagem.md`.
+- Lógica pura nova em `PublishCore.kt`/`HomeServerCore.kt` com testes JVM, mock e testes Node do painel, i18n PT-BR/EN no app e no painel.
+- [Notas da versão](docs/releases/v2.0.16.md).
+
 ## 2.0.15 — Seção única de Módulos e núcleo mínimo
 
 - **Critério do dono (25/12/2026):** servidor mais limpo, somente com o que interessa; coisas paralelas instaláveis depois. Núcleo mínimo: servidor, Loja e colocar online (Tailscale). Todo o resto é módulo opcional ou serviço instalável da Loja (CapitalFlow/SimpleCapital/n8n), preservado — **nada removido em definitivo**, quem já usa mantém tudo, remover mantém os dados.

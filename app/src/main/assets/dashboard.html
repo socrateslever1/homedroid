@@ -1384,6 +1384,8 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
         <div class="row ipcam-actions"><button class="btn primary" id="saveSettings" type="submit">Save settings</button></div>
         <div id="settingsMessage" role="status"></div>
       </form>
+      <h2>Home server</h2>
+      <div class="card pad ipcam-stack" id="homeServerBox"><div class="skeleton" style="width:55%"></div></div>
       <h2>Guided remote access</h2>
       <div class="card pad ipcam-stack" id="personalSessionBox"><div class="skeleton" style="width:55%"></div></div>
       <h2>Appearance</h2>
@@ -1542,6 +1544,7 @@ textarea.pem { min-height: 130px; resize: vertical; white-space: pre; overflow: 
     <section data-view="domains" class="hidden">
       <div class="page-head"><div class="grow"><h1>Domains</h1><div class="sub">Serve your own domain names from this phone: each name points at a deployment, an app, a folder or a port.</div></div>
         <button class="btn primary" data-act="domEdit"><svg class="i"><use href="#i-plus"/></svg>Add a domain</button></div>
+      <div id="publishBody"></div>
       <div id="domBody"><div class="grid"><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div><div class="card pad"><div class="skeleton" style="height:18px;width:50%"></div><div class="skeleton" style="height:14px;width:80%;margin-top:12px"></div></div></div></div>
     </section>
 
@@ -5091,6 +5094,20 @@ function domainBody(f) {
     routes: (f.routes || []).filter(r => r.path.trim()).map(r => ({path: r.path.trim(), target: r.target, strip: !!r.strip}))};
 }
 const verifyUrl = (d, scheme = 'http') => `${scheme}://${d.host}/.well-known/homedroid-verify/${d.token}`;
+// Guided publish: who can reach a folder, store service, deployment or port.
+const REACHES = [
+  {id: 'home', name: 'Only at home', hint: 'Devices on your Wi-Fi. Nothing leaves the house.'},
+  {id: 'tailscale', name: 'Only my devices (Tailscale)', hint: 'Your own phones and computers, from anywhere. Private.'},
+  {id: 'quick', name: 'Public, temporary address', hint: 'A trycloudflare.com address anyone can open. No account or token; it changes when it restarts.'},
+  {id: 'domain', name: 'Public, with my domain', hint: 'Your own domain through the named Cloudflare Tunnel. The address stays the same.'},
+];
+const publishTarget = (value, port) => {
+  const [type, ...rest] = String(value || '').split(':');
+  return makeTarget(type, type === 'port' ? port : rest.join(':'));
+};
+const publishBody = sel => ({reach: sel.reach, target: publishTarget(sel.target, sel.port),
+  ...(sel.reach === 'domain' ? {host: String(sel.host || '').trim().toLowerCase()} : {})});
+const publishIsPublic = reach => reach === 'quick' || reach === 'domain';
 
 // DDNS
 const DDNS_PROVIDERS = {duckdns: {name: 'DuckDNS', mark: 'DuckDNS'}, cloudflare: {name: 'Cloudflare', mark: 'Cloudflare'}};
@@ -5871,17 +5888,75 @@ registerPage('documents', renderDocuments, 0);
 
 // ---- Domains ---------------------------------------------------------------------------
 // Custom domains served by Caddy on the phone's web port, each pointing at a deployment, an app, a folder or a port.
-const dom = {list: [], error: null, config: '', deploys: [], apps: []};
+const dom = {list: [], error: null, config: '', deploys: [], apps: [], publish: null};
+const pubSel = {target: 'static:', reach: 'home', host: '', port: '', result: null, seeded: false};
 async function renderDomains() {
-  const [d, deploys, mods] = await Promise.all([api('domains'), api('deploys').catch(() => []), api('modules').catch(() => ({apps: []}))]);
+  const [d, deploys, mods, publish] = await Promise.all([api('domains'), api('deploys').catch(() => []),
+    api('modules').catch(() => ({apps: []})), api('domains/publish').catch(() => null)]);
   dom.list = d.domains || []; dom.error = d.error; dom.config = d.config; dom.deploys = deploys;
   dom.apps = (mods.apps || []).map(a => ({id: a.id, name: a.name, installed: a.installed}));
+  dom.publish = publish;
+  if (publish && !pubSel.seeded) {
+    pubSel.seeded = true;
+    const t = publish.quick?.target || publish.quick?.remembered;
+    if (t) pubSel.target = t.type + ':' + (t.id || t.path || '');
+    if (t?.type === 'port') pubSel.port = String(t.port || '');
+  }
+  POLL.domains = publish?.quick?.enabled && !publish.quick.url ? 2500 : 0;
+  renderPublish();
   const verified = dom.list.filter(x => x.verified).length;
   setHTML($('#domBody'), `${dom.error ? `<div style="margin-bottom:16px">${notice('bad', `<b>Caddy can’t load the domains config.</b><br>${esc(dom.error)}<br><span class="hint">Fix the target or Caddyfile it mentions and save any domain again to retry.${dom.config ? ' Managed file: <span class="mono">' + esc(dom.config) + '</span>' : ''}</span>`)}</div>` : ''}
     ${dom.list.length ? `<div class="grid">${dom.list.map(domCard).join('')}</div><p class="hint" style="margin-top:10px">${dom.list.length} ${dom.list.length === 1 ? 'domain' : 'domains'}, ${verified} verified.</p>`
       : emptyState('globe', 'No domains yet. Point a name you own at an app or site on this phone.', `<div><button class="btn primary" data-act="domEdit">${icon('plus')}Add a domain</button></div>`)}
     <details class="card pad domhelp" ${dom.list.length ? '' : 'open'}><summary>How to point a domain at your phone</summary>${domGuide()}</details>`);
 }
+function publishOptions(pub) {
+  const opts = [];
+  for (const f of pub.folders || ['']) opts.push({value: 'static:' + f, label: f ? 'Folder ~/www/' + f : 'Folder ~/www (whole site)'});
+  for (const a of pub.apps || []) opts.push({value: 'app:' + a.id, label: a.name + (a.enabled ? '' : ' (turned off)')});
+  for (const d of pub.deploys || []) opts.push({value: 'deploy:' + d.id, label: 'Deployment ' + d.name});
+  opts.push({value: 'port:', label: 'A local port…'});
+  return opts;
+}
+function renderPublish() {
+  const box = $('#publishBody'); if (!box) return;
+  const pub = dom.publish;
+  if (!pub) { setHTML(box, ''); return; }
+  const reach = REACHES.find(x => x.id === pubSel.reach) || REACHES[0];
+  const q = pub.quick || {};
+  const result = pubSel.result;
+  setHTML(box, `<div class="card pad stack" style="margin-bottom:16px">
+    <div><div class="ipcam-title">Publish a site</div>
+    <div class="hint">Choose what to publish and who can reach it. You get an address ready to copy, in one place.</div></div>
+    <div class="ai-row">
+      <label class="field">What to publish<select id="pubTarget" data-change="pubTarget">${publishOptions(pub).map(o =>
+        `<option value="${esc(o.value)}" ${o.value === pubSel.target ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>
+      <label class="field">Who can reach it<select id="pubReach" data-change="pubReach">${REACHES.map(x =>
+        `<option value="${x.id}" ${x.id === pubSel.reach ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        <span class="hint">${esc(reach.hint)}</span></label>
+    </div>
+    ${pubSel.target === 'port:' ? `<label class="field">Local port<input id="pubPort" data-input="pubPort" type="number" min="1" max="65535" value="${esc(pubSel.port)}" placeholder="3000"><span class="hint">The port your service listens on, on this phone. ServerDroid's own ports are refused.</span></label>` : ''}
+    ${pubSel.reach === 'domain' ? `<label class="field">Your domain<input id="pubHost" data-input="pubHost" value="${esc(pubSel.host)}" placeholder="blog.example.com" spellcheck="false" autocomplete="off"><span class="hint">${pub.namedTunnel ? 'The named tunnel is on: add this hostname to it in Cloudflare, pointing at http://localhost:8080.' : 'This also needs the named Cloudflare Tunnel with your domain (token below in Modules, or the guide). The domain is saved here either way.'}</span></label>` : ''}
+    ${publishIsPublic(pubSel.reach) ? notice('info', pubSel.reach === 'quick'
+      ? '<b>Public:</b> anyone with the temporary address can open it, with no password from ServerDroid. The address changes every time it restarts, and it never turns itself back on after a reboot.'
+      : '<b>Public:</b> anyone on the internet can open this domain. Protect it with the service login or Cloudflare Access.') : ''}
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn primary" data-act="publishGo">${icon('globe')}${pubSel.reach === 'quick' ? 'Create temporary address' : 'Get the address'}</button>
+      ${q.enabled ? `<button class="btn" data-act="quickOff">${icon('power')}Turn off temporary address</button>` : ''}
+    </div>
+    ${q.enabled ? (q.url
+      ? `<div><div class="hint" style="margin-bottom:6px">Temporary public address — it changes when it restarts:</div>${copyLine(q.url, 'Address copied')}</div>`
+      : `<div class="notice info"><span class="spinner"></span><span>Creating the temporary address… this page updates by itself.</span></div>`) : ''}
+    ${result?.address && result.reach !== 'quick' ? `<div><div class="hint" style="margin-bottom:6px">Address ready to copy:</div>${copyLine(result.address, 'Address copied')}</div>` : ''}
+    ${result?.needs === 'tailscale' ? notice('info', 'Tailscale is not connected yet. Connect it in <b>Settings → Put it online</b> (or the phone app), then come back here.') : ''}
+    ${result?.needs === 'wifi' ? notice('info', 'No home-network address found. Connect the phone to your Wi-Fi and try again.') : ''}
+    ${result?.needs === 'named-tunnel' ? notice('info', 'Domain saved. To make it answer from the internet, turn on the named Cloudflare Tunnel with your domain token and add this hostname there.') : ''}
+  </div>`);
+}
+CHG.pubTarget = t => { pubSel.target = t.value; pubSel.result = null; renderPublish(); };
+CHG.pubReach = t => { pubSel.reach = t.value; pubSel.result = null; renderPublish(); };
+INP.pubHost = t => { pubSel.host = t.value; };
+INP.pubPort = t => { pubSel.port = t.value; };
 const domGuide = () => `<div class="guide-cols"><div><h4>Cloudflare Tunnel <span class="badge plain">recommended</span></h4>
   <ol><li>Turn on the <b>Tunnel</b> and <b>Web hosting</b> modules in Modules.</li>
   <li>In Cloudflare Zero Trust, open your tunnel and add a <b>public hostname</b>: your domain, with the service set to <span class="mono">http://localhost:8080</span>.</li>
@@ -5949,6 +6024,35 @@ function domForm(d) {
     }});
 }
 Object.assign(ACT, {
+  async publishGo(b) {
+    if (publishIsPublic(pubSel.reach)) {
+      const ok = await ask({title: pubSel.reach === 'quick' ? 'Create a public temporary address?' : 'Publish on your domain?',
+        text: pubSel.reach === 'quick'
+          ? 'Anyone with the address can open it. It changes when it restarts and never turns itself back on after a reboot. Services restart briefly.'
+          : 'Anyone on the internet can open this domain.',
+        confirm: 'Publish', danger: true});
+      if (!ok) return;
+    }
+    b.disabled = true;
+    try {
+      pubSel.result = await api('domains/publish', {method: 'POST', body: publishBody(pubSel)});
+      toast(pubSel.reach === 'quick' ? 'Creating the temporary address…' : 'Address ready');
+    } catch (e) { toast(e.message, true); }
+    refresh();
+  },
+  async homeToggle(b) {
+    const on = b.dataset.on === '1';
+    b.disabled = true;
+    try {
+      await api('settings', {method: 'POST', body: {homeServer: on}});
+      toast(on ? 'Home server on' : 'Home server off');
+      settingsLoaded = false; await renderSettings();
+    } catch (e) { toast(e.message, true); b.disabled = false; }
+  },
+  async quickOff() {
+    pubSel.result = null;
+    await run(api('domains/publish', {method: 'POST', body: {action: 'quick-off'}}), 'Temporary address off');
+  },
   domEdit: b => domForm(b.dataset.id ? dom.list.find(x => x.id === b.dataset.id) : null),
   domAddRoute: () => $('#domRoutes').insertAdjacentHTML('beforeend', routeRow()),
   domAddHeader: () => $('#domHeaders').insertAdjacentHTML('beforeend', kvRow('', '', {kp: 'Header', vp: 'Value'})),
@@ -7575,6 +7679,21 @@ async function renderPersonalSession() {
     return setHTML(box, shell(url ? 'Connected' : 'Ready for private HTTPS', `<div class="row" style="align-items:flex-start;gap:12px"><div class="grow"><div class="ipcam-title">${url ? 'Setup complete' : 'Step 3 of 3 — Create your private address'}</div><div class="hint">${url ? 'Your private session is ready. Keep Tailscale on in the device you use to connect.' : 'One tap creates the secure HTTPS address for your dashboard.'}</div>${url ? `<div class="once" style="margin-top:10px"><div class="hint">Private HTTPS address</div><div class="row" style="gap:8px;margin-top:4px"><span class="mono grow" style="overflow-wrap:anywhere">${esc(url)}</span><button class="btn ghost sm" data-act="copy" data-text="${esc(url)}" data-what="Address copied">Copy</button></div></div>` : serveError}</div>${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">Open my session</a>` : `<button class="btn primary" data-act="sessionHttps" ${sessionApplying ? 'disabled' : ''}>Create address</button>`}</div>`));
   } catch (e) { setHTML(box, `<div class="notice">${icon('alert')}<span class="grow">Could not load private access: ${esc(e.message)}</span><button class="btn sm" data-act="sessionRefresh">Retry</button></div>`); }
 }
+function renderHomeServer(h) {
+  const box = $('#homeServerBox'); if (!box) return;
+  if (!h) { setHTML(box, '<div class="hint">Home server state unavailable.</div>'); return; }
+  const step = (done, label) => `<div class="row" style="gap:8px"><span class="badge ${done ? 'running' : 'starting'}">${done ? 'Done' : 'Pending'}</span><span>${label}</span></div>`;
+  setHTML(box, `
+    <div class="row" style="align-items:flex-start;gap:12px"><div class="grow">
+      <div class="ipcam-title">${h.ready ? 'Home server is ready' : h.mode ? 'Home server is on — one step left' : 'Keep this phone serving at home'}</div>
+      <div class="hint">One tap turns on restart on boot, health alerts and recovery, and keeps the phone awake on the charger. Nothing becomes public. Battery without restriction is allowed on the phone itself (Settings → Home server).</div></div>
+      <button class="btn ${h.mode ? '' : 'primary'}" data-act="homeToggle" data-on="${h.mode ? '0' : '1'}">${h.mode ? 'Turn off' : 'Turn on home server'}</button></div>
+    ${step(h.batteryUnrestricted, 'Battery without restriction (allow on the phone)')}
+    ${step(h.autostart, 'Restart services when the phone boots')}
+    ${step(h.healthAlerts, 'Health alerts, including a service that falls')}
+    ${step(h.healthRecovery, 'Recover services that stop responding')}
+    ${step(true, 'Stays awake on the charger while the server runs' + (h.charging ? ' — charging now' : ''))}`);
+}
 async function renderSettings() {
   renderUpdate();
   await renderPersonalSession();
@@ -7582,6 +7701,7 @@ async function renderSettings() {
   try {
     const data = await api('settings');
     connectionSettings = data;
+    renderHomeServer(data.homeServer);
     if (!settingsDirty.has('settingsAutostart')) $('#settingsAutostart').checked = data.autostart;
     if (!settingsDirty.has('settingsSshPort')) $('#settingsSshPort').value = data.sshPort || 8022;
     if (!settingsDirty.has('settingsAppsDns')) $('#settingsAppsDns').value = data.appsDns || '';

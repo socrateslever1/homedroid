@@ -255,7 +255,41 @@ function firewallRoute(x, s, method, b, res, send) {
   x.firewall = out; return send(res, {rules: out, you});
 }
 
+function publishJson(x) {
+  return {quick: x.publish.quick, lanIp: '192.168.1.20',
+    tailscale: {enabled: true, state: 'Running', dnsName: 'serverdroid.example.ts.net', ips: ['100.64.0.2']},
+    apps: [{id: 'jellyfin', name: 'Jellyfin', port: 8096, enabled: true}, {id: 'n8n', name: 'n8n', port: 5678, enabled: true}],
+    deploys: [{id: 'my-blog', name: 'My blog', port: 3100}], folders: ['', 'blog'],
+    domains: x.domains.map(d => ({host: d.host, verified: d.verified, target: d.target})), namedTunnel: false};
+}
+function publishRoute(x, method, b, res, send) {
+  if (method === 'GET') return send(res, publishJson(x));
+  if (method !== 'POST') return false;
+  if (b.action === 'quick-off') {
+    x.publish.quick = {...x.publish.quick, enabled: false, state: 'off', url: null, target: null};
+    return send(res, {...publishJson(x), reach: 'quick', address: null, needs: null});
+  }
+  if (!['home', 'tailscale', 'quick', 'domain'].includes(b.reach)) fail(400, 'Choose who can reach it: home, tailscale, quick or domain');
+  const te = targetOk(b.target); if (te) fail(400, te);
+  if (b.target.type === 'port' && [2019, 18080, 8022, 8090].includes(b.target.port)) fail(400, `Port ${b.target.port} is one of ServerDroid's own; pick the service's own port`);
+  const ports = {jellyfin: 8096, n8n: 5678, 'my-blog': 3100};
+  const port = b.target.type === 'static' ? 8080 : b.target.type === 'port' ? b.target.port : ports[b.target.id];
+  if (!port) fail(409, 'That target has no local port');
+  const suffix = b.target.type === 'static' ? (b.target.path ? `/${b.target.path}/` : '/') : '';
+  if (b.reach === 'home') return send(res, {...publishJson(x), reach: 'home', address: `http://192.168.1.20:${port}${suffix}`, needs: null});
+  if (b.reach === 'tailscale') return send(res, {...publishJson(x), reach: 'tailscale', address: `http://serverdroid.example.ts.net:${port}${suffix}`, needs: null});
+  if (b.reach === 'quick') {
+    x.publish.quick = {enabled: true, state: 'running', url: 'https://calm-river-42.trycloudflare.com', target: b.target, remembered: b.target};
+    return send(res, {...publishJson(x), reach: 'quick', address: null, needs: 'starting'});
+  }
+  const host = hostOk(b.host); if (!host) fail(400, 'Enter a domain name like blog.example.com');
+  const old = x.domains.find(d => d.host === host);
+  if (old) old.target = b.target;
+  else x.domains.push({id: hex(12), host, target: b.target, headers: {}, routes: [], token: hex(32), verified: false, verifiedAt: 0, verifyError: null});
+  return send(res, {...publishJson(x), reach: 'domain', address: `https://${host}${suffix}`, needs: 'named-tunnel'});
+}
 function domainsRoute(x, s, method, b, url, res, send, F2) {
+  if (s[0] === 'publish') return publishRoute(x, method, b, res, send);
   if (method === 'GET' && !s.length) return send(res, {domains: x.domains, error: x.domainsError, config: '/data/data/dev.homedroid/files/etc/Caddyfile.d/homedroid-domains.caddy'});
   if (method === 'GET' && s[0] === 'logs') {
     x.logs.push(...Array.from({length: 2}, (_, i) => ({...x.logs[(Date.now() + i) % x.logs.length], time: Date.now() - i * 900})));
@@ -754,7 +788,7 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
 }
 
 function createExtras() {
-  return {docs: docState(), domains: domainsState(), domainsError: null, verifyTries: {}, logs: logsState(), ddns: ddnsState(), firewall: [{action: 'allow', cidr: '192.168.0.0/16', scope: 'all', note: 'Home network'}, {action: 'deny', cidr: '203.0.113.0/24', scope: 'web', note: 'Scanner'}],
+  return {docs: docState(), domains: domainsState(), publish: {quick: {enabled: false, state: 'off', url: null, target: null, remembered: null}}, domainsError: null, verifyTries: {}, logs: logsState(), ddns: ddnsState(), firewall: [{action: 'allow', cidr: '192.168.0.0/16', scope: 'all', note: 'Home network'}, {action: 'deny', cidr: '203.0.113.0/24', scope: 'web', note: 'Scanner'}],
     mcp: mcpState(), runs: {}, desktop: desktopState(), helpers: dashboardHelpers(), pageHelpers: dashboardPageHelpers(), mail: mailState(), repeater: repeaterState()};
 }
 /** Handles a console-page request, or returns false. [s] is the path after /api/ (node prefix removed). */

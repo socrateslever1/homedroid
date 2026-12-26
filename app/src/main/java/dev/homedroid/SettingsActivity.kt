@@ -27,6 +27,8 @@ class SettingsActivity : MobileActivity() {
     private lateinit var burnIn: MobileUi.SwitchRow
     private lateinit var standbyAfter: MobileUi.ListRow
     private lateinit var autostart: MobileUi.SwitchRow
+    private lateinit var homeServer: MobileUi.ListRow
+    private lateinit var publish: MobileUi.ListRow
     private lateinit var ssh: MobileUi.SwitchRow
     private lateinit var sshPort: MobileUi.ListRow
     private lateinit var web: MobileUi.SwitchRow
@@ -142,6 +144,11 @@ class SettingsActivity : MobileActivity() {
         searchTargets["autostart"] = server
         autostart = design.switchRow(Icon.Power, getString(R.string.settings_start_on_boot), getString(R.string.settings_start_on_boot_body), cfg.autostart) { cfg.autostart = it }
         server.item(autostart.view)
+        homeServer = design.listRow(Icon.Home, getString(R.string.home_title), getString(R.string.home_body)) { homeSheet() }
+        server.item(homeServer.view)
+        publish = design.listRow(Icon.Globe, getString(R.string.publish_title), getString(R.string.publish_body)) { openPublish() }
+        server.item(publish.view)
+        searchTargets["home"] = server; searchTargets["publish"] = server
 
         // Services & connections
         val services = design.group(page, getString(R.string.settings_services), getString(R.string.settings_services_body))
@@ -267,6 +274,12 @@ class SettingsActivity : MobileActivity() {
         standbyAfter.setVisible(cfg.burnInProtection)
         standbyAfter.setValue(getString(R.string.settings_minutes_short, cfg.standbyMinutes))
         autostart.set(cfg.autostart, animate = false)
+        val batteryOk = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        homeServer.setValue(when {
+            HomeServerCore.ready(cfg.homeServerMode, batteryOk, cfg.homeSwitches) -> getString(R.string.home_ready)
+            cfg.homeServerMode -> getString(R.string.home_pending)
+            else -> getString(R.string.settings_tunnel_off)
+        })
         ssh.set(cfg.sshEnabled, animate = false)
         ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
         sshPort.setValue(cfg.sshPort.toString())
@@ -426,6 +439,69 @@ class SettingsActivity : MobileActivity() {
         save
     }
 
+    /** Guided publish lives in one place: the Domains page of the dashboard. */
+    private fun openPublish() {
+        if (!cfg.moduleInstalled("domains")) {
+            design.snackbar(getString(R.string.publish_needs_module))
+            startActivity(Intent(this, ModulesActivity::class.java))
+            return
+        }
+        if (!ServerService.active) ServerService.start(this)
+        DashboardActivity.open(this, "domains")
+    }
+
+    /**
+     * One-tap home server: battery without restriction (the only manual
+     * step, with the real state shown), restart on boot, health alerts and
+     * recovery. Turning it off restores the switches from before.
+     */
+    private fun homeSheet() {
+        val s = design.sheet(getString(R.string.home_title), getString(R.string.home_sheet_body))
+        val batteryOk = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        val steps = HomeServerCore.checklist(cfg.homeServerMode, batteryOk, cfg.homeSwitches)
+        fun stepRow(icon: Icon, title: String, body: String?, done: Boolean, action: (() -> Unit)? = null) {
+            val row = design.listRow(icon, title, body, value = if (done) getString(R.string.home_ready) else null) { action?.invoke() }
+            s.body.addView(row.view, design.lp(top = Space.SM))
+        }
+        stepRow(Icon.Battery, getString(R.string.home_step_battery),
+            if (batteryOk) getString(R.string.home_step_battery_ok) else getString(R.string.home_step_battery_action),
+            steps[0].second) {
+            val pm = getSystemService(PowerManager::class.java)
+            systemSettings(if (pm.isIgnoringBatteryOptimizations(packageName))
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+        }
+        stepRow(Icon.Power, getString(R.string.home_step_autostart), null, steps[1].second)
+        stepRow(Icon.Bell, getString(R.string.home_step_alerts), null, steps[2].second)
+        stepRow(Icon.Refresh, getString(R.string.home_step_recovery), null, steps[3].second)
+        stepRow(Icon.Bolt, getString(R.string.home_step_awake), null, ServerService.active)
+        val actions = FlowLayout(this, design.dp(Space.SM), design.dp(Space.SM))
+        if (!cfg.homeServerMode) {
+            actions.addView(design.button(getString(R.string.home_enable), ButtonKind.Filled, Icon.Home) {
+                cfg.homeServerPrior = cfg.homeSwitches
+                cfg.homeSwitches = HomeServerCore.enable(cfg.homeSwitches)
+                cfg.homeServerMode = true
+                if (!ServerService.active) ServerService.start(this)
+                bind()
+                s.snackbar(getString(R.string.home_enabled_snack))
+                if (!getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) {
+                    systemSettings(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                }
+            })
+        } else {
+            actions.addView(design.button(getString(R.string.home_disable), ButtonKind.Outlined, Icon.Power) {
+                cfg.homeSwitches = HomeServerCore.disable(cfg.homeSwitches, cfg.homeServerPrior)
+                cfg.homeServerPrior = null
+                cfg.homeServerMode = false
+                bind()
+                s.snackbar(getString(R.string.home_disabled_snack))
+            })
+        }
+        s.body.addView(actions, design.lp(top = Space.LG))
+        s.onClosed = { bind() }
+        s.done(); s.show()
+    }
+
     private fun editTunnel() = editor(getString(R.string.service_cloudflare), getString(R.string.settings_tunnel_sheet_body)) { s ->
         val token = design.field(s.body, getString(R.string.settings_tunnel_token), cfg.tunnelToken, secret = true, supporting = getString(R.string.settings_tunnel_support))
         val save: () -> Boolean = { cfg.tunnelToken = token.value.trim(); applyServices(); saved(if (cfg.tunnelToken.isEmpty()) getString(R.string.settings_tunnel_disconnected) else getString(R.string.settings_tunnel_saved)); bind(); true }
@@ -437,6 +513,8 @@ class SettingsActivity : MobileActivity() {
 
     private fun searchTitle(id: String): String = getString(when (id) {
         "online" -> R.string.online_title
+        "publish" -> R.string.publish_title
+        "home" -> R.string.home_title
         "onboarding" -> R.string.onboarding_redo
         "tailscale" -> R.string.settings_tailscale_setup
         "tunnel" -> R.string.service_cloudflare
@@ -494,6 +572,8 @@ class SettingsActivity : MobileActivity() {
     private fun openSetting(id: String) {
         when (id) {
             "online" -> onlineSheet()
+            "publish" -> openPublish()
+            "home" -> homeSheet()
             "onboarding" -> startActivity(Intent(this, OnboardingActivity::class.java)
                 .putExtra(OnboardingActivity.EXTRA_REDO, true))
             "tailscale" -> onlineSheet()

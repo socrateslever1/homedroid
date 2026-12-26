@@ -228,6 +228,8 @@ class ServerService : Service() {
     }
 
     override fun onDestroy() {
+        // A quick tunnel never survives the server: republishing is a new tap.
+        QuickTunnel.disable()
         DockLauncher.unregister(this)
         active = false
         if (current === this) current = null

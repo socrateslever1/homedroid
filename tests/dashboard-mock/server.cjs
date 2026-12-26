@@ -85,6 +85,16 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800} =
       p.appsDns = ips.join(', ');
     }
     for (const k of ['autostart', 'sshPort']) if (k in b) p[k] = b[k];
+    if ('homeServer' in b) {
+      if (typeof b.homeServer !== 'boolean') fail(400, 'Invalid home server preference');
+      if (b.homeServer && !p.homeServer.mode) {
+        p.homeServer.prior = {autostart: p.autostart, healthAlerts: p.homeServer.healthAlerts, healthRecovery: p.homeServer.healthRecovery};
+        p.autostart = true; p.homeServer.healthAlerts = true; p.homeServer.healthRecovery = true; p.homeServer.mode = true;
+      } else if (!b.homeServer && p.homeServer.mode) {
+        if (p.homeServer.prior) { p.autostart = p.homeServer.prior.autostart; p.homeServer.healthAlerts = p.homeServer.prior.healthAlerts; p.homeServer.healthRecovery = p.homeServer.prior.healthRecovery; }
+        p.homeServer.prior = null; p.homeServer.mode = false;
+      }
+    }
     if (b.password) {
       p.password = b.password;
       if (p === cluster.self) { p.sessions.clear(); newSession(res); return; }

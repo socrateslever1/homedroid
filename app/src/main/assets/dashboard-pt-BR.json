@@ -2532,6 +2532,234 @@
     [
       "`Removing ${modName(x)}`",
       "`Removendo ${modName(x)}`"
+    ],
+    [
+      ">Home server<",
+      ">Servidor em casa<"
+    ],
+    [
+      "'Only at home'",
+      "'Só em casa'"
+    ],
+    [
+      "'Devices on your Wi-Fi. Nothing leaves the house.'",
+      "'Aparelhos no seu Wi-Fi. Nada sai de casa.'"
+    ],
+    [
+      "'Only my devices (Tailscale)'",
+      "'Só meus aparelhos (Tailscale)'"
+    ],
+    [
+      "'Your own phones and computers, from anywhere. Private.'",
+      "'Seus celulares e computadores, de qualquer lugar. Privado.'"
+    ],
+    [
+      "'Public, temporary address'",
+      "'Público, endereço temporário'"
+    ],
+    [
+      "'A trycloudflare.com address anyone can open. No account or token; it changes when it restarts.'",
+      "'Um endereço trycloudflare.com que qualquer pessoa abre. Sem conta nem token; muda ao reiniciar.'"
+    ],
+    [
+      "'Public, with my domain'",
+      "'Público, com meu domínio'"
+    ],
+    [
+      "'Your own domain through the named Cloudflare Tunnel. The address stays the same.'",
+      "'Seu domínio pelo túnel Cloudflare nomeado. O endereço não muda.'"
+    ],
+    [
+      "'Folder ~/www (whole site)'",
+      "'Pasta ~/www (site inteiro)'"
+    ],
+    [
+      "'Folder ~/www/'",
+      "'Pasta ~/www/'"
+    ],
+    [
+      "' (turned off)'",
+      "' (desligado)'"
+    ],
+    [
+      "'Deployment '",
+      "'Deploy '"
+    ],
+    [
+      "'A local port…'",
+      "'Uma porta local…'"
+    ],
+    [
+      ">Publish a site<",
+      ">Publicar um site<"
+    ],
+    [
+      "Choose what to publish and who can reach it. You get an address ready to copy, in one place.",
+      "Escolha o que publicar e quem pode acessar. Você recebe o endereço pronto para copiar, num lugar só."
+    ],
+    [
+      ">What to publish<",
+      ">O que publicar<"
+    ],
+    [
+      ">Who can reach it<",
+      ">Quem pode acessar<"
+    ],
+    [
+      ">Local port<",
+      ">Porta local<"
+    ],
+    [
+      "The port your service listens on, on this phone. ServerDroid's own ports are refused.",
+      "A porta do seu serviço neste celular. As portas do próprio ServerDroid são recusadas."
+    ],
+    [
+      ">Your domain<",
+      ">Seu domínio<"
+    ],
+    [
+      "The named tunnel is on: add this hostname to it in Cloudflare, pointing at http://localhost:8080.",
+      "O túnel nomeado está ligado: adicione este nome nele na Cloudflare, apontando para http://localhost:8080."
+    ],
+    [
+      "This also needs the named Cloudflare Tunnel with your domain (token below in Modules, or the guide). The domain is saved here either way.",
+      "Também precisa do túnel Cloudflare nomeado com seu domínio (token em Módulos, ou no guia). O domínio fica salvo aqui de qualquer forma."
+    ],
+    [
+      "<b>Public:</b> anyone with the temporary address can open it, with no password from ServerDroid. The address changes every time it restarts, and it never turns itself back on after a reboot.",
+      "<b>Público:</b> qualquer pessoa com o endereço temporário abre, sem senha do ServerDroid. O endereço muda a cada reinício e nunca religa sozinho depois de reiniciar o aparelho."
+    ],
+    [
+      "<b>Public:</b> anyone on the internet can open this domain. Protect it with the service login or Cloudflare Access.",
+      "<b>Público:</b> qualquer pessoa na internet abre este domínio. Proteja com o login do serviço ou com o Cloudflare Access."
+    ],
+    [
+      "'Create temporary address'",
+      "'Criar endereço temporário'"
+    ],
+    [
+      "'Get the address'",
+      "'Pegar o endereço'"
+    ],
+    [
+      "Turn off temporary address",
+      "Desligar endereço temporário"
+    ],
+    [
+      "Temporary public address — it changes when it restarts:",
+      "Endereço público temporário — muda ao reiniciar:"
+    ],
+    [
+      "Creating the temporary address… this page updates by itself.",
+      "Criando o endereço temporário… esta página atualiza sozinha."
+    ],
+    [
+      "Address ready to copy:",
+      "Endereço pronto para copiar:"
+    ],
+    [
+      "Tailscale is not connected yet. Connect it in <b>Settings → Put it online</b> (or the phone app), then come back here.",
+      "O Tailscale ainda não está conectado. Conecte em <b>Configurações → Colocar online</b> (ou no app do celular) e volte aqui."
+    ],
+    [
+      "No home-network address found. Connect the phone to your Wi-Fi and try again.",
+      "Nenhum endereço da rede de casa encontrado. Conecte o celular ao Wi-Fi e tente de novo."
+    ],
+    [
+      "Domain saved. To make it answer from the internet, turn on the named Cloudflare Tunnel with your domain token and add this hostname there.",
+      "Domínio salvo. Para responder pela internet, ligue o túnel Cloudflare nomeado com o token do seu domínio e adicione este nome lá."
+    ],
+    [
+      "'Create a public temporary address?'",
+      "'Criar um endereço público temporário?'"
+    ],
+    [
+      "'Publish on your domain?'",
+      "'Publicar no seu domínio?'"
+    ],
+    [
+      "'Anyone with the address can open it. It changes when it restarts and never turns itself back on after a reboot. Services restart briefly.'",
+      "'Qualquer pessoa com o endereço abre. Ele muda ao reiniciar e nunca religa sozinho depois de reiniciar o aparelho. Os serviços reiniciam rapidinho.'"
+    ],
+    [
+      "'Anyone on the internet can open this domain.'",
+      "'Qualquer pessoa na internet abre este domínio.'"
+    ],
+    [
+      "confirm: 'Publish'",
+      "confirm: 'Publicar'"
+    ],
+    [
+      "'Creating the temporary address…'",
+      "'Criando o endereço temporário…'"
+    ],
+    [
+      "'Address ready'",
+      "'Endereço pronto'"
+    ],
+    [
+      "'Temporary address off'",
+      "'Endereço temporário desligado'"
+    ],
+    [
+      "Home server state unavailable.",
+      "Estado do servidor em casa indisponível."
+    ],
+    [
+      "'Home server is ready'",
+      "'Servidor em casa pronto'"
+    ],
+    [
+      "'Home server is on — one step left'",
+      "'Servidor em casa ligado — falta um passo'"
+    ],
+    [
+      "'Keep this phone serving at home'",
+      "'Mantenha este celular servindo em casa'"
+    ],
+    [
+      "One tap turns on restart on boot, health alerts and recovery, and keeps the phone awake on the charger. Nothing becomes public. Battery without restriction is allowed on the phone itself (Settings → Home server).",
+      "Um toque liga reiniciar ao ligar, alertas de saúde e recuperação, e mantém o celular acordado no carregador. Nada fica público. A bateria sem restrição é permitida no próprio celular (Configurações → Servidor em casa)."
+    ],
+    [
+      "'Turn on home server'",
+      "'Ligar servidor em casa'"
+    ],
+    [
+      "'Battery without restriction (allow on the phone)'",
+      "'Bateria sem restrição (permitir no celular)'"
+    ],
+    [
+      "'Restart services when the phone boots'",
+      "'Reiniciar os serviços ao ligar o aparelho'"
+    ],
+    [
+      "'Health alerts, including a service that falls'",
+      "'Alertas de saúde, inclusive serviço que cai'"
+    ],
+    [
+      "'Recover services that stop responding'",
+      "'Recuperar serviços que param de responder'"
+    ],
+    [
+      "'Stays awake on the charger while the server runs'",
+      "'Fica acordado no carregador enquanto o servidor roda'"
+    ],
+    [
+      "' — charging now'",
+      "' — carregando agora'"
+    ],
+    [
+      "'Home server on'",
+      "'Servidor em casa ligado'"
+    ],
+    [
+      "'Home server off'",
+      "'Servidor em casa desligado'"
+    ],
+    [
+      "${done ? 'Done' : 'Pending'}",
+      "${done ? 'Pronto' : 'Pendente'}"
     ]
   ]
 }
