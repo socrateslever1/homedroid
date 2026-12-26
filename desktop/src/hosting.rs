@@ -320,8 +320,10 @@ fn decode(bytes: &[u8]) -> String {
     // wsl.exe prints UTF-16LE; docker prints UTF-8.
     if bytes.windows(2).any(|w| w[1] == 0 && w[0] != 0) && bytes.contains(&0) {
         let units: Vec<u16> = bytes
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
             .collect();
         String::from_utf16_lossy(&units).trim().to_string()
     } else {
