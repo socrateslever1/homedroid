@@ -99,7 +99,7 @@ const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const mentions = from => new RegExp(`(?<![\\d.])${escape(from)}(?![\\d])`, 'g');
 
 /** The text of [file] with [from] moved to [to] and dates set to [date] (YYYY-MM-DD). */
-export function rewrite(file, text, from, to, date) {
+export function rewrite(file, text, from, to, date, fromName = from, toName = to) {
   const [y, mo, d] = date.split('-').map(Number), human = `${d} ${MONTHS[mo - 1]} ${y}`;
   const base = path.basename(file);
   const keep = [];
@@ -107,6 +107,9 @@ export function rewrite(file, text, from, to, date) {
   const hold = re => { text = text.replace(re, m => `\u0000${keep.push(m) - 1}\u0000`); };
   if (base === 'README.md') hold(/^## What’s new\n[\s\S]*?(?=^## )/m);
   if (base === 'llms.txt' || base === 'llms-full.txt') hold(new RegExp(`New in ${escape(from)}:`, 'g'));
+  // Full name first, so a suffix change (0.9.6.9-beta -> 2.0.17) does not
+  // leave a stray '-beta' on download links; then bare number mentions.
+  if (fromName !== from) text = text.replaceAll(fromName, toName);
   text = text.replace(mentions(from), to);
   if (!newer(from, '2.0.10') && newer(to, '2.0.10')) {
     text = text.replaceAll(`homedroid-${to}-`, `serverdroid-${to}-`)
@@ -162,7 +165,7 @@ export function release(root, to, {date, app = false, any = false} = {}) {
     changed.push(path.relative(root, file));
   };
   if (!app && from.number !== v.number) {
-    for (const file of targets(root)) write(file, rewrite(file, fs.readFileSync(file, 'utf8'), from.number, v.number, date));
+    for (const file of targets(root)) write(file, rewrite(file, fs.readFileSync(file, 'utf8'), from.number, v.number, date, from.name, v.name));
   }
   if (app) {
     const gradle = path.join(root, 'app/build.gradle.kts');

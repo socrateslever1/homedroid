@@ -149,8 +149,8 @@ test('the Portuguese routes offer the APKs tracked by release automation', async
   const expectedLinks = name => expectedAssets(name).filter(asset => asset.endsWith('.apk'))
     .map(asset => `v${name}/${asset}`).sort();
   assert.deepEqual(apkLinks(homepage), expectedLinks(version.name));
-  const rewritten = rewrite('site/pt-br/index.html', homepage, version.number, '1.2.3', '2026-12-02');
-  assert.deepEqual(apkLinks(rewritten), expectedLinks('1.2.3-beta'));
+  const rewritten = rewrite('site/pt-br/index.html', homepage, version.number, '2.0.18', '2026-12-02', version.name, '2.0.18');
+  assert.deepEqual(apkLinks(rewritten), expectedLinks('2.0.18'));
 });
 
 test('the newest complete release is picked by version, skipping drafts, odd tags and unfinished uploads', async () => {
