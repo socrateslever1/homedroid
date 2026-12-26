@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.net.URL
 import java.security.cert.CertificateFactory
 import java.util.concurrent.ConcurrentHashMap
@@ -14,6 +15,16 @@ import javax.net.ssl.HttpsURLConnection
  * Runs only on ServerService's serialized installer queue. Applies signed
  * channel packages for "signed" catalog apps (see [SignedWebUpdateCore]);
  * no user data leaves the device.
+ *
+ * Update-over-the-top contract (2.0.17): the new package is downloaded,
+ * verified and extracted beside the running one; only then is the service
+ * paused gracefully, `current` swapped atomically, the service resumed and
+ * the live response verified — with rollback to the previous package on any
+ * failure after the swap. Every step has a total deadline and a named phase
+ * in [Jobs]; a failure is a visible, retryable error, never a stuck
+ * "Atualizando". Updating works whether the service is running, stopped or
+ * disabled; uninstalling is never required. Signature, digest and
+ * anti-replay (monotonic sequence) checks are unchanged.
  */
 object SignedWebUpdates {
     private const val RELEASES = "https://github.com/socrateslever1/homedroid/releases/download/"
@@ -22,6 +33,13 @@ object SignedWebUpdates {
         "objects.githubusercontent.com", "github-releases.githubusercontent.com",
     )
     private val last = ConcurrentHashMap<String, AppUpdatesCore.UpdateInfo>()
+
+    /** Service pause/resume supplied by ServerService (owns the Supervisor). */
+    class Hooks(
+        /** Pauses the app's daemons gracefully; true if any was running. */
+        val pause: () -> Boolean = { false },
+        val resume: () -> Unit = {},
+    )
 
     private fun base(alpine: Alpine, app: AppDef) = File(alpine.root, "opt/${app.id}")
 
@@ -44,17 +62,37 @@ object SignedWebUpdates {
                     File(base(alpine, app), "current/site/version.json").readText())
             }.getOrNull()
 
-    fun status(alpine: Alpine, app: AppDef): AppUpdatesCore.UpdateInfo =
-        last[app.id] ?: AppUpdatesCore.UpdateInfo(
+    fun status(alpine: Alpine, app: AppDef): AppUpdatesCore.UpdateInfo {
+        val info = last[app.id] ?: return AppUpdatesCore.UpdateInfo(
             AppUpdatesCore.STATUS_UNKNOWN, readStamp(alpine, app)?.take(12))
+        // A checking state that outlived its deadline is dead, not progress:
+        // surface it as a retryable error instead of spinning forever.
+        if (StoreUpdateCore.isStaleCheck(info.status, info.checkedAt, System.currentTimeMillis() / 1000)) {
+            val stale = info.copy(
+                status = AppUpdatesCore.STATUS_ERROR,
+                error = StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.TIMEOUT, app.name, true),
+            )
+            last[app.id] = stale
+            return stale
+        }
+        return info
+    }
 
     fun reset(appId: String? = null) {
         if (appId == null) last.clear() else last.remove(appId)
     }
 
     private class EndpointFailure(val status: Int, val endpoint: String) : IOException("Update HTTP $status ($endpoint)")
+    private class UpdateFailure(val failure: StoreUpdateCore.Failure, message: String) : IOException(message)
 
+    /** Fetches with a total deadline: a trickling body cannot hang the queue. */
     private fun fetch(url: String, max: Int, hosts: Set<String> = releaseHosts, endpoint: String = "channel"): ByteArray {
+        val deadline = System.nanoTime() + StoreUpdateCore.FETCH_DEADLINE_MS * 1_000_000
+        fun remainingMs(): Int {
+            val left = (deadline - System.nanoTime()) / 1_000_000
+            if (left <= 0) throw UpdateFailure(StoreUpdateCore.Failure.TIMEOUT, "Update check timed out ($endpoint)")
+            return left.coerceAtMost(15_000).toInt().coerceAtLeast(1)
+        }
         var next = URL(url)
         repeat(6) {
             require(next.protocol == "https" && next.host in hosts && next.userInfo == null &&
@@ -62,8 +100,8 @@ object SignedWebUpdates {
             val conn = next.openConnection() as HttpsURLConnection
             try {
                 conn.instanceFollowRedirects = false
-                conn.connectTimeout = 15000
-                conn.readTimeout = 15000
+                conn.connectTimeout = remainingMs()
+                conn.readTimeout = remainingMs()
                 conn.useCaches = false
                 conn.setRequestProperty("Cache-Control", "no-cache")
                 val code = conn.responseCode
@@ -76,6 +114,7 @@ object SignedWebUpdates {
                         val out = ByteArrayOutputStream()
                         val buf = ByteArray(4096)
                         while (true) {
+                            conn.readTimeout = remainingMs()
                             val n = input.read(buf)
                             if (n < 0) break
                             if (out.size() + n > max) throw IOException("Update response too large")
@@ -97,17 +136,86 @@ object SignedWebUpdates {
         return CertificateFactory.getInstance("X.509").generateCertificate(sig.toByteArray().inputStream()).publicKey
     }
 
-    /** Checks the signed channel and, when [apply], installs the newer package atomically. */
-    fun sync(ctx: Context, alpine: Alpine, app: AppDef, apply: Boolean): String? {
+    /** Runs one script mode, translating SD_PHASE markers into Jobs phases. */
+    private fun runScript(
+        ctx: Context, alpine: Alpine, app: AppDef,
+        manifest: SignedWebUpdateCore.Manifest, mode: String,
+        extra: Map<String, String>, timeoutMs: Long, pt: Boolean,
+    ): Pair<Int, Map<String, String>> {
+        val script = ctx.assets.open("signed-web-update.sh").bufferedReader().use { it.readText() }
+        val markers = mutableMapOf<String, String>()
+        val rc = alpine.run(script, { line ->
+            val phase = StoreUpdateCore.phaseOfMarker(line)
+            when {
+                phase != null -> if (Jobs.running) Jobs.phase(phase)
+                line.startsWith("SD_") && '=' in line -> {
+                    val (k, v) = line.split('=', limit = 2)
+                    markers[k] = v.trim()
+                }
+                else -> Jobs.line(line)
+            }
+        }, mapOf(
+            "SW_ID" to app.id, "SW_CHANNEL" to app.update.channel!!,
+            "SW_DIGEST" to manifest.digest, "SW_COMMIT" to manifest.commit,
+            "SW_SIZE" to manifest.size.toString(), "SW_PORT" to app.port.toString(),
+            "SW_SEQUENCE" to manifest.sequence.toString(),
+            "SW_BUNDLE" to (app.update.bundle ?: app.id),
+            "SW_BUILD" to (manifest.build ?: ""),
+            "SW_MODE" to mode,
+        ) + extra, timeoutMs)
+        if (rc == 124) throw UpdateFailure(
+            StoreUpdateCore.Failure.TIMEOUT,
+            StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.TIMEOUT, app.name, pt))
+        return rc to markers
+    }
+
+    /** True when the local service serves exactly the staged version/index bytes. */
+    private fun servesStaged(app: AppDef, stageDir: File): Boolean {
+        val version = runCatching { File(stageDir, "site/version.json").readBytes() }.getOrNull() ?: return false
+        val index = runCatching { File(stageDir, "site/index.html").readBytes() }.getOrNull() ?: return false
+        fun get(path: String): ByteArray? {
+            val conn = URL("http://127.0.0.1:${app.port}$path").openConnection() as HttpURLConnection
+            return try {
+                conn.connectTimeout = 3_000
+                conn.readTimeout = 3_000
+                conn.instanceFollowRedirects = false
+                if (conn.responseCode != 200) null
+                else conn.inputStream.use { it.readBytes() }
+            } catch (_: Exception) {
+                null
+            } finally { conn.disconnect() }
+        }
+        return get("/version.json")?.contentEquals(version) == true &&
+            get("/")?.contentEquals(index) == true
+    }
+
+    /**
+     * Checks the signed channel and, when [apply], installs the newer package
+     * over the top: prepare beside the current version, pause the service,
+     * atomic switch, resume, verify live, roll back on failure.
+     */
+    fun sync(
+        ctx: Context, alpine: Alpine, app: AppDef, apply: Boolean,
+        hooks: Hooks = Hooks(),
+    ): String? {
         val channel = app.update.channel
         val domain = app.update.domain
         require(SignedWebUpdateCore.validChannel(channel) && SignedWebUpdateCore.validDomain(domain)) {
             "Signed update spec is incomplete"
         }
+        val pt = ctx.resources.configuration.locales[0].language == "pt"
         val installed = readStamp(alpine, app)
         val now = System.currentTimeMillis() / 1000
         last[app.id] = AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_CHECKING, installed?.take(12), checkedAt = now)
         var ownsJob = false
+        fun ownJob() {
+            if (!Jobs.running) { Jobs.begin("Atualizando " + app.name); ownsJob = true }
+            Jobs.phase(StoreUpdateCore.Phase.CHECK)
+        }
+        // Manual/batch updates already own a Job: show the check phase.
+        // Automatic checks open a Job only once an update is decided, so a
+        // periodic check never flashes the banner or erases a prior error.
+        if (apply && Jobs.running) Jobs.phase(StoreUpdateCore.Phase.CHECK)
         return try {
             // Apps with a production endpoint (CapitalFlow) are current when the
             // installed build already matches production, even if the signed
@@ -123,16 +231,26 @@ object SignedWebUpdates {
             if (productionBuild != null && installedBuild(alpine, app) == productionBuild) {
                 last[app.id] = AppUpdatesCore.UpdateInfo(
                     AppUpdatesCore.STATUS_CURRENT, installed?.take(12), installed?.take(12), checkedAt = now)
+                if (ownsJob) Jobs.finish(null)
                 return null
             }
-            val manifest = SignedWebUpdateCore.verify(
-                fetch(RELEASES + channel + "/manifest.json", 32768), signer(ctx), domain!!)
+            val manifest = try {
+                SignedWebUpdateCore.verify(
+                    fetch(RELEASES + channel + "/manifest.json", 32768), signer(ctx), domain!!)
+            } catch (e: IllegalArgumentException) {
+                throw UpdateFailure(StoreUpdateCore.Failure.VERIFY,
+                    StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.VERIFY, app.name, pt))
+            }
             if (productionBuild != null && manifest.build != null &&
                 CapitalFlowUpdateCore.decide(installedBuild(alpine, app), productionBuild, manifest.build) ==
                     CapitalFlowUpdateCore.Decision.WAITING_CHANNEL) {
                 last[app.id] = AppUpdatesCore.UpdateInfo(
                     AppUpdatesCore.STATUS_OUTDATED, installed?.take(12), productionBuild.take(12), checkedAt = now)
-                return if (apply) "A versão nova do ${app.name} ainda está sendo publicada no canal assinado; tente novamente mais tarde." else null
+                val waiting = if (apply)
+                    "A versão nova do ${app.name} ainda está sendo publicada no canal assinado; tente novamente mais tarde."
+                else null
+                if (ownsJob) Jobs.finish(waiting)
+                return waiting
             }
             val installedSequence = readSequence(alpine, app)
             // Legacy build-id packages: a rebuild of the same commit with a
@@ -151,14 +269,15 @@ object SignedWebUpdates {
                     }
                     last[app.id] = AppUpdatesCore.UpdateInfo(
                         AppUpdatesCore.STATUS_CURRENT, installed?.take(12), installed?.take(12), checkedAt = now)
+                    if (ownsJob) Jobs.finish(null)
                     return null
                 }
                 SignedWebUpdateCore.Decision.REJECTED -> {
-                    val message = "${app.name} update refused: signed channel offered an older " +
-                        "package (sequence ${manifest.sequence} <= installed $installedSequence); " +
-                        "downgrade/replay blocked, current version kept"
+                    val message = StoreUpdateCore.failureMessage(
+                        StoreUpdateCore.Failure.REJECTED, app.name, pt)
                     last[app.id] = AppUpdatesCore.UpdateInfo(
                         AppUpdatesCore.STATUS_ERROR, installed?.take(12), error = message, checkedAt = now)
+                    if (ownsJob) Jobs.finish(message)
                     return message
                 }
                 SignedWebUpdateCore.Decision.UPDATE -> Unit
@@ -166,30 +285,83 @@ object SignedWebUpdates {
             last[app.id] = AppUpdatesCore.UpdateInfo(
                 AppUpdatesCore.STATUS_OUTDATED, installed?.take(12), manifest.commit.take(12), checkedAt = now)
             if (!apply) return null
-            require(!Config(ctx).isDisabled(app.id)) { "Start ${app.name} before updating" }
-            require(base(alpine, app).usableSpace >= manifest.size + (if (manifest.build != null) 768L else 256L) * 1024 * 1024) {
-                "Insufficient space for a safe update"
+            ownJob()
+            // No "start it first" gate: stopped/disabled services update over
+            // the top too; the verified files serve when next started.
+            if (base(alpine, app).usableSpace < manifest.size + 256L * 1024 * 1024) {
+                throw UpdateFailure(StoreUpdateCore.Failure.SPACE,
+                    StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.SPACE, app.name, pt))
             }
-            val local = URL("http://127.0.0.1:${app.port}/version.json").openConnection()
-                as java.net.HttpURLConnection
+            Jobs.line(app.name + ": pacote assinado " + manifest.commit.take(12))
+            // 1) Prepare beside the running version (download/verify/extract).
+            val (prepareRc, prepared) = runScript(
+                ctx, alpine, app, manifest, "prepare", emptyMap(),
+                StoreUpdateCore.prepareDeadlineMs(manifest.size), pt)
+            val stage = prepared["SD_STAGE"]
+            if (prepareRc != 0 || stage == null || !stage.matches(Regex("\\.release\\.[A-Za-z0-9]+"))) {
+                throw UpdateFailure(StoreUpdateCore.Failure.NETWORK,
+                    StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.NETWORK, app.name, pt))
+            }
+            if (prepared["SD_REUSED"] == "1") Jobs.line(
+                if (pt) "Pacote já baixado e conferido; retomando a atualização."
+                else "Package already downloaded and verified; resuming the update.")
+            // 2) Pause gracefully, 3) atomic switch, 4) resume.
+            Jobs.phase(StoreUpdateCore.Phase.STOP)
+            var wasRunning = false
+            var old: String? = null
             try {
-                local.connectTimeout = 3000
-                local.readTimeout = 3000
-                local.instanceFollowRedirects = false
-                require(local.responseCode == 200) { "Start ${app.name} before updating" }
-            } finally { local.disconnect() }
-            val script = ctx.assets.open("signed-web-update.sh").bufferedReader().use { it.readText() }
-            if (!Jobs.running) { Jobs.begin("Atualizando " + app.name); ownsJob = true }
-            Jobs.line(app.name + ": installing signed package " + manifest.commit.take(12))
-            val rc = alpine.run(script, Jobs::line, mapOf(
-                "SW_ID" to app.id, "SW_CHANNEL" to channel!!,
-                "SW_DIGEST" to manifest.digest, "SW_COMMIT" to manifest.commit,
-                "SW_SIZE" to manifest.size.toString(), "SW_PORT" to app.port.toString(),
-                "SW_SEQUENCE" to manifest.sequence.toString(),
-                "SW_BUNDLE" to (app.update.bundle ?: app.id),
-                "SW_BUILD" to (manifest.build ?: ""),
-            ))
-            if (rc != 0) throw IOException("${app.name} update failed ($rc); previous version preserved if switch failed")
+                wasRunning = hooks.pause()
+                val (switchRc, switched) = runScript(
+                    ctx, alpine, app, manifest, "switch", mapOf("SW_STAGE" to stage),
+                    StoreUpdateCore.SWITCH_DEADLINE_MS, pt)
+                old = switched["SD_OLD"]
+                if (switchRc != 0 || old == null) {
+                    throw UpdateFailure(StoreUpdateCore.Failure.SWITCH,
+                        StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.SWITCH, app.name, pt))
+                }
+            } finally {
+                Jobs.phase(StoreUpdateCore.Phase.RESTART)
+                hooks.resume()
+            }
+            // 5) Verify live when it was running; roll back if it does not serve.
+            Jobs.phase(StoreUpdateCore.Phase.VERIFY_LIVE)
+            val stageDir = File(base(alpine, app), stage)
+            var serves = false
+            if (wasRunning) {
+                val deadline = System.nanoTime() + StoreUpdateCore.LIVE_VERIFY_DEADLINE_MS * 1_000_000
+                while (System.nanoTime() < deadline) {
+                    if (servesStaged(app, stageDir)) { serves = true; break }
+                    Thread.sleep(1_000)
+                }
+            }
+            when (StoreUpdateCore.liveDecision(wasRunning, serves)) {
+                StoreUpdateCore.LiveDecision.ROLLBACK -> {
+                    Jobs.phase(StoreUpdateCore.Phase.ROLLBACK)
+                    var rollbackRc = -1
+                    hooks.pause()
+                    try {
+                        rollbackRc = runScript(ctx, alpine, app, manifest, "rollback",
+                            mapOf("SW_TARGET" to old!!), StoreUpdateCore.SWITCH_DEADLINE_MS, pt).first
+                    } finally { hooks.resume() }
+                    // Drop the bad stage so a retry downloads afresh instead
+                    // of reusing the package that just failed live.
+                    runCatching {
+                        runScript(ctx, alpine, app, manifest, "cleanup",
+                            mapOf("SW_KEEP" to old!!), StoreUpdateCore.SWITCH_DEADLINE_MS, pt)
+                    }
+                    if (rollbackRc != 0) throw UpdateFailure(StoreUpdateCore.Failure.LIVE,
+                        if (pt) "A nova versão de ${app.name} não respondeu e não foi possível voltar para a anterior. Reinicie o serviço ou toque em Atualizar para tentar de novo."
+                        else "The new ${app.name} version did not respond and returning to the previous one failed. Restart the service or tap Update to try again.")
+                    throw UpdateFailure(StoreUpdateCore.Failure.LIVE,
+                        StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.LIVE, app.name, pt))
+                }
+                else -> Unit
+            }
+            // Keep the previous package for a future rollback; drop the rest.
+            runCatching {
+                runScript(ctx, alpine, app, manifest, "cleanup",
+                    mapOf("SW_KEEP" to (old ?: "")), StoreUpdateCore.SWITCH_DEADLINE_MS, pt)
+            }
             last[app.id] = if (productionBuild != null && manifest.build != productionBuild)
                 AppUpdatesCore.UpdateInfo(AppUpdatesCore.STATUS_OUTDATED,
                     manifest.commit.take(12), productionBuild.take(12), checkedAt = now)
@@ -203,10 +375,21 @@ object SignedWebUpdates {
                     app.id == CapitalFlowUpdates.ID -> "capitalflow_channel_unavailable"
                 e is EndpointFailure && e.status == 404 && e.endpoint == "production" &&
                     app.id == CapitalFlowUpdates.ID -> "capitalflow_production_unavailable"
-                else -> e.message ?: "${app.name} update failed"
+                e is UpdateFailure -> e.message!!
+                e is java.net.SocketTimeoutException || e is java.net.UnknownHostException ||
+                    e is java.net.ConnectException ->
+                    StoreUpdateCore.failureMessage(StoreUpdateCore.Failure.NETWORK, app.name, pt)
+                else -> e.message ?: StoreUpdateCore.failureMessage(
+                    StoreUpdateCore.Failure.OTHER, app.name, pt)
             }
+            // Keep the outdated signal when we already know a newer package
+            // exists, so the button stays "Atualizar / Tentar de novo".
+            val known = last[app.id]
             last[app.id] = AppUpdatesCore.UpdateInfo(
-                AppUpdatesCore.STATUS_ERROR, installed?.take(12), error = message, checkedAt = now)
+                if (known?.status == AppUpdatesCore.STATUS_OUTDATED && apply)
+                    AppUpdatesCore.STATUS_OUTDATED else AppUpdatesCore.STATUS_ERROR,
+                readStamp(alpine, app)?.take(12) ?: installed?.take(12),
+                known?.availableVersion, error = message, checkedAt = now)
             if (ownsJob) Jobs.finish(message)
             message
         }

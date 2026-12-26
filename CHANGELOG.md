@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.17 — Loja: atualizar por cima sem desinstalar
+
+- **Causa:** a atualização assinada exigia o serviço ligado e respondendo, não tinha limite total de tempo (um download/conferência pendurado travava a fila da Loja com os botões apagados), não mostrava etapa/tempo e estado de erro/verificação podia virar loop de "Verificar". Restava desinstalar e reinstalar.
+- **Correção:** preparar a nova versão ao lado da atual (download, assinatura, SHA-256, extração e validação com o serviço rodando), pausar só aquele serviço com graça, troca atômica de `current`, religar e confirmar a resposta ao vivo; se não responder, rollback automático para a versão anterior. Funciona ligado, parado ou desativado; dados mantidos; pacote já conferido é reaproveitado na retomada.
+- **Progresso e erro visíveis:** fases nomeadas PT-BR/EN com fração real e tempo decorrido na Loja e no painel, limites totais (verificação, download/preparo, troca, resposta ao vivo), estado "verificando" vencido vira erro e toda falha mostra o motivo com **Tentar de novo**. Lógica pura em `StoreUpdateCore.kt` com testes JVM e teste funcional do script (preparar/trocar/rollback/retomada/corrupção) em `tests/store-update.test.cjs`.
+- [Notas da versão](docs/releases/v2.0.17.md).
+
 ## 2.0.16 — Avançado sem root, configuração simplificada
 
 - **Publicar um site (módulo Domínios e túnel):** fluxo guiado num lugar só — escolher pasta `~/www`, serviço da Loja, deploy ou porta local e o alcance (só casa, só meus aparelhos pelo Tailscale, público temporário ou público com domínio), com endereço pronto para copiar e avisos claros antes de publicar. Atalho em Configurações do celular e cartão no painel web.

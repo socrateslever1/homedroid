@@ -662,6 +662,7 @@ class MobileUi(val activity: Activity) {
     /** A tonal message card: icon, title, body and an optional action. */
     inner class Banner(val view: LinearLayout, val title: TextView, val body: TextView, private val badge: IconView, private val bg: GradientDrawable, private val action: TextView?) {
         private var tone: Tone? = null
+        fun setActionLabel(label: String) { action?.setTextIfChanged(label) }
         fun set(t: Tone, icon: Icon, heading: String, message: String?) {
             title.setTextIfChanged(heading)
             body.setVisibleIfChanged(!message.isNullOrEmpty()); if (message != null) body.setTextIfChanged(message)

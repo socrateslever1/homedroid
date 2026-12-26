@@ -1,5 +1,24 @@
 [
   {
+    "version": "2.0.17",
+    "pt": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Loja: atualizar por cima sem desinstalar. A nova versão baixa e é conferida ao lado da atual; só então o serviço para por instantes, troca, religa e confirma que responde. Se algo falhar, volta para a versão anterior.",
+        "Nada de Atualizando preso: cada etapa aparece com nome e tempo, há limite de tempo em tudo e, se falhar, o erro diz o que houve com botão Tentar de novo. Funciona com o serviço ligado, parado ou desativado.",
+        "CapitalFlow Cloud e SimpleCapital usam esse caminho assinado; assinatura, integridade e proteção contra versão antiga continuam iguais."
+      ]
+    },
+    "en": {
+      "title": "ServerDroid — Heitor",
+      "notes": [
+        "Store: update over the top without uninstalling. The new version downloads and is verified beside the current one; only then does the service pause briefly, switch, restart and confirm it responds. If anything fails, it returns to the previous version.",
+        "No stuck Updating: every step is named with elapsed time, everything has a time limit and failures explain what happened with a Try again button. Works with the service running, stopped or disabled.",
+        "CapitalFlow Cloud and SimpleCapital use this signed path; signature, integrity and downgrade protection are unchanged."
+      ]
+    }
+  },
+  {
     "version": "2.0.16",
     "pt": {
       "title": "ServerDroid — Heitor",

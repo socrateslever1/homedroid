@@ -17,9 +17,9 @@ test('signed web update script is valid shell and fails closed before switching'
   const script = read('app/src/main/assets/signed-web-update.sh');
   assert.equal(spawnSync('sh',['-n'],{input:script}).status,0);
   assert.ok(script.indexOf('sha256sum -c -') < script.indexOf('tar -xzf'));
-  assert.ok(script.indexOf('caddy validate') < script.indexOf('switched=1'));
+  assert.ok(script.indexOf('caddy validate') < script.lastIndexOf('SD_STAGE='));
   assert.match(script,/trap cleanup EXIT/);
-  assert.match(script,/cmp -s "\$stage\/served-version"/);
+  assert.match(script,/SW_MODE/); assert.match(script,/SD_STAGE=/); assert.match(script,/atomic_switch/);
   // Host allowlist: redirects are followed manually, never off GitHub hosts.
   assert.doesNotMatch(script,/curl[^\n]*--location/);
   for (const host of ['github.com','objects.githubusercontent.com','release-assets.githubusercontent.com','github-releases.githubusercontent.com'])

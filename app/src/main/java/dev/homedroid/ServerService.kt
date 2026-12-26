@@ -239,6 +239,7 @@ class ServerService : Service() {
         }
         worker.shutdown()
         installer.shutdownNow()
+        if (Jobs.running) Jobs.finish("Operação interrompida ao parar o servidor; tente de novo.")
         scheduler.shutdownNow()
         storeMonitor.shutdownNow()
         diagnostics.close()
@@ -326,6 +327,27 @@ class ServerService : Service() {
         }
     }
 
+    /**
+     * Graceful per-app pause/resume for signed updates: only this app's
+     * daemons stop (SIGTERM, bounded grace, then SIGKILL), other services
+     * keep serving; resume respects a disable toggled during the update.
+     */
+    private fun signedHooks(app: AppDef): SignedWebUpdates.Hooks {
+        fun daemons() = supervisor?.daemons.orEmpty().filter { it.spec.name in app.serviceNames }
+        return SignedWebUpdates.Hooks(
+            pause = {
+                val ds = daemons()
+                val wasRunning = ds.any { it.state == Supervisor.State.RUNNING }
+                ds.forEach { it.pause() }
+                ds.forEach { it.awaitPaused(8_000) }
+                wasRunning
+            },
+            resume = {
+                if (!Config(this).isDisabled(app.id)) daemons().forEach { it.resume() }
+            },
+        )
+    }
+
     private fun queueCapitalFlowCheck(manual: Boolean): Boolean {
         if (!active || !capitalFlowPending.compareAndSet(false, true)) return false
         try {
@@ -337,7 +359,7 @@ class ServerService : Service() {
                     if (!active || !apps.isInstalled(app) || Config(this).isDisabled(app.id)) return@execute
                     val auto = Config(this).capitalFlowAutoUpdate
                     if (!manual && !auto) return@execute
-                    val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto)
+                    val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto, signedHooks(app))
                     if (error != null) Jobs.line("CapitalFlow update: " + error)
                 } finally { capitalFlowPending.set(false) }
             }
@@ -358,7 +380,7 @@ class ServerService : Service() {
                         if (!active || cfg.isDisabled(app.id)) continue
                         val auto = if (app.id == CapitalFlowUpdates.ID) cfg.capitalFlowAutoUpdate
                             else cfg.signedWebAutoUpdate
-                        val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto)
+                        val error = SignedWebUpdates.sync(this, Alpine(this, paths), app, auto, signedHooks(app))
                         if (error != null) Jobs.line(app.name + " update: " + error)
                     }
                 } finally { signedWebPending.set(false) }
@@ -375,7 +397,7 @@ class ServerService : Service() {
         if (action == ACTION_UPDATE && app.update.kind == "signed") {
             if (!apps.isInstalled(app)) return
             Jobs.begin("Atualizando " + app.name)
-            try { Jobs.finish(SignedWebUpdates.sync(this, alpine, app, true)) }
+            try { Jobs.finish(SignedWebUpdates.sync(this, alpine, app, true, signedHooks(app))) }
             catch (e: Exception) { Jobs.finish(e.message ?: (app.name + " update failed")) }
             return
         }
@@ -407,7 +429,7 @@ class ServerService : Service() {
                 worker.submit { shutdown(); launch() }.get()
                 try {
                     Jobs.line("Upgrading Alpine packages")
-                    val rc = alpine.run("apk update && apk upgrade --no-cache", Jobs::line)
+                    val rc = alpine.run("apk update && apk upgrade --no-cache", Jobs::line, timeoutMs = 900_000)
                     if (rc != 0) throw java.io.IOException("apk upgrade exited with $rc")
                     installApp(app, apps, alpine, paths)
                 } finally {
@@ -488,7 +510,7 @@ class ServerService : Service() {
         val failed = mutableListOf<Pair<String, String>>()
         for (app in signed) {
             Jobs.step("Updating " + app.name)
-            val err = SignedWebUpdates.sync(this, alpine, app, true)
+            val err = SignedWebUpdates.sync(this, alpine, app, true, signedHooks(app))
             if (err == null) succeeded += app.name else failed += app.name to err
         }
         for (app in targets) apps.markInstalled(app, false)
@@ -499,7 +521,7 @@ class ServerService : Service() {
                 Jobs.line("Upgrading Alpine packages")
                 try {
                     alpine.ensure(Jobs::line)
-                    val rc = alpine.run("apk update && apk upgrade --no-cache", Jobs::line)
+                    val rc = alpine.run("apk update && apk upgrade --no-cache", Jobs::line, timeoutMs = 900_000)
                     if (rc != 0) apkUpgradeError = "apk upgrade exited with $rc"
                 } catch (e: Exception) {
                     apkUpgradeError = e.message ?: e.toString()
@@ -556,7 +578,8 @@ class ServerService : Service() {
             }
             alpine.prepareRootfs(dir)
         }
-        val rc = alpine.run(app.install, Jobs::line)
+        val rc = alpine.run(app.install, Jobs::line, timeoutMs = 1_800_000)
+        if (rc == 124) return "${app.name}: tempo limite atingido; a versão instalada foi mantida, tente de novo."
         if (rc == 0) apps.markInstalled(app, true)
         return if (rc == 0) null else "install script exited with $rc"
     }

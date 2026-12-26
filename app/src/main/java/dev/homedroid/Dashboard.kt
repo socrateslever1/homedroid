@@ -490,6 +490,9 @@ class Dashboard(private val ctx: Context) {
         .put("title", Jobs.title ?: JSONObject.NULL)
         .put("running", Jobs.running)
         .put("error", Jobs.error ?: JSONObject.NULL)
+        .put("phase", Jobs.phase?.name?.lowercase() ?: JSONObject.NULL)
+        .put("fraction", Jobs.fraction?.toDouble() ?: JSONObject.NULL)
+        .put("startedAt", Jobs.startedAtMs)
         .put("log", jsonArray(Jobs.log.tail(200)))
 
     private fun logs(name: String): Response {

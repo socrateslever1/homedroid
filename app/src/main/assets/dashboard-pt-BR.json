@@ -2760,6 +2760,50 @@
     [
       "${done ? 'Done' : 'Pending'}",
       "${done ? 'Pronto' : 'Pendente'}"
+    ],
+    [
+      "check: 'Checking the signed version'",
+      "check: 'Verificando a versão assinada'"
+    ],
+    [
+      "download: 'Downloading the signed package'",
+      "download: 'Baixando o pacote assinado'"
+    ],
+    [
+      "verify: 'Verifying signature and integrity'",
+      "verify: 'Conferindo assinatura e integridade'"
+    ],
+    [
+      "prepare: 'Preparing the new version beside the current one'",
+      "prepare: 'Preparando a nova versão ao lado da atual'"
+    ],
+    [
+      "stop: 'Stopping the service safely'",
+      "stop: 'Parando o serviço com segurança'"
+    ],
+    [
+      "switch: 'Switching to the new version'",
+      "switch: 'Trocando para a nova versão'"
+    ],
+    [
+      "restart: 'Restarting the service'",
+      "restart: 'Religando o serviço'"
+    ],
+    [
+      "verify_live: 'Confirming the new version responds'",
+      "verify_live: 'Confirmando que a nova versão responde'"
+    ],
+    [
+      "rollback: 'Returning to the previous version'",
+      "rollback: 'Voltando para a versão anterior'"
+    ],
+    [
+      "done: 'Update complete'",
+      "done: 'Atualização concluída'"
+    ],
+    [
+      "Update to try again; the installed version was kept.",
+      "Atualize para tentar de novo; a versão instalada foi mantida."
     ]
   ]
 }
